@@ -3637,9 +3637,10 @@ function buildGrBook(){
   const sjs=subjsForClass(cls);
   if(sjs.length&&!sjs.includes(sSubj))sSubj=sjs[0];
   return'<div class="pg" id="gr-book">'
-    +'<div class="pt">'+(cls||'')+' &mdash; Grade Book</div>'
+    +'<div class="pt">'+({hy:'Էլեկտրոնային մատյան',en:'Electronic gradebook',ru:'Электронный журнал',fr:'Journal électronique'}[(typeof _lang!=='undefined'&&_lang)||'hy']||'Electronic gradebook')+(cls?' · '+cls:'')+'</div>'
     +'<div class="ps"><button class="btn bg2" onclick="showPg(\'gr\')" style="font-size:12px">&larr; Back to Classes</button></div>'
     +'<div class="cd" style="margin-bottom:16px"><div style="padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">'
+    +((()=>{const cl=(CU&&CU.role==='admin')?Object.keys(DB.classes||{}):(CU.classes||[]);return cl.length>1?'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600">Class</label><select id="gr-cls" onchange="sCls=this.value;showPg(\'gr-book\')">'+cl.map(c=>'<option value="'+esc2(c)+'"'+(c===cls?' selected':'')+'>'+esc2(c)+'</option>').join('')+'</select></div>':'';})())
     +'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Semester</label>'
     +'<select id="gr-sem" onchange="onGrSemChange()">'
     +'<option value="S1">Semester 1 (Sep&ndash;Dec)</option>'
@@ -15516,6 +15517,215 @@ window.login=function(){
   return _l.apply(this,arguments);
 };
 const _lo=window.logout;if(typeof _lo==='function')window.logout=function(){try{if(auth)auth.signOut();}catch(e){}return _lo.apply(this,arguments);};
+})();
+</script>
+
+<style id="md-plain-css">
+/* ===== Պարզ դպրոցական տեսք · սպիտակ ֆոն, կապույտ կոճակներ, առանց էֆեկտների (միայն ներկայացում) ===== */
+html:root:root:root:root{
+ --bg:#ffffff;--surf:#ffffff;--surf2:#f7f8fa;--surf3:#eef0f3;--bdr:#e2e5ea;--bdr2:#d0d5dc;
+ --acc:#2563eb;--acc2:#1d4ed8;--acc3:#2563eb;--acc-lt:#eef3ff;--acc-lt2:#f5f8ff;--acc-p:#2563eb;
+ --txt:#1f2937;--txt2:#4b5563;--txt3:#6b7280;
+ --sh:0 1px 2px rgba(16,24,40,.05);--sh2:0 2px 8px rgba(16,24,40,.08);--sh3:0 12px 32px rgba(16,24,40,.16);
+ --r:8px;--r2:10px;--r3:12px;--r4:14px;
+ --ap-glass:#ffffff;--ap-glass2:#ffffff;--ap-line:#e2e5ea;--ap-hover:#f3f4f6;--ap-card:12px;
+}
+html[data-theme=dark]:root:root:root:root{
+ --bg:#14171c;--surf:#1b1f26;--surf2:#222730;--surf3:#2b313b;--bdr:#2f3641;--bdr2:#3a4250;
+ --acc:#3b82f6;--acc2:#2563eb;--acc3:#3b82f6;--acc-lt:rgba(59,130,246,.16);--acc-lt2:rgba(59,130,246,.08);--acc-p:#3b82f6;
+ --txt:#e8eaed;--txt2:#b4bac4;--txt3:#8b93a0;
+ --sh:none;--sh2:0 2px 8px rgba(0,0,0,.35);--sh3:0 12px 32px rgba(0,0,0,.5);
+ --ap-glass:#1b1f26;--ap-glass2:#1b1f26;--ap-line:#2f3641;--ap-hover:#222730;
+}
+html body.u2.u2{--u2-g1:#2563eb;--u2-card:var(--surf);--u2-line:var(--bdr);--u2-glass:var(--surf);--u2-sh:var(--sh);--u2-sh2:var(--sh2)}
+html body,html body.u2 #app,html #md-portal{background:var(--bg)!important}
+
+/* ապակի, ստվերներ, փայլեր, գրադիենտներ՝ անջատված */
+html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important;transition-duration:.1s!important;transition-delay:0s!important}
+html body :not(.sp):not(.ac-sp):not([class*="sl-"]):not([id^="sl-"]):not(#splash-cursor):not(#md-boot):not(#md-boot *),
+html body :not(.sp):not(.ac-sp):not([class*="sl-"]):not([id^="sl-"]):not(#md-boot *)::before,
+html body :not(.sp):not(.ac-sp):not([class*="sl-"]):not([id^="sl-"]):not(#md-boot *)::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+html body :is(.btn,.cd,.ap-c,.hm-card,.hm-tile,.home-card,.sc,.pi,.rb,.badge,.rtab,.stc):hover{transform:none!important}
+html body #ubar,html body #u2-rail,html body #u2-pan,html body .ub-menu,html body #notif-panel,html body #md-cmd .cm{box-shadow:none!important;border:1px solid var(--bdr)!important;background:var(--surf)!important}
+html body #ubar{border-radius:0 0 12px 12px!important}
+html body #u2-rail,html body #u2-pan{border-radius:12px!important}
+html body .ub-menu,html body #notif-panel,html body #md-cmd .cm{box-shadow:var(--sh2)!important}
+html body #app :is(button,.btn,.bmain,.cd,th,.pt,.ap-c,.ap-ch,.ap-hello,.hm-card,.hm-hero,.hm-tile,.hm-chip,.hm-st,.home-card,.pl-hero,.sc,.st-welcome,.st-wel,.ab-top,.accent,.rtab,.sb,.fc,.mh,.pri,.ap-ph,#ubar,#u2-rail,#u2-pan,.pi,.rb,.rl),
+html body #md-portal :is(button,.cd,.hm-card,.hm-hero,.hm-tile,.hm-chip,.home-card,.sc){background-image:none!important}
+html body :is(.ap-ico-b,.ap-ico-o,.ap-ico-r,.home-card-ic,.pl-ic,.rl){background:var(--acc)!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
+html body :is(.cd,.ap-c,.hm-card,.hm-tile,.home-card,.sc,.card){box-shadow:none!important;border:1px solid var(--bdr)!important;border-radius:10px!important;background:var(--surf)!important}
+html body .cd::before,html body .cd::after{display:none!important;content:none!important}
+html body .pt{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--txt)!important;font-size:22px!important;font-weight:700!important;letter-spacing:0!important}
+
+/* կոճակներ՝ կապույտ, սպիտակ տեքստով */
+html body :is(.btn,.bmain,.bp2,.bg2,.bp,.u2b,.fp-b button.p,.pw-btn):not(.bd2):not(.ac-btn):not(.sl-btn){background:var(--acc)!important;background-image:none!important;color:#fff!important;border:1px solid var(--acc)!important;box-shadow:none!important;border-radius:8px!important;font-weight:600}
+html body :is(.btn,.bmain,.bp2,.bg2,.bp,.u2b,.pw-btn):not(.bd2):not(.sl-btn):hover{background:var(--acc2)!important;border-color:var(--acc2)!important;color:#fff!important;transform:none!important}
+html body .bd2{background:#dc2626!important;background-image:none!important;color:#fff!important;border:1px solid #dc2626!important;box-shadow:none!important;border-radius:8px!important}
+html body .lb{background:none!important;color:var(--acc)!important;border:0!important}
+html body :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){border-radius:8px!important;box-shadow:none!important}
+html body :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){background-color:var(--surf)!important;border:1px solid var(--bdr2)!important;color:var(--txt)!important}
+html body :is(input,select,textarea):focus{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc-lt)!important;outline:none}
+html body .modal,html body [class*="modal"]>div{border-radius:12px}
+
+html body :is(#md-blocked h1,#md-portal .hm-hi .mp-h1 em,.ap-hello h1 em,.aw .md-pw .pw-b,.hm-hi .mp-h1 em,.ld-h1,.md-pw .pw-b){background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;color:var(--acc)!important;text-shadow:none!important;filter:none!important}
+html body .md-pw,html body .md-pw *{filter:none!important;box-shadow:none!important}
+html body .md-pw::before,html body .md-pw::after{display:none!important}
+html body :is(.ap-hello h1,.hm-hi .mp-h1){font-weight:700!important;letter-spacing:0!important}
+html body :is(.hm-hero,.ap-hello){background:none!important;border:0!important;box-shadow:none!important}
+html body #md-portal .hm-hero{border:1px solid var(--bdr)!important;border-radius:12px!important;background:var(--surf)!important}
+html body #md-portal :is(.hm-card,.hm-tile,.hm-chip,.hm-st) i,html body #md-portal :is(.hm-card,.hm-tile) .ico{background:var(--acc)!important;box-shadow:none!important}
+html body :is(.hm-card,.hm-tile,.home-card,.ap-c) :is(i,.ico,.ap-ic,.ap-ico){box-shadow:none!important;background-image:none!important}
+html body *{box-shadow:none}
+html body :is(.ub-menu,#notif-panel,#md-cmd .cm,.modal,[class*="modal"]>div,#u2-sheet,.pw-bx,#fp-bx){box-shadow:0 8px 24px rgba(16,24,40,.14)!important}
+html body :is(.ap-q i,.ap-ch i,.hm-ic,.ap-c i,.ap-pav,.ub-av,.ap-ph){background:var(--acc)!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
+html body :is(.ap-q,.ap-q:hover){border:1px solid var(--bdr)!important;border-radius:10px!important;background:var(--surf2)!important;transform:none!important}
+html body :is(.hm-hero,.ap-hello) h1,html body .mp-h1{font-size:clamp(26px,4vw,34px)!important;line-height:1.2!important}
+html body #md-portal .hm-hero::before,html body #md-portal .hm-hero::after,html body #md-portal::before,html body #md-portal::after{display:none!important;content:none!important}
+html body :is(.btn,.bmain,.bp2,button).ap-cta,html body #md-portal :is(button,a){box-shadow:none!important}
+html body #md-portal :is(.mp-ic,[class*="-ic"],[class*="ic-"]):not(svg){background:var(--acc)!important;background-image:none!important;box-shadow:none!important}
+html body #md-portal *{box-shadow:none!important;filter:none!important}
+html body #md-portal :is(.hm-hero,.hm-card,.mp-c,[class*="mp-card"],[class*="hm-tile"]){background:var(--surf)!important;background-image:none!important;border:1px solid var(--bdr)!important;border-radius:10px!important}
+html body #md-portal#md-portal *,html body #md-land#md-land *,html body .aw .ab.lgx,html body .aw .ab.lgx *{box-shadow:none!important;text-shadow:none!important;filter:none!important}
+html body #md-portal#md-portal :is(i,.av,.hm-ic){background:var(--acc)!important;background-image:none!important;color:#fff!important}
+html body #md-portal#md-portal :is(.hm-hero,.hm-card,.hm-tile,.hm-top,.hm-q,.hm-link){background-image:none!important;border:1px solid var(--bdr)!important;border-radius:10px!important}
+html body #md-portal#md-portal :is(.hm-pri,.hm-q.hm-pri){background:var(--acc)!important;background-image:none!important;color:#fff!important}
+html body #md-land#md-land :is(h1,h2,h3,em,span,b,strong){background-image:none!important;-webkit-text-fill-color:currentColor!important}
+html body #md-land#md-land::before,html body #md-land#md-land::after,html body #md-land#md-land *::before,html body #md-land#md-land *::after{background-image:none!important;filter:none!important}
+html body #md-land#md-land :is([class*="glow"],[class*="orb"],[class*="blob"],[class*="aurora"],[class*="bg"]){display:none!important}
+html body .aw{background:var(--bg)!important;background-image:none!important}
+html body .ab.lgx{border-radius:12px!important;border:1px solid var(--bdr)!important;background:var(--surf)!important}
+html body .lgx-brand{background:var(--acc)!important;background-image:none!important}
+html body .lgx-brand .o{display:none!important}
+html body .lgx-cards span,html body .lgx-logo{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.3)!important}
+html body .lgx .bmain{background:var(--acc)!important;background-image:none!important;border-radius:8px!important}
+html body .lgx .bmain::after{display:none!important}
+html body .lgx .fg input{border-radius:8px!important;height:46px}
+html body button.lb.lb,html body .lgx .af button.lb{background:none!important;border:0!important;color:var(--acc)!important;text-decoration:underline;padding:0 2px!important}
+html body #md-land#md-land :is(.ld-ic,.ld-mark){background:var(--acc)!important;background-image:none!important;color:#fff!important}
+html body #md-land#md-land :is(.ld-glass,.ld-art,.ld-hero,.ld-grid>*){background-image:none!important}
+html body #md-land#md-land .ld-pr,html body #md-land#md-land .ld-pr *{background-image:none!important}
+html body #md-land#md-land .ld-pr i,html body #md-land#md-land .ld-pr b{background:var(--acc)!important}
+html body .ld-lang,html body #lang-sw,html body [class*="langsw"]{box-shadow:none!important;background:var(--surf2)!important;border:1px solid var(--bdr)!important}
+html body #lang-sw{background:var(--surf)!important;border:1px solid var(--bdr)!important;box-shadow:none!important}
+html body #lang-sw .lang-btn{background:none!important;color:var(--txt2)!important;border:0!important;box-shadow:none!important}
+html body #lang-sw .lang-btn.on{background:var(--acc)!important;color:#fff!important}
+/* ===== Էլեկտրոնային մատյան (#gr-book) և գնահատականների աղյուսակներ ===== */
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg).on::before,html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg).on::after,
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) .cd::before,html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) .cd::after{display:none!important;content:none!important;animation:none!important}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg){isolation:auto}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) .pt{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--txt)!important;font-size:24px!important;font-weight:700!important;letter-spacing:0!important;margin-bottom:4px}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) .ps{color:var(--txt3);animation-duration:.001s!important;animation-delay:0s!important}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) .cd{background:#fff!important;border:1px solid var(--bdr)!important;border-radius:10px!important;box-shadow:none!important;overflow:hidden}
+html[data-theme=dark] body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) .cd{background:var(--surf)!important}
+html body #gr #gr-class-grid>.cd>div:first-child{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--acc)!important;font-size:24px!important}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) table{border-collapse:separate;border-spacing:0;width:100%}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) th{background:var(--surf2)!important;background-image:none!important;color:var(--txt2)!important;font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;border-bottom:1px solid var(--bdr)!important;padding:8px 6px!important;white-space:nowrap}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) td{border-bottom:1px solid #eef0f3!important;background-color:var(--surf);color:var(--txt)}
+html[data-theme=dark] body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) td{border-bottom-color:var(--bdr)!important}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) tbody tr:hover td{background:var(--surf2)!important;transform:none!important}
+html body :is(#gr,#gr-book,#semtch,#sem,#fc-grades,#mg) tbody tr{animation-duration:.001s!important;animation-delay:0s!important;transform:none!important}
+html body #gr-book td:first-child,html body #gr-book th:first-child{position:sticky;left:0;z-index:2;border-right:1px solid var(--bdr)!important;background:var(--surf2)}
+html body #gr-book tbody td:first-child{background:var(--surf)!important}
+html body #gr-book .cd>div{-webkit-overflow-scrolling:touch}
+html body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input{width:34px!important;height:32px;padding:0!important;text-align:center;font:600 14px inherit;font-family:inherit;color:var(--txt)!important;background:#fff!important;border:1px solid var(--bdr2)!important;border-radius:6px!important;box-shadow:none!important;transform:none!important}
+html[data-theme=dark] body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input{background:var(--surf2)!important}
+html body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input:focus{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc-lt)!important;transform:none!important}
+/* գնահատականներ՝ մեղմ, առանց վառ գույների */
+html body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input[data-g=hi]{background:#f1f6f3!important;color:#1f5f3b!important;border-color:#cfe3d7!important}
+html body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input[data-g=mid]{background:#f3f6fb!important;color:#1e3a8a!important;border-color:#d3dcee!important}
+html body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input[data-g=lo]{background:#faf6ec!important;color:#7a5a14!important;border-color:#eadfc3!important}
+html body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input[data-g=bad]{background:#faf1f1!important;color:#8a2d2d!important;border-color:#ebcfcf!important}
+html body :is(#gr-book,#semtch,#sem,#fc-grades,#mg) td input[data-g=abs]{background:#f3f4f6!important;color:#6b7280!important;border-color:#e2e5ea!important}
+html body :is(#sem,#semtch,#fc-grades,#mg) .badge{box-shadow:none!important;animation:none!important;transform:none!important;border:1px solid var(--bdr)!important;background:var(--surf2)!important;color:var(--txt)!important;font-weight:600}
+/* ֆիլտրեր */
+html body #gr-book .cd>div:first-child{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px!important;align-items:end}
+html body #gr-book .cd>div:first-child label{text-transform:none!important;letter-spacing:0!important;font-size:12px!important;color:var(--txt2)!important}
+html body #gr-book .cd>div:first-child select{width:100%}
+@media (max-width:640px){
+ html body #gr-book .pt{font-size:20px!important}
+ html body #gr-book td:first-child,html body #gr-book th:first-child{min-width:104px!important;max-width:120px}
+ html body #gr-book td:first-child span{font-size:11px;white-space:normal;line-height:1.2}
+ html body #gr-book td:first-child .av{display:none}
+ html body #gr-book th{min-width:44px!important;padding:6px 3px!important;font-size:11px!important}
+ html body #gr-book td{padding:3px 2px!important}
+ html body #gr-book td input{width:30px!important;height:30px}
+ html body #gr-book .btn.bp2{width:100%}
+}
+</style>
+<script id="md-emailverify-js">
+/* Էլ. փոստի հաստատում (Firebase Auth) — միայն այն հաշիվների համար, որոնք ունեն Firebase Auth օգտատեր ՀԱՍՏԱՆԻ (իրական) էլ. փոստով,
+   որը դեռ հաստատված չէ։ Կեղծ @mds.school հասցեները, աշակերտների/ծնողների կոդով մուտքը, ադմինը և հին հաշիվները չեն դիպչվում։
+   Ոչ մի էլ. փոստ չի ստեղծվում կամ փոխվում, Firestore-ի կառուցվածքը չի փոխվում։ */
+(function(){
+'use strict';
+let auth=null;try{if(firebase.auth)auth=firebase.auth();}catch(e){}
+const _sa=window.startApp;if(typeof _sa!=='function'||!auth)return;
+const L={
+hy:{t:'Հաստատեք էլ. փոստը',d:'Շարունակելու համար հաստատեք ձեր էլ. փոստը։ Հաստատման նամակը ուղարկվում է հետևյալ հասցեին՝',s:'Ուղարկել հաստատման նամակը',c:'Ես հաստատել եմ էլ․ փոստը',o:'Դուրս գալ',
+ sent:'Նամակն ուղարկվեց։ Բացեք փոստը (նաև «Սպամ» թղթապանակը) և սեղմեք հղումը։',wait:'Կրկին ուղարկել կարելի է՝ ',sec:' վրկ հետո',no:'Էլ. փոստը դեռ հաստատված չէ։ Սեղմեք նամակի հղումը, ապա կրկին փորձեք։',
+ many:'Չափազանց շատ փորձեր։ Սպասեք մի քանի րոպե։',net:'Ցանցի խնդիր։ Ստուգեք կապը և կրկին փորձեք։',exp:'Նիստը ժամկետանց է։ Մուտք գործեք կրկին։',err:'Սխալ առաջացավ։ Կրկին փորձեք։',chk:'Ստուգվում է…'},
+en:{t:'Confirm your email',d:'To continue, please confirm your email. The verification message is sent to:',s:'Send verification email',c:'I have confirmed my email',o:'Log out',
+ sent:'Email sent. Open your inbox (also check Spam) and click the link.',wait:'You can resend in ',sec:' s',no:'Email is not confirmed yet. Click the link in the message, then try again.',
+ many:'Too many attempts. Please wait a few minutes.',net:'Network problem. Check your connection and try again.',exp:'Session expired. Please log in again.',err:'Something went wrong. Try again.',chk:'Checking…'},
+ru:{t:'Подтвердите email',d:'Чтобы продолжить, подтвердите email. Письмо отправляется на адрес:',s:'Отправить письмо для подтверждения',c:'Я подтвердил(а) email',o:'Выйти',
+ sent:'Письмо отправлено. Откройте почту (проверьте и «Спам») и перейдите по ссылке.',wait:'Повторно отправить можно через ',sec:' с',no:'Email пока не подтверждён. Перейдите по ссылке из письма и повторите.',
+ many:'Слишком много попыток. Подождите несколько минут.',net:'Проблема с сетью. Проверьте соединение и повторите.',exp:'Сеанс истёк. Войдите снова.',err:'Произошла ошибка. Повторите.',chk:'Проверка…'},
+fr:{t:'Confirmez votre e-mail',d:'Pour continuer, confirmez votre e-mail. Le message est envoyé à :',s:'Envoyer l’e-mail de vérification',c:'J’ai confirmé mon e-mail',o:'Se déconnecter',
+ sent:'E-mail envoyé. Ouvrez votre boîte (vérifiez aussi les spams) et cliquez sur le lien.',wait:'Renvoi possible dans ',sec:' s',no:'L’e-mail n’est pas encore confirmé. Cliquez sur le lien, puis réessayez.',
+ many:'Trop de tentatives. Patientez quelques minutes.',net:'Problème réseau. Vérifiez la connexion.',exp:'Session expirée. Reconnectez-vous.',err:'Une erreur est survenue. Réessayez.',chk:'Vérification…'}};
+const T=k=>{let l='hy';try{if(L[_lang])l=_lang;}catch(e){}return L[l][k];};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const em=k=>{try{return window.__pwEmail(k);}catch(e){return'';}};
+// սպասում ենք Auth-ի սկզբնական վիճակին (նիստի վերականգնման դեպքում), առավելագույնը 4 վրկ
+const ready=new Promise(res=>{let d=0;const f=()=>{if(!d){d=1;res();}};try{const un=auth.onAuthStateChanged(()=>{f();try{un();}catch(e){}});}catch(e){f();}setTimeout(f,4000);});
+let busy=false,until=0,tm=null;
+function gate(user,go){
+  const old=document.getElementById('md-ev');if(old)old.remove();
+  const o=document.createElement('div');o.id='md-ev';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML='<div class="evc"><div class="evi">✉</div><h2>'+esc(T('t'))+'</h2><p>'+esc(T('d'))+'</p><div class="eve">'+esc(user.email)+'</div>'
+   +'<button class="evb evp" id="ev-s">'+esc(T('s'))+'</button><button class="evb evs" id="ev-c">'+esc(T('c'))+'</button><button class="evl" id="ev-o">'+esc(T('o'))+'</button><div class="evm" id="ev-m" aria-live="polite"></div></div>';
+  document.body.appendChild(o);
+  const $=i=>o.querySelector(i),m=$('#ev-m'),bs=$('#ev-s'),bc=$('#ev-c');
+  const say=(t,bad)=>{m.textContent=t;m.className='evm'+(bad?' bad':'');};
+  const fail=e=>{const c=(e&&e.code)||'';
+    if(c==='auth/too-many-requests')say(T('many'),1);
+    else if(c==='auth/network-request-failed')say(T('net'),1);
+    else if(/user-token-expired|requires-recent-login|user-disabled|user-not-found|invalid-user-token/.test(c)){say(T('exp'),1);setTimeout(()=>{o.remove();try{window.logout();}catch(x){}},1800);}
+    else say(T('err'),1);};
+  const tick=()=>{clearInterval(tm);const f=()=>{const r=Math.ceil((until-Date.now())/1000);if(r>0){bs.disabled=true;bs.textContent=T('wait')+r+T('sec');}else{bs.disabled=false;bs.textContent=T('s');clearInterval(tm);}};f();tm=setInterval(f,500);};
+  if(until>Date.now())tick();
+  bs.onclick=async()=>{if(busy||until>Date.now())return;busy=true;bs.disabled=true;
+    try{await user.sendEmailVerification();until=Date.now()+60000;say(T('sent'));tick();}catch(e){bs.disabled=false;fail(e);}busy=false;};
+  bc.onclick=async()=>{if(busy)return;busy=true;bc.disabled=true;say(T('chk'));
+    try{await user.reload();const u=auth.currentUser||user;
+      if(u.emailVerified){o.remove();clearInterval(tm);_sa.call(window);}else say(T('no'),1);}
+    catch(e){fail(e);}bc.disabled=false;busy=false;};
+  $('#ev-o').onclick=()=>{o.remove();clearInterval(tm);try{window.logout();}catch(e){}};
+}
+window.startApp=function(){
+  const a=arguments,self=this;
+  let c=null;try{c=CU;}catch(e){}
+  // փոփոխություն միայն Auth-ով տեղափոխված (authMigrated) հաշիվների համար, մնացածը՝ ուղիղ նախկին ընթացքով
+  if(!c||!c.username||c.username==='admin'||c.authMigrated!==true||document.getElementById('md-ev'))return _sa.apply(self,a);
+  ready.then(()=>{
+    let u=null;try{u=auth.currentUser;}catch(e){}
+    // չկա Auth օգտատեր, այլ հաշվի օգտատեր է, կամ էլ. փոստը կեղծ (@mds.school) է / չկա → սովորական մուտք
+    if(!u||!u.email||/@mds\.school$/i.test(u.email)||u.email.toLowerCase()!==em(c.username)||u.emailVerified)return _sa.apply(self,a);
+    gate(u,a);
+  }).catch(()=>_sa.apply(self,a));
+};
+const css=document.createElement('style');css.id='md-emailverify-css';
+css.textContent='#md-ev{position:fixed;inset:0;z-index:2147483000;background:#f5f7fb;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}'
++'#md-ev .evc{width:100%;max-width:420px;background:#fff;border:1px solid #e3e7ee;border-radius:14px;padding:28px 22px;text-align:center;color:#1f2937;font-family:inherit;box-shadow:0 4px 18px rgba(15,23,42,.06)}'
++'#md-ev .evi{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#e8f0fe;color:#1a56db;font-size:24px;display:flex;align-items:center;justify-content:center}'
++'#md-ev h2{margin:0 0 8px;font-size:20px}#md-ev p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#4b5563}'
++'#md-ev .eve{font-weight:600;font-size:15px;word-break:break-all;background:#f3f4f6;border-radius:8px;padding:9px 10px;margin-bottom:16px}'
++'#md-ev .evb{display:block;width:100%;padding:12px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:10px;border:1px solid #1a56db}'
++'#md-ev .evp{background:#1a56db;color:#fff}#md-ev .evs{background:#fff;color:#1a56db}#md-ev .evb:disabled{opacity:.6;cursor:default}'
++'#md-ev .evl{background:none;border:0;color:#6b7280;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:6px}'
++'#md-ev .evm{min-height:20px;margin-top:8px;font-size:13px;color:#15803d}#md-ev .evm.bad{color:#b91c1c}'
++'[data-theme=dark] #md-ev{background:#0f1220}[data-theme=dark] #md-ev .evc{background:#1a1d2e;border-color:#2c2f4a;color:#e5e7eb}[data-theme=dark] #md-ev p{color:#9ca3af}[data-theme=dark] #md-ev .eve{background:#232640}[data-theme=dark] #md-ev .evs{background:transparent;color:#8ab4ff;border-color:#8ab4ff}';
+document.head.appendChild(css);
 })();
 </script>
 </body>

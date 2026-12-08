@@ -902,6 +902,7 @@ const fsdb=firebase.firestore();
 const FS_COL='schooldesk';
 const BS='school';
 const BG='grades';
+const BP='projects';
 const BA='attendance';
 const BC='schedule';
 const BB='broadcasts';
@@ -2020,7 +2021,7 @@ window.confirm=function(msg){return _nativeConfirm(trText(String(msg)));};
 
 
 
-let DB={users:{},classes:{}},SC={},GR={},LI={},AT={},PE={},MSGS={},CALLS={},BCASTS=[];
+let DB={users:{},classes:{}},PRJ={},SC={},GR={},LI={},AT={},PE={},MSGS={},CALLS={},BCASTS=[];
 let CU=null,sCls=null,sDate='',sSubj=null,sLes=1,cRole='teacher';
 
 const $=id=>document.getElementById(id);
@@ -2152,13 +2153,15 @@ function scUnpack(d){
 async function loadAll(){
   sLoad('Loading...');
   try{
-    const[s,g,a,schedData,bc]=await Promise.all([
+    const[s,g,a,schedData,bc,pj]=await Promise.all([
       bGet(BS).catch(()=>null),
       bGet(BG).catch(()=>null),
       bGet(BA).catch(()=>null),
       bGet(BC).catch(()=>null),
       bGet(BB).catch(()=>null),
+      bGet(BP).catch(()=>null),
     ]);
+    PRJ=(pj&&pj.items&&typeof pj.items==='object')?pj.items:{};
     window._grBlock=false;
     let g2=g;
     for(let t=0;!g2&&t<3;t++){await new Promise(r=>setTimeout(r,800*(t+1)));g2=await bGet(BG).catch(()=>null);}   // գնահատականների փաստաթղթի բեռնումը կրկնում ենք
@@ -3095,6 +3098,7 @@ function showPg(id){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
   const rb={
     'dash':()=>{const o=$('dash');if(o){o.outerHTML=buildDash()}},
+    'aprj':()=>{if(window.prjOpenPage)prjOpenPage('adm')},'tprj':()=>{if(window.prjOpenPage)prjOpenPage('tch')},
     'ave':()=>veLauncher(),'ahw':()=>hwAdmin(),'acreq':()=>crAdmin(),'shw':()=>hwStudent('stu'),'scr':()=>crUser('stu'),'fc-hw':()=>hwFam(),'fc-cr':()=>crUser('fam'),
     'adash':()=>{const o=$('adash');if(o){o.outerHTML=buildADash()}},
     'apend':()=>{const o=$('apend');if(o){o.outerHTML=buildAPend()};updPC()},
@@ -3138,6 +3142,7 @@ function buildNav(){
       +'<div class="ni" onclick="showPg(\'aexam\')" data-p="aexam">📝 Քննական ժամանակացույց</div>'
       +'<div class="ni" onclick="showPg(\'acert\')" data-p="acert">🧾 Տեղեկանքներ</div>'
       +'<div class="ni" onclick="showPg(\'ahw\')" data-p="ahw">📚 Իմ առաջադրանքները</div>'
+      +'<div class="ni" onclick="showPg(\'aprj\')" data-p="aprj">🎯 '+(window.prjLbl?prjLbl('nav'):'Նախագծային աշխատանքներ')+'</div>'
       +'<div class="ni" onclick="showPg(\'acreq\')" data-p="acreq">📨 Տեղեկանքների հայտեր</div>'
       +'<div class="ni" onclick="showPg(\'ave\')" data-p="ave">🎨 Կայքի տեսքի խմբագրիչ</div>'
       +'<div class="ni" onclick="showPg(\'apend\')" data-p="apend">⏳ '+t('pending')+' <span class="pb" id="pc"></span></div>'
@@ -3147,7 +3152,7 @@ function buildNav(){
       +'<div class="sbs">'+t('nav_system')+'</div>'
       +'<div class="ni" id="maint-ni" onclick="toggleMaint()" style="color:var(--grn)">🟢 '+t('school_open')+'</div>'
       +'<div class="ni" onclick="confirmNewYear()" style="color:#ffd54f">🎓 '+t('new_year')+'</div>';
-    mn.innerHTML=buildADash()+buildATch()+buildAStu()+buildACls()+buildASc()+buildAExam()+buildACert()+buildHwAdmin()+buildCrAdmin()+buildVeAdmin()+buildAPend()+buildCheckin()+buildAdminAds()+buildAdminNur();
+    mn.innerHTML=buildADash()+buildATch()+buildAStu()+buildACls()+buildASc()+buildAExam()+buildACert()+buildHwAdmin()+buildCrAdmin()+buildVeAdmin()+buildAPend()+buildCheckin()+buildAdminAds()+buildAdminNur()+(window.buildPrjAdm?buildPrjAdm():'');
     updPC();updMaintNi();showPg('adash');if(window.hwBoot)hwBoot();setTimeout(()=>onScMo(),100);
   }else if(CU.role==='teacher'){
     const hr=CU.homeroom?'<div class="ni" onclick="showPg(\'hr\')" data-p="hr">🏠 '+t('homeroom')+' ('+CU.homeroom+')</div>':'';
@@ -3156,12 +3161,13 @@ function buildNav(){
       +'<div class="sbs">'+t('nav_teaching')+'</div>'
       +'<div class="ni" onclick="showPg(\'gr\')" data-p="gr">📝 '+t('grades')+'</div>'
       +'<div class="ni" onclick="showPg(\'semtch\')" data-p="semtch">📊 '+t('semester_grades')+'</div>'
+      +'<div class="ni" onclick="showPg(\'tprj\')" data-p="tprj">🎯 '+(window.prjLbl?prjLbl('nav'):'Նախագծային աշխատանքներ')+'</div>'
       +'<div class="sbs">'+t('nav_other')+'</div>'
       +'<div class="ni" onclick="showPg(\'stu\')" data-p="stu">👥 '+t('students')+'</div>'
       +'<div class="ni" onclick="showPg(\'tp\')" data-p="tp">📋 '+t('thematic_plan')+'</div>'
       +'<div class="ni" onclick="showPg(\'prof\')" data-p="prof">👤 '+t('my_profile')+'</div>'
       +hr;
-    mn.innerHTML=buildDash()+buildGR()+buildGrBook()+buildStu()+(CU.homeroom?buildHR():'')+buildTP()+buildSemTch()+buildTchMsg()+buildProf();
+    mn.innerHTML=buildDash()+buildGR()+buildGrBook()+buildStu()+(CU.homeroom?buildHR():'')+buildTP()+buildSemTch()+buildTchMsg()+buildProf()+(window.buildPrjTch?buildPrjTch():'');
     showPg('dash');
   }else if(CU.role==='parent'){
     buildFamilyNav();
@@ -6980,7 +6986,7 @@ window.MD_SECS=SECS;const SEC={};SECS.forEach((s,i)=>{SEC[s.id]=s;s.g=s.id==='po
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 const ROLE_LBL={teacher:'Ուսուցիչ',student:'Աշակերտ',parent:'Ծնող',admin:'Ադմին'};
 const ST_LBL={pending:'Սպասում է',approved:'Հաստատված է',rejected:'Մերժված է'};
-const ADMIN_PAGES=['ave','ahw','acreq','adash','atch','astu','acls','asc','aexam','acert','apend','checkin','sads','anur','areq','ausr'];
+const ADMIN_PAGES=['aprj','ave','ahw','acreq','adash','atch','astu','acls','asc','aexam','acert','apend','checkin','sads','anur','areq','ausr'];
 
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const $=id=>document.getElementById(id);
@@ -13626,7 +13632,7 @@ const P={
 };
 const ic=(n,sz)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(sz?' width="'+sz+'" height="'+sz+'"':'')+'>'+(P[n]||P.dot)+'</svg>';
 window.__u2ic=ic;window.__u2P=P;
-const IM={aphome:'home',adash:'grid',di:'book',dsum:'bar',['fam-select']:'users',atch:'school',astu:'users',acls:'building',asc:'calendar',aexam:'fileCheck',acert:'fileText',areq:'key',ausr:'search',blk:'ban',jc:'book',acodes:'key',apend:'clock',checkin:'check',sads:'send',anur:'award',sem:'award',sexam:'fileCheck',scert:'fileText',ahw:'book',ave:'palette',acreq:'fileText',shw:'book',scr:'fileText','fc-hw':'book','fc-cr':'fileText',slides:'monitor',studio:'palette',doc:'fileText',info:'bar',quiz:'check',ai:'spark',proj:'folder',tpl:'layout',prof:'user',dash:'grid',gr:'fileCheck',semtch:'award',stu:'users',tp:'calendar',hr:'users'};
+const IM={aprj:'fileCheck',tprj:'award',aphome:'home',adash:'grid',di:'book',dsum:'bar',['fam-select']:'users',atch:'school',astu:'users',acls:'building',asc:'calendar',aexam:'fileCheck',acert:'fileText',areq:'key',ausr:'search',blk:'ban',jc:'book',acodes:'key',apend:'clock',checkin:'check',sads:'send',anur:'award',sem:'award',sexam:'fileCheck',scert:'fileText',ahw:'book',ave:'palette',acreq:'fileText',shw:'book',scr:'fileText','fc-hw':'book','fc-cr':'fileText',slides:'monitor',studio:'palette',doc:'fileText',info:'bar',quiz:'check',ai:'spark',proj:'folder',tpl:'layout',prof:'user',dash:'grid',gr:'fileCheck',semtch:'award',stu:'users',tp:'calendar',hr:'users'};
 const GMAP={};
 ['aphome','adash','dash','di','dsum','fam-select'].forEach(k=>GMAP[k]='main');
 ['slides','studio','doc','info','quiz','ai','proj','tpl'].forEach(k=>GMAP[k]='create');
@@ -15599,20 +15605,20 @@ css.textContent='#md-ev{position:fixed;inset:0;z-index:2147483000;background:#f5
 document.head.appendChild(css);
 })();
 </script>
-<style id="md-emis-css">
-/* ===== e-diary (EMIS) ոճ. սպիտակ մակերեսներ, մուգ կանաչ շեշտ, հարթ քարտեր, առանց բյուրի/գրադիենտների ===== */
+<style id="md-ref-css">
+/* ===== Ref ոճ. սպիտակ մակերեսներ, կապույտ #2563eb շեշտ, հարթ քարտեր, առանց բյուրի/գրադիենտների ===== */
 html:root:root:root:root{
- --bg:#f6f8f8;--surf:#fff;--surf2:#f2f6f5;--surf3:#e8efee;--bdr:#e3e9e8;--bdr2:#cfd8d6;
- --acc:#1f6b5c;--acc2:#17564a;--acc3:#2f8472;--acc-lt:rgba(31,107,92,.11);--acc-lt2:rgba(31,107,92,.06);--acc-p:#1f6b5c;
- --txt:#1f2a2a;--txt2:#52615f;--txt3:#879391;
- --sh:none;--sh2:0 8px 24px rgba(20,40,38,.10);--sh3:0 24px 60px rgba(20,40,38,.18);
+ --bg:#f1f5fc;--surf:#fff;--surf2:#f3f6fc;--surf3:#e6ecf7;--bdr:#e6eaf2;--bdr2:#d3dbe9;
+ --acc:#2563eb;--acc2:#1d4ed8;--acc3:#3b82f6;--acc-lt:rgba(37,99,235,.11);--acc-lt2:rgba(37,99,235,.06);--acc-p:#2563eb;
+ --txt:#0f172a;--txt2:#475569;--txt3:#94a3b8;
+ --sh:none;--sh2:0 8px 24px rgba(15,23,42,.10);--sh3:0 24px 60px rgba(15,23,42,.18);
  --r:10px;--r2:12px;--r3:14px;--r4:16px;
- --ap-glass:#fff;--ap-glass2:#fff;--ap-line:#e3e9e8;--ap-hover:rgba(31,107,92,.07);--ap-card:14px;
+ --ap-glass:#fff;--ap-glass2:#fff;--ap-line:#e6eaf2;--ap-hover:rgba(37,99,235,.07);--ap-card:14px;
 }
 html[data-theme=dark]:root:root:root:root{
- --bg:#0f1514;--surf:#161e1d;--surf2:#1d2726;--surf3:#263130;--bdr:#2a3634;--bdr2:#374644;
- --acc:#4fb39d;--acc2:#7fcdbb;--acc3:#3a9a85;--acc-lt:rgba(79,179,157,.16);--acc-lt2:rgba(79,179,157,.08);--acc-p:#4fb39d;
- --txt:#e8f0ee;--txt2:#b3c2bf;--txt3:#7f918e;--ap-glass:#161e1d;--ap-glass2:#161e1d;--ap-line:#2a3634;--ap-hover:rgba(79,179,157,.10);
+ --bg:#0b1120;--surf:#111a2e;--surf2:#18233c;--surf3:#223052;--bdr:#223052;--bdr2:#2f4068;
+ --acc:#60a5fa;--acc2:#93c5fd;--acc3:#3b82f6;--acc-lt:rgba(96,165,250,.16);--acc-lt2:rgba(96,165,250,.08);--acc-p:#60a5fa;
+ --txt:#e8eefb;--txt2:#b6c2dc;--txt3:#7d8bab;--ap-glass:#111a2e;--ap-glass2:#111a2e;--ap-line:#223052;--ap-hover:rgba(96,165,250,.10);
 }
 html body.u2.u2.u2{--u2-g1:var(--acc);--u2-card:var(--surf);--u2-glass:var(--surf);--u2-sh:none;--u2-sh2:var(--sh2)}
 /* ոչ մի բյուր/ապակի (արագություն) */
@@ -15656,12 +15662,12 @@ html body th{background:var(--surf2)}
 html body.u2.u2-in #u2-tab{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;border:0!important;border-top:1px solid var(--bdr)!important;box-shadow:none!important;background:var(--surf)!important}
 html body.u2 #ubar .ub-av,html body.u2 #ubar .ub-av,.hm-chip .av{background:var(--acc)!important;color:#fff!important;border-radius:50%!important}
 html body .ap-ch i,html body #md-portal .hm-ic,html body #u2-pan .pi .pic{background:var(--acc-lt)!important;color:var(--acc)!important}
-#md-emis-bg{display:none;position:fixed;inset:0;z-index:9000;background:rgba(20,30,28,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+#md-emis-bg{display:none;position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:opacity .2s}
 #md-emis-dr{position:fixed;top:0;bottom:0;left:0;width:min(82vw,330px);z-index:9001;background:var(--surf);color:var(--txt);transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font-family:inherit}
 body.md-emis-open #md-emis-bg{opacity:1;pointer-events:auto}
 body.md-emis-open #md-emis-dr{transform:none}
 #md-emis-dr .dh{display:flex;align-items:center;gap:12px}
-#md-emis-dr .dl{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#2c8a70,#14513f);display:grid;place-items:center;flex:none;color:#fff}
+#md-emis-dr .dl{width:44px;height:44px;border-radius:50%;background:#2563eb;display:grid;place-items:center;flex:none;color:#fff}
 #md-emis-dr .dt{font-weight:700;font-size:15px;line-height:1.25;flex:1}
 #md-emis-dr .dx{width:40px;height:40px;border:1px solid var(--bdr);background:var(--surf);border-radius:10px;color:var(--txt);cursor:pointer;font-size:18px;flex:none}
 #md-emis-dr .da{width:92px;height:92px;border-radius:50%;margin:22px auto 10px;background:var(--acc-lt);border:4px solid var(--surf2);outline:1px solid var(--bdr);display:grid;place-items:center;font-size:32px;color:var(--acc);font-weight:500}
@@ -15729,6 +15735,336 @@ function close(){document.body.classList.remove('md-emis-open');}
 window.mdEmisOpen=open;window.mdEmisClose=close;
 const iv=setInterval(()=>{if($('ubar')){ensure();}},800);setTimeout(()=>clearInterval(iv),120000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+</script>
+<style id="md-ref-login">
+/* ===== Փուլ 1 · Մուտքի էջ (օրինակ՝ «Welcome Back» պառակտված քարտ) ===== */
+html body .aw{background-color:#f8fafc!important;background-image:linear-gradient(#eef1f6 1px,transparent 1px),linear-gradient(90deg,#eef1f6 1px,transparent 1px)!important;background-size:28px 28px!important}
+html[data-theme=dark] body .aw{background-color:#0b1120!important;background-image:linear-gradient(#141d33 1px,transparent 1px),linear-gradient(90deg,#141d33 1px,transparent 1px)!important}
+html body .ab.lgx{max-width:1030px;min-height:600px;border-radius:26px;border:1px solid #e5e9f0;background:#fff;box-shadow:0 18px 50px rgba(15,23,42,.08);animation:none;font-family:'Outfit','Inter','Noto Sans Armenian',sans-serif}
+html[data-theme=dark] body .ab.lgx{background:#111a2e;border-color:#223052}
+html body .lgx-brand{flex:0 0 50%;background:linear-gradient(135deg,#eef3ff 0%,#e1e8ff 100%);color:#0b1220;padding:64px 56px;align-items:flex-start;justify-content:center;gap:0;border-right:1px solid #e5e9f0}
+html[data-theme=dark] body .lgx-brand{background:linear-gradient(135deg,#14203d,#101a33);color:#e8eefb;border-color:#223052}
+html body .lgx-brand .o,html body .lgx-cards{display:none!important}
+html body .lgx-logo{width:60px;height:60px;border-radius:0;background:none;border:0;margin-bottom:58px}
+html body .lgx-logo svg{display:none}
+html body .lgx-logo::before{content:'';display:block;width:58px;height:58px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%232563eb' d='M32 8 2 22l30 14 22-10.300V40h4V24.200L62 22z'/%3E%3Cpath fill='%232563eb' d='M14 33v10c0 4 8 9 18 9s18-5 18-9V33L32 41z'/%3E%3Cpath fill='%232563eb' d='M8 31l-3 18 6-2-1-17z' opacity='.85'/%3E%3C/svg%3E")}
+html body .lgx-name{font-size:clamp(30px,3.7vw,48px);font-weight:800;letter-spacing:-.035em;line-height:1.05;color:#0b1220;word-break:normal;overflow-wrap:normal}
+html[data-theme=dark] body .lgx-name{color:#fff}
+html body .lgx-desc{margin:22px 0 0;max-width:360px;font-size:16px;line-height:1.65;color:#5b6b85}
+html body .lgx .ab-right{padding:64px 56px 44px;background:#fff;font-family:inherit}
+html[data-theme=dark] body .lgx .ab-right{background:#111a2e}
+html body .lgx .ab-right h2{font-size:28px;font-weight:700;letter-spacing:-.02em;color:#0f172a;text-align:left!important;margin:0}
+html[data-theme=dark] body .lgx .ab-right h2{color:#fff}
+html body .lgx .ab-right>div>p{font-size:14px;color:#64748b;margin:12px 0 34px;text-align:left!important}
+html body .lgx .fg{margin-bottom:18px}
+html body .lgx .fg label{font-size:13.5px;font-weight:600;color:#0f172a;margin-bottom:8px;display:block}
+html[data-theme=dark] body .lgx .fg label{color:#dbe5fb}
+html body .lgx .fg input{height:48px;border-radius:12px;border:1px solid #d9e0ec;background:#fff;font-size:14.5px;padding:0 16px;box-shadow:none;transform:none}
+html body .lgx .fg:first-of-type input,html body .lgx #lu{background:#e8effc}
+html body .lgx .fg input:hover{border-color:#b7c5e6}
+html body .lgx .fg input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15);transform:none}
+html body .lgx .bmain{height:48px;border-radius:12px;background:#2563eb;font-size:15px;font-weight:700;box-shadow:0 6px 16px rgba(37,99,235,.28);margin-top:10px}
+html body .lgx .bmain::after{display:none}
+html body .lgx .bmain:hover{background:#1d4ed8}
+html body .lgx .lb{color:#2563eb;text-decoration:none;font-size:13px;font-weight:500}
+@media(max-width:820px){
+ html body .ab.lgx{max-width:460px;min-height:0;flex-direction:column}
+ html body .lgx-brand{flex:none;flex-direction:column;padding:28px 28px 26px;border-right:0;border-bottom:1px solid #e5e9f0}
+ html body .lgx-logo{width:40px;height:40px;margin-bottom:16px}html body .lgx-logo::before{width:40px;height:40px}
+ html body .lgx-name{font-size:30px}html body .lgx-desc{font-size:13.5px;margin-top:10px}
+ html body .lgx .ab-right{padding:30px 24px 28px}
+}
+</style>
+<script id="md-ref-login-js">
+(function(){
+'use strict';
+try{if(!document.getElementById('md-ref-fonts')){const l=document.createElement('link');l.id='md-ref-fonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap';document.head.appendChild(l);}}catch(e){}
+const D={hy:'Էլեկտրոնային օրագիր, մատյան, դասացուցակ և հաղորդագրություններ՝ մեկ պարզ ու հարմար հարթակում՝ ողջ դպրոցի համար։',
+ en:'Electronic diary, gradebook, timetable and messaging in one simple platform for your whole school.',
+ ru:'Электронный дневник, журнал, расписание и сообщения на одной простой платформе для всей школы.',
+ fr:'Journal de classe, carnet de notes, emploi du temps et messagerie sur une seule plateforme simple.'};
+function put(){const b=document.querySelector('.lgx-brand .lgx-name');if(!b)return;let l='hy';try{if(D[_lang])l=_lang;}catch(e){}
+ let p=document.querySelector('.lgx-brand .lgx-desc');if(!p){p=document.createElement('p');p.className='lgx-desc';b.after(p);}if(p.textContent!==D[l])p.textContent=D[l];}
+put();setInterval(put,1500);
+})();
+</script>
+<style id="md-prj-css">
+.prj-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.prj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.prj-c{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.prj-c h3{font-size:16px;font-weight:700;margin:0;color:var(--txt)}
+.prj-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.prj-b{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--acc-lt);color:var(--acc);font-weight:600;font-size:11.5px}
+.prj-b.g{background:var(--surf2);color:var(--txt2)}
+.prj-p{font-size:13px;color:var(--txt2);line-height:1.5;white-space:pre-wrap}
+.prj-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.prj-empty{padding:34px 16px;text-align:center;color:var(--txt3);background:var(--surf);border:1px dashed var(--bdr);border-radius:14px}
+.prj-f label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin:10px 0 5px}
+.prj-f input,.prj-f select,.prj-f textarea{width:100%;padding:9px 11px;border:1px solid var(--bdr);border-radius:10px;background:var(--surf);color:var(--txt);font:inherit;font-size:14px;box-sizing:border-box}
+.prj-f textarea{min-height:64px;resize:vertical}
+.prj-r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.prj-r2{grid-template-columns:1fr}}
+.prj-ml{border:1px solid var(--bdr);border-radius:10px;max-height:240px;overflow:auto;margin-top:6px}
+.prj-ml label{display:flex;align-items:center;gap:10px;margin:0;padding:8px 12px;font-size:14px;font-weight:500;color:var(--txt);border-bottom:1px solid var(--bdr);cursor:pointer}
+.prj-ml label:last-child{border-bottom:0}
+.prj-ml input{width:auto}
+.prj-mt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.prj-tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.prj-tb th,.prj-tb td{padding:9px 8px;border-bottom:1px solid var(--bdr);text-align:left;vertical-align:middle}
+.prj-tb th{font-size:11.5px;color:var(--txt3);font-weight:600;text-transform:uppercase}
+.prj-tb select{padding:7px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);font:inherit}
+.prj-tb input[type=text]{width:100%;min-width:140px;padding:7px 9px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);font:inherit}
+.prj-gr{display:inline-flex;min-width:30px;height:30px;align-items:center;justify-content:center;border-radius:9px;background:var(--acc);color:#fff;font-weight:700}
+.prj-box{margin-top:18px;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:14px 16px}
+.prj-box h4{margin:0 0 4px;font-size:14px;color:var(--txt)}
+.prj-box .s{font-size:12px;color:var(--txt3);margin-bottom:10px}
+.prj-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bdr);font-size:13.5px;flex-wrap:wrap}
+.prj-row:first-of-type{border-top:0}
+.prj-row .n{flex:1;min-width:140px}
+.prj-msg{font-size:12px;margin-left:6px}
+.prj-msg.ok{color:var(--grn,#16a34a)}.prj-msg.er{color:var(--red,#dc2626)}
+</style>
+<script id="md-prj-js">
+/* «Նախագծային աշխատանքներ». առանձին Firestore փաստաթուղթ (projects), առկա մատյանի/օրագրի կողքին առանձին գրառում․ սովորական գնահատականները/միջինները չեն փոխվում։ */
+(function(){
+'use strict';
+const L={
+hy:{nav:'Նախագծային աշխատանքներ',title:'Նախագծային աշխատանքներ',sub:'Ստեղծեք նախագծեր և ընտրեք մասնակից աշակերտներին',tsub:'Գնահատեք նախագծի մասնակիցներին',add:'Նոր նախագիծ',edit:'Խմբագրել',del:'Ջնջել',open:'Բացել',back:'← Բոլոր նախագծերը',empty:'Նախագծեր դեռ չկան',tempty:'Ձեզ հասանելի նախագծեր չկան',
+ name:'Նախագծի անվանում',subject:'Առարկա',topic:'Թեմա',desc:'Նկարագրություն',goal:'Նպատակ',reqs:'Կատարման պահանջներ',cls:'Դասարան',deadline:'Վերջնաժամկետ',type:'Աշխատանքի տեսակ',ind:'Անհատական',grp:'Խմբային',
+ members:'Մասնակից աշակերտներ',selAll:'Ընտրել բոլորին',clear:'Չեղարկել ընտրությունը',pickCls:'Ընտրեք դասարանը՝ աշակերտների ցուցակը տեսնելու համար',choose:'— Ընտրել —',save:'Պահպանել',cancel:'Չեղարկել',
+ vName:'Լրացրեք նախագծի անվանումը',vSubj:'Ընտրեք առարկան',vCls:'Ընտրեք դասարանը',vMem:'Ընտրեք առնվազն մեկ մասնակից',saved:'Պահպանվեց',err:'Սխալ՝ պահպանումը չհաջողվեց',
+ confDel:'Ջնջե՞լ նախագիծը։ Նրա գնահատականները նույնպես կջնջվեն։',confClsChg:'Դասարանը փոխելիս մասնակիցների ցուցակը կզրոյացվի։ Շարունակե՞լ։',confRm:'Հանվող մասնակիցների գնահատականները կջնջվեն։ Շարունակե՞լ։',
+ student:'Աշակերտ',grade:'Գնահատական',comment:'Մեկնաբանություն (ըստ ցանկության)',noGrade:'—',part:'մասնակից',graded:'գնահատված',dl:'Ժամկետ',
+ gbT:'Նախագծային աշխատանք',gbS:'Առանձին գրառում․ չի մտնում առարկայի միջինի մեջ',noAcc:'Այս նախագիծը ձեզ հասանելի չէ',onlyT:'Գնահատել կարող է միայն ուսուցիչը',notMem:'Աշակերտը այս նախագծի մասնակից չէ',gone:'Նախագիծը չի գտնվել',
+ stT:'Նախագծային աշխատանք'},
+en:{nav:'Project works',title:'Project works',sub:'Create projects and choose participating students',tsub:'Grade the project participants',add:'New project',edit:'Edit',del:'Delete',open:'Open',back:'← All projects',empty:'No projects yet',tempty:'No projects available to you',
+ name:'Project title',subject:'Subject',topic:'Topic',desc:'Description',goal:'Goal',reqs:'Requirements',cls:'Class',deadline:'Deadline',type:'Type of work',ind:'Individual',grp:'Group',
+ members:'Participating students',selAll:'Select all',clear:'Clear selection',pickCls:'Choose a class to see its students',choose:'— Choose —',save:'Save',cancel:'Cancel',
+ vName:'Enter the project title',vSubj:'Choose a subject',vCls:'Choose a class',vMem:'Select at least one participant',saved:'Saved',err:'Error: could not save',
+ confDel:'Delete this project? Its grades will be deleted too.',confClsChg:'Changing the class clears the participant list. Continue?',confRm:'Grades of removed participants will be deleted. Continue?',
+ student:'Student',grade:'Grade',comment:'Comment (optional)',noGrade:'—',part:'participants',graded:'graded',dl:'Due',
+ gbT:'Project work',gbS:'Separate entry — not included in the subject average',noAcc:'This project is not available to you',onlyT:'Only a teacher can grade',notMem:'The student is not a participant of this project',gone:'Project not found',stT:'Project work'},
+ru:{nav:'Проектные работы',title:'Проектные работы',sub:'Создавайте проекты и выбирайте учеников-участников',tsub:'Оцените участников проекта',add:'Новый проект',edit:'Изменить',del:'Удалить',open:'Открыть',back:'← Все проекты',empty:'Проектов пока нет',tempty:'Нет доступных вам проектов',
+ name:'Название проекта',subject:'Предмет',topic:'Тема',desc:'Описание',goal:'Цель',reqs:'Требования',cls:'Класс',deadline:'Срок',type:'Вид работы',ind:'Индивидуальная',grp:'Групповая',
+ members:'Ученики-участники',selAll:'Выбрать всех',clear:'Снять выбор',pickCls:'Выберите класс, чтобы увидеть учеников',choose:'— Выбрать —',save:'Сохранить',cancel:'Отмена',
+ vName:'Введите название проекта',vSubj:'Выберите предмет',vCls:'Выберите класс',vMem:'Выберите хотя бы одного участника',saved:'Сохранено',err:'Ошибка: не удалось сохранить',
+ confDel:'Удалить проект? Его оценки тоже будут удалены.',confClsChg:'При смене класса список участников сбросится. Продолжить?',confRm:'Оценки удалённых участников будут удалены. Продолжить?',
+ student:'Ученик',grade:'Оценка',comment:'Комментарий (необязательно)',noGrade:'—',part:'участников',graded:'оценено',dl:'Срок',
+ gbT:'Проектная работа',gbS:'Отдельная запись — не входит в средний балл по предмету',noAcc:'Этот проект вам недоступен',onlyT:'Оценивать может только учитель',notMem:'Ученик не участвует в этом проекте',gone:'Проект не найден',stT:'Проектная работа'},
+fr:{nav:'Travaux de projet',title:'Travaux de projet',sub:'Créez des projets et choisissez les élèves participants',tsub:'Notez les participants du projet',add:'Nouveau projet',edit:'Modifier',del:'Supprimer',open:'Ouvrir',back:'← Tous les projets',empty:'Aucun projet pour le moment',tempty:'Aucun projet disponible',
+ name:'Titre du projet',subject:'Matière',topic:'Thème',desc:'Description',goal:'Objectif',reqs:'Exigences',cls:'Classe',deadline:'Date limite',type:'Type de travail',ind:'Individuel',grp:'En groupe',
+ members:'Élèves participants',selAll:'Tout sélectionner',clear:'Annuler la sélection',pickCls:'Choisissez une classe pour voir ses élèves',choose:'— Choisir —',save:'Enregistrer',cancel:'Annuler',
+ vName:'Saisissez le titre du projet',vSubj:'Choisissez une matière',vCls:'Choisissez une classe',vMem:'Sélectionnez au moins un participant',saved:'Enregistré',err:'Erreur : enregistrement impossible',
+ confDel:'Supprimer ce projet ? Ses notes seront aussi supprimées.',confClsChg:'Changer de classe réinitialise la liste des participants. Continuer ?',confRm:'Les notes des participants retirés seront supprimées. Continuer ?',
+ student:'Élève',grade:'Note',comment:'Commentaire (facultatif)',noGrade:'—',part:'participants',graded:'notés',dl:'Échéance',
+ gbT:'Travail de projet',gbS:'Entrée séparée — non incluse dans la moyenne de la matière',noAcc:'Ce projet ne vous est pas accessible',onlyT:'Seul un enseignant peut noter',notMem:'L’élève ne participe pas à ce projet',gone:'Projet introuvable',stT:'Travail de projet'}};
+const lang=()=>{let l='hy';try{if(L[_lang])l=_lang;}catch(e){}return l;};
+const P=k=>L[lang()][k]||L.hy[k]||k;
+window.prjLbl=P;
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=id=>document.getElementById(id);
+const FALLBACK_SUBJ=['Հայոց լեզու','Գրականություն','Մաթեմատիկա','Ֆիզիկա','Քիմիա','Կենսաբանություն','Աշխարհագրություն','Հայոց պատմություն','Համաշխարհային պատմություն','Անգլերեն','Ռուսերեն','Ինֆորմատիկա','Երաժշտություն','Կերպարվեստ','Ֆիզկուլտուրա','Շրջակա աշխարհ'];
+const isAdmin=()=>{try{return CU&&CU.role==='admin';}catch(e){return false;}};
+const isTeacher=()=>{try{return CU&&CU.role==='teacher';}catch(e){return false;}};
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sameSubj=(a,b)=>{try{return matchSubj(a,b);}catch(e){return String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();}};
+function allSubjects(){const s=new Set(FALLBACK_SUBJ);try{Object.values(DB.users||{}).forEach(u=>{if(u&&u.role==='teacher')subjs(u).forEach(x=>s.add(x));});}catch(e){}Object.values(PRJ||{}).forEach(p=>p&&p.subject&&s.add(p.subject));return [...s];}
+function allClasses(){return Object.keys(DB.classes||{}).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));}
+const students=cls=>((DB.classes||{})[cls]||[]).slice();
+function mySubjects(){const o=[];try{subjs().forEach(x=>o.push(x));}catch(e){}try{(Array.isArray(CU.subjects)?CU.subjects:[]).forEach(x=>{x=String(x||'').trim();if(x&&o.indexOf(x)<0)o.push(x);});}catch(e){}return o;}
+// ուսուցչին հասանելի է նախագիծը, եթե դասարանը նրա դասարաններից է և առարկան՝ նրա առարկաներից (եթե առարկաներ նշված են)
+function teacherCan(p){
+  if(!isTeacher()||!p)return false;
+  if((CU.classes||[]).indexOf(p.cls)<0)return false;
+  const ss=mySubjects();
+  return !ss.length||ss.some(s=>sameSubj(p.subject,s));
+}
+let lastLoad=0;
+async function reload(force){
+  if(!force&&Date.now()-lastLoad<20000)return;
+  try{const d=await bGet(BP);PRJ=(d&&d.items&&typeof d.items==='object')?d.items:{};lastLoad=Date.now();}catch(e){}
+}
+async function writeItems(mut){      // կարդում ենք թարմը, փոփոխում միայն տվյալ նախագիծը, գրում
+  const d=(await bGet(BP))||{};const items=(d.items&&typeof d.items==='object')?d.items:{};
+  const r=mut(items);
+  await bSet(BP,{items});PRJ=items;lastLoad=Date.now();return r;
+}
+const list=()=>Object.values(PRJ||{}).filter(p=>p&&p.id).sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')||(a.title||'').localeCompare(b.title||''));
+const fmtDl=d=>{if(!d)return'—';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);return m?m[3]+'.'+m[2]+'.'+m[1]:d;};
+function card(p,adm){
+  const gn=Object.keys(p.grades||{}).filter(k=>(p.members||[]).indexOf(k)>=0).length;
+  return '<div class="prj-c"><h3>'+E(p.title)+'</h3><div class="prj-meta"><span class="prj-b">'+E(p.subject)+'</span><span class="prj-b g">'+E(p.cls)+'</span><span class="prj-b g">'+E(p.type==='group'?P('grp'):P('ind'))+'</span><span class="prj-b g">'+E(P('dl'))+': '+E(fmtDl(p.deadline))+'</span></div>'
+   +(p.topic?'<div class="prj-p"><b>'+E(P('topic'))+':</b> '+E(p.topic)+'</div>':'')
+   +'<div class="prj-p">'+(p.members||[]).length+' '+E(P('part'))+' · '+gn+' '+E(P('graded'))+'</div>'
+   +'<div class="prj-act">'+(adm?'<button class="btn bg2" data-a="edit" data-id="'+E(p.id)+'">'+E(P('edit'))+'</button><button class="btn bg2" data-a="del" data-id="'+E(p.id)+'" style="color:var(--red,#dc2626)">'+E(P('del'))+'</button>':'<button class="btn bp2" data-a="open" data-id="'+E(p.id)+'">'+E(P('open'))+'</button>')+'</div></div>';
+}
+/* ============ ԱԴՄԻՆ ============ */
+window.buildPrjAdm=function(){return '<div class="pg" id="aprj"><div class="pt">🎯 '+E(P('title'))+'</div><div class="ps">'+E(P('sub'))+'</div><div id="aprj-body"></div></div>';};
+window.buildPrjTch=function(){return '<div class="pg" id="tprj"><div class="pt">🎯 '+E(P('title'))+'</div><div class="ps">'+E(P('tsub'))+'</div><div id="tprj-body"></div></div>';};
+window.prjOpenPage=async function(kind){
+  if(kind==='adm'){if(!isAdmin())return;const b=$('aprj-body');if(b)b.innerHTML='<div class="prj-empty">…</div>';await reload(true);renderAdm();}
+  else{if(!isTeacher())return;window._prjOpen=null;const b=$('tprj-body');if(b)b.innerHTML='<div class="prj-empty">…</div>';await reload(true);renderTch();}
+};
+function renderAdm(){
+  const b=$('aprj-body');if(!b||!isAdmin())return;
+  const ls=list();
+  b.innerHTML='<div class="prj-top"><span></span><button class="btn bp2" id="aprj-add">+ '+E(P('add'))+'</button></div>'
+   +(ls.length?'<div class="prj-grid">'+ls.map(p=>card(p,true)).join('')+'</div>':'<div class="prj-empty">'+E(P('empty'))+'</div>');
+  $('aprj-add').onclick=()=>form(null);
+  b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const id=x.dataset.id;if(x.dataset.a==='edit')form(id);else delProj(id);});
+}
+async function delProj(id){
+  if(!isAdmin())return;if(!confirm(P('confDel')))return;
+  try{await writeItems(it=>{delete it[id];});}catch(e){alert(P('err')+' '+(e.message||''));return;}
+  renderAdm();
+}
+function form(id){
+  if(!isAdmin())return;
+  const cur=id?PRJ[id]:null;
+  const st={cls:cur?cur.cls:'',mem:new Set(cur?cur.members||[]:[])};
+  const m=document.createElement('div');m.className='mw';m.id='prj-modal';
+  const opt=(arr,sel)=>'<option value="">'+E(P('choose'))+'</option>'+arr.map(x=>'<option value="'+E(x)+'"'+(x===sel?' selected':'')+'>'+E(x)+'</option>').join('');
+  const subj=allSubjects();
+  m.innerHTML='<div class="md prj-f" style="max-width:560px;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:16px;font-weight:700">'+E(cur?P('edit'):P('add'))+'</h3><button type="button" id="pf-x" style="background:none;border:1px solid var(--bdr);border-radius:7px;padding:4px 10px;color:var(--txt2);cursor:pointer;font:inherit">&times;</button></div>'
+   +'<label>'+E(P('name'))+' *</label><input id="pf-title" maxlength="140" value="'+E(cur&&cur.title)+'">'
+   +'<div class="prj-r2"><div><label>'+E(P('subject'))+' *</label><select id="pf-subj">'+opt(subj,cur&&cur.subject)+'</select></div><div><label>'+E(P('cls'))+' *</label><select id="pf-cls">'+opt(allClasses(),st.cls)+'</select></div></div>'
+   +'<label>'+E(P('topic'))+'</label><input id="pf-topic" maxlength="200" value="'+E(cur&&cur.topic)+'">'
+   +'<label>'+E(P('desc'))+'</label><textarea id="pf-desc">'+E(cur&&cur.desc)+'</textarea>'
+   +'<label>'+E(P('goal'))+'</label><textarea id="pf-goal">'+E(cur&&cur.goal)+'</textarea>'
+   +'<label>'+E(P('reqs'))+'</label><textarea id="pf-reqs">'+E(cur&&cur.reqs)+'</textarea>'
+   +'<div class="prj-r2"><div><label>'+E(P('deadline'))+'</label><input id="pf-dl" type="date" value="'+E(cur&&cur.deadline)+'"></div><div><label>'+E(P('type'))+'</label><select id="pf-type"><option value="individual"'+((cur&&cur.type==='group')?'':' selected')+'>'+E(P('ind'))+'</option><option value="group"'+((cur&&cur.type==='group')?' selected':'')+'>'+E(P('grp'))+'</option></select></div></div>'
+   +'<label>'+E(P('members'))+' *</label><div class="prj-mt"><button type="button" class="btn bg2" id="pf-all">'+E(P('selAll'))+'</button><button type="button" class="btn bg2" id="pf-none">'+E(P('clear'))+'</button><span id="pf-cnt" style="font-size:12px;color:var(--txt3)"></span></div><div id="pf-ml" class="prj-ml"></div>'
+   +'<div id="pf-er" class="prj-msg er" style="margin:10px 0 0"></div>'
+   +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn bg2" id="pf-c">'+E(P('cancel'))+'</button><button type="button" class="btn bp2" id="pf-s">'+E(P('save'))+'</button></div></div>';
+  document.body.appendChild(m);
+  const q=s=>m.querySelector(s);
+  const close=()=>m.remove();
+  q('#pf-x').onclick=close;q('#pf-c').onclick=close;
+  function paintMembers(){
+    const ml=q('#pf-ml');const sts=students(st.cls);
+    if(!st.cls){ml.innerHTML='<div style="padding:14px;color:var(--txt3);font-size:13px">'+E(P('pickCls'))+'</div>';}
+    else ml.innerHTML=sts.map((n,i)=>'<label><input type="checkbox" data-n="'+E(n)+'"'+(st.mem.has(n)?' checked':'')+'><span style="color:var(--txt3);min-width:22px">'+(i+1)+'.</span><span>'+E(n)+'</span></label>').join('');
+    ml.querySelectorAll('input').forEach(c=>c.onchange=()=>{if(c.checked)st.mem.add(c.dataset.n);else st.mem.delete(c.dataset.n);cnt();});
+    cnt();
+  }
+  function cnt(){q('#pf-cnt').textContent=st.cls?(st.mem.size+' / '+students(st.cls).length):'';}
+  q('#pf-cls').onchange=function(){
+    const v=this.value;
+    if(st.mem.size&&v!==st.cls&&!confirm(P('confClsChg'))){this.value=st.cls;return;}
+    st.cls=v;st.mem=new Set();paintMembers();
+  };
+  q('#pf-all').onclick=()=>{if(!st.cls)return;students(st.cls).forEach(n=>st.mem.add(n));paintMembers();};
+  q('#pf-none').onclick=()=>{st.mem=new Set();paintMembers();};
+  paintMembers();
+  q('#pf-s').onclick=async()=>{
+    const er=q('#pf-er');er.textContent='';
+    const title=q('#pf-title').value.trim(),subject=q('#pf-subj').value,cls=q('#pf-cls').value;
+    if(!title){er.textContent=P('vName');return;}
+    if(!subject){er.textContent=P('vSubj');return;}
+    if(!cls){er.textContent=P('vCls');return;}
+    const mem=students(cls).filter(n=>st.mem.has(n));
+    if(!mem.length){er.textContent=P('vMem');return;}
+    const base={title,subject,topic:q('#pf-topic').value.trim(),desc:q('#pf-desc').value.trim(),goal:q('#pf-goal').value.trim(),reqs:q('#pf-reqs').value.trim(),cls,deadline:q('#pf-dl').value||'',type:q('#pf-type').value==='group'?'group':'individual',members:mem};
+    const btn=q('#pf-s');btn.disabled=true;
+    try{
+      let abort=false;
+      await writeItems(items=>{
+        const old=id?items[id]:null;
+        const grades=Object.assign({},old&&old.grades||{});
+        const dropped=Object.keys(grades).filter(k=>mem.indexOf(k)<0||(old&&old.cls!==cls));
+        if(dropped.length&&!confirm(P('confRm'))){abort=true;return;}
+        dropped.forEach(k=>delete grades[k]);
+        const nid=id||uid();
+        items[nid]=Object.assign({},old||{},base,{id:nid,grades,created:(old&&old.created)||Date.now(),by:(old&&old.by)||CU.username,updated:Date.now()});
+      });
+      if(abort){btn.disabled=false;return;}
+      close();renderAdm();
+    }catch(e){btn.disabled=false;er.textContent=P('err')+' '+(e.message||'');}
+  };
+}
+/* ============ ՈՒՍՈՒՑԻՉ ============ */
+function renderTch(){
+  const b=$('tprj-body');if(!b||!isTeacher())return;
+  const id=window._prjOpen;const p=id&&PRJ[id];
+  if(p&&teacherCan(p))return detail(b,p);
+  window._prjOpen=null;
+  const ls=list().filter(teacherCan);
+  b.innerHTML=ls.length?'<div class="prj-grid">'+ls.map(p=>card(p,false)).join('')+'</div>':'<div class="prj-empty">'+E(P('tempty'))+'</div>';
+  b.querySelectorAll('[data-a=open]').forEach(x=>x.onclick=()=>{window._prjOpen=x.dataset.id;renderTch();});
+}
+function detail(b,p){
+  const info=[['subject',p.subject],['cls',p.cls],['type',p.type==='group'?P('grp'):P('ind')],['deadline',fmtDl(p.deadline)],['topic',p.topic],['desc',p.desc],['goal',p.goal],['reqs',p.reqs]].filter(x=>x[1]).map(x=>'<div class="prj-p"><b>'+E(P(x[0]))+':</b> '+E(x[1])+'</div>').join('');
+  const mem=(p.members||[]);
+  b.innerHTML='<div class="prj-top"><button class="btn bg2" id="tprj-back">'+E(P('back'))+'</button></div>'
+   +'<div class="prj-c" style="margin-bottom:14px"><h3>'+E(p.title)+'</h3>'+info+'</div>'
+   +'<div class="prj-c" style="overflow:auto"><table class="prj-tb"><thead><tr><th>#</th><th>'+E(P('student'))+'</th><th>'+E(P('grade'))+'</th><th>'+E(P('comment'))+'</th><th></th></tr></thead><tbody>'
+   +mem.map((n,i)=>{const g=(p.grades||{})[n]||{};
+     return '<tr data-n="'+E(n)+'"><td>'+(i+1)+'</td><td>'+E(n)+'</td><td><select class="pg-g"><option value="">'+E(P('noGrade'))+'</option>'+[1,2,3,4,5,6,7,8,9,10].map(v=>'<option value="'+v+'"'+(String(g.g)===String(v)?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><input type="text" class="pg-c" maxlength="500" value="'+E(g.c||'')+'"></td><td style="white-space:nowrap"><button class="btn bp2 pg-s">'+E(P('save'))+'</button><span class="prj-msg"></span></td></tr>';}).join('')
+   +'</tbody></table></div>';
+  $('tprj-back').onclick=()=>{window._prjOpen=null;renderTch();};
+  b.querySelectorAll('tr[data-n]').forEach(tr=>{
+    tr.querySelector('.pg-s').onclick=async()=>{
+      const msg=tr.querySelector('.prj-msg');msg.className='prj-msg';msg.textContent='…';
+      const r=await saveGrade(p.id,tr.dataset.n,tr.querySelector('.pg-g').value,tr.querySelector('.pg-c').value.trim());
+      msg.className='prj-msg '+(r===true?'ok':'er');msg.textContent=r===true?P('saved'):r;
+      if(r===true)setTimeout(()=>{msg.textContent='';},2500);
+    };
+  });
+}
+// Գնահատական նշանակել/փոխել/հեռացնել կարող է ՄԻԱՅՆ ուսուցիչը, միայն իրեն հասանելի նախագծում և միայն մասնակցի համար։ Մեկ գրառում՝ մեկ (նախագիծ, աշակերտ) զույգի համար → կրկնօրինակ չի ստեղծվում։
+async function saveGrade(pid,st,g,c){
+  if(!isTeacher())return P('onlyT');
+  if(g!==''&&!/^(10|[1-9])$/.test(String(g)))return P('err');
+  try{
+    let res=true;
+    await writeItems(items=>{
+      const p=items[pid];
+      if(!p){res=P('gone');return;}
+      if(!teacherCan(p)){res=P('noAcc');return;}
+      if((p.members||[]).indexOf(st)<0){res=P('notMem');return;}
+      p.grades=p.grades||{};
+      if(g==='')delete p.grades[st];
+      else p.grades[st]={g:parseInt(g,10),c:c||'',by:CU.username,ts:Date.now()};
+    });
+    return res;
+  }catch(e){return P('err');}
+}
+/* ============ ՄԱՏՅԱՆ / ՕՐԱԳԻՐ (միայն ցուցադրում) ============ */
+function gradeBox(){
+  if(!(isTeacher()||isAdmin())){return;}
+  const wrap=$('gr-week-table');if(!wrap||!wrap.parentNode)return;
+  let box=$('prj-grbox');
+  if(!box){box=document.createElement('div');box.id='prj-grbox';box.className='prj-box';wrap.parentNode.insertBefore(box,wrap.nextSibling);}
+  let cls,sj;try{cls=sCls;sj=sSubj;}catch(e){}
+  const ls=list().filter(p=>p.cls===cls&&sj&&sameSubj(p.subject,sj));
+  if(!ls.length){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='';
+  box.innerHTML='<h4>🎯 '+E(P('gbT'))+'</h4><div class="s">'+E(P('gbS'))+'</div>'
+   +ls.map(p=>'<div style="margin-top:10px"><div style="font-weight:600;font-size:13.5px">'+E(p.title)+' <span style="color:var(--txt3);font-weight:400;font-size:12px">· '+E(P('dl'))+': '+E(fmtDl(p.deadline))+'</span></div>'
+     +(p.members||[]).map((n,i)=>{const g=(p.grades||{})[n];return '<div class="prj-row"><span style="color:var(--txt3);min-width:22px">'+(i+1)+'.</span><span class="n">'+E(n)+'</span>'+(g?'<span class="prj-gr">'+g.g+'</span><span style="color:var(--txt2);font-size:12px">'+E(g.c||'')+'</span>':'<span style="color:var(--txt3)">'+E(P('noGrade'))+'</span>')+'</div>';}).join('')+'</div>').join('');
+}
+function diaryBox(){
+  const cont=$('dic');if(!cont||!cont.parentNode)return;
+  let box=$('prj-dibox');
+  const cls=window._dc,nm=window._dn;
+  const mine=list().filter(p=>p.cls===cls&&(p.members||[]).indexOf(nm)>=0&&p.grades&&p.grades[nm]);
+  if(!mine.length){if(box)box.remove();return;}
+  if(!box){box=document.createElement('div');box.id='prj-dibox';box.className='prj-box';cont.parentNode.insertBefore(box,cont.nextSibling);}
+  box.innerHTML='<h4>🎯 '+E(P('stT'))+'</h4><div class="s">'+E(P('gbS'))+'</div>'
+   +mine.map(p=>{const g=p.grades[nm];return '<div class="prj-row"><span class="n"><b>'+E(p.title)+'</b><br><span style="color:var(--txt3);font-size:12px">'+E(p.subject)+' · '+E(fmtDl(p.deadline))+(g.c?' · '+E(g.c):'')+'</span></span><span class="prj-gr">'+g.g+'</span></div>';}).join('');
+}
+function wrapFn(name,after){
+  const o=window[name];if(typeof o!=='function'||o.__prj)return;
+  const w=function(){const r=o.apply(this,arguments);try{after();}catch(e){console.error(e);}return r;};w.__prj=1;window[name]=w;
+}
+function wrapAll(){
+  wrapFn('rfGrMonthGrid',()=>{reload(false).then(gradeBox);gradeBox();});
+  wrapFn('rfDi',()=>{reload(false).then(diaryBox);diaryBox();});
+}
+wrapAll();
+// թեստավորման/ախտորոշման համար
+window.__prj={saveGrade,list,teacherCan,reload,renderAdm,renderTch};
 })();
 </script>
 </body>

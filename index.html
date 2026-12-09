@@ -16173,12 +16173,21 @@ function mine(sub,cls){
   let ss=[];try{ss=subjsForClass(cls);}catch(e){}
   return !ss.length||ss.some(s=>{try{return matchSubj(sub,s);}catch(e){return sub===s;}});
 }
+// Օրացույցում դասացուցակը կրկնվում է. եթե շաբաթը լրացված չէ, վերցվում է մոտակա լրացված շաբաթը։ Տվյալները չեն գրվում։
+const _has=x=>x&&typeof x==='object'&&!Array.isArray(x)&&DK.slice(1).some(k=>Array.isArray(x[k])&&x[k].length);
+function weekFor(c,ws){
+  const w=scWk(c,ws);if(_has(w))return w;
+  const all=SC&&SC[c];if(!all)return w;
+  let prev=null,next=null;
+  Object.keys(all).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!_has(all[k]))return;if(k<ws){if(!prev||k>prev)prev=k;}else if(k>ws){if(!next||k<next)next=k;}});
+  const k=prev||next;return k?all[k]:w;
+}
 function lessonsOn(d){
   const dk=DK[d.getDay()];if(!dk)return[];
   const ws=wkStart(d);const out=[];
   const cl=S.cls?[S.cls]:myClasses();
   cl.forEach(c=>{
-    const w=scWk(c,ws);const arr=(w&&!Array.isArray(w)&&w[dk])||[];
+    const w=weekFor(c,ws);const arr=(w&&!Array.isArray(w)&&w[dk])||[];
     const seen={};
     arr.forEach((l,i)=>{if(!l||!l.sub||!mine(l.sub,c))return;seen[l.sub]=(seen[l.sub]||0)+1;out.push({n:i+1,cls:c,sub:l.sub,k:seen[l.sub]});});
   });
@@ -16186,7 +16195,7 @@ function lessonsOn(d){
 }
 function monday(d){const x=new Date(d);const dy=x.getDay();x.setDate(x.getDate()+(dy===0?-6:1-dy));x.setHours(0,0,0,0);return x;}
 function shell(pid){
-  return '<div class="pg" id="'+pid+'"><div class="pt">'+E(isAdm()?P('nav2'):P('nav'))+'</div><div class="ps">'+E(P('sub'))+'</div><div id="'+pid+'-b"></div></div>';
+  return '<div class="pg" id="'+pid+'"><div class="pt">'+E(isAdm()?P('nav2'):({hy:'Իմ դասացուցակը',en:'My timetable',ru:'Моё расписание',fr:'Mon emploi du temps'})[lg()])+'</div><div class="ps">'+E(P('sub'))+'</div><div id="'+pid+'-b"></div></div>';
 }
 window.buildGR=function(){return shell('gr');};
 window.buildTTAdm=function(){return shell('agr');};
@@ -16213,7 +16222,7 @@ function render(pid){
     const ls=lessonsOn(d);
     const lab=(d.getDate()===1||(S.view==='week'&&i===0))?fmt(d,{day:'numeric',month:'short'}):String(d.getDate());
     h+='<div class="tt-d'+(off?' off':'')+(ds===tdy?' td':'')+'" data-ds="'+ds+'"><span class="tt-n">'+E(lab)+'</span>'
-      +ls.map(l=>'<button class="tt-ch" data-ds="'+ds+'" data-c="'+E(l.cls)+'" data-s="'+E(l.sub)+'" data-k="'+l.k+'" title="'+E(l.n+'. '+l.cls+' '+l.sub)+'">'+l.n+'. '+E(l.cls)+' '+E(l.sub)+'</button>').join('')+'</div>';
+      +ls.map(l=>'<button class="tt-ch" data-ds="'+ds+'" data-c="'+E(l.cls)+'" data-s="'+E(l.sub)+'" data-k="'+l.k+'" title="'+E(l.n+'. '+l.cls+' '+l.sub)+'">'+l.n+'. '+(S.cls?'':E(l.cls)+' ')+E(l.sub)+'</button>').join('')+'</div>';
   }
   $('tt-gr').innerHTML=h;
   host.querySelectorAll('.tt-seg button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;render(pid);});
@@ -16307,6 +16316,82 @@ if(typeof _sp==='function'&&!_sp.__tt){
   w.__tt=1;window.showPg=w;
 }
 window.__tt={render,openDay,S,lessonsOn};
+})();
+</script>
+<style id="md-jr-css">
+/* Էլեկտրոնային մատյան՝ ուսուցչի համար մեկ կողային ցանկ (e-diary ոճ). Միայն համակարգչի լայնության վրա, միայն ուսուցիչ */
+#md-jr{display:none}
+@media(min-width:861px){
+ body.md-jr #u2-rail,body.md-jr #u2-pan{display:none!important}
+ html body.u2.md-jr,html body.u2.md-jr.u2-pc{--u2-ml:276px;--u2-gap:12px}
+ body.md-jr.u2-in #md-jr{display:flex}
+ #md-jr{position:fixed;left:0;top:0;bottom:0;width:262px;z-index:70;flex-direction:column;background:var(--surf);border-right:1px solid var(--bdr);font-family:inherit}
+ #md-jr .jh{display:flex;gap:11px;align-items:flex-start;padding:20px 18px 14px}
+ #md-jr .jl{flex:none;width:38px;height:38px;border-radius:11px;background:#1d2fc9;color:#fff;display:grid;place-items:center}
+ #md-jr .jl svg{width:20px;height:20px}
+ #md-jr .jt b{display:block;font-size:14.5px;font-weight:700;line-height:1.25;color:var(--txt)}
+ #md-jr .jt i{display:block;font-style:normal;font-size:12px;font-weight:700;color:#2b3bd1;margin-top:4px}
+ #md-jr .jt small{display:block;font-size:11.5px;color:var(--txt2);margin-top:3px;line-height:1.35}
+ #md-jr .jn{flex:1;overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:6px}
+ #md-jr .jb{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--txt);font:600 14px/1.25 inherit;font-family:inherit;text-align:left;padding:12px 14px;border-radius:999px;cursor:pointer;transition:background .15s}
+ #md-jr .jb svg{width:20px;height:20px;flex:none;color:#2b3bd1}
+ #md-jr .jb:hover{background:var(--surf2)}
+ #md-jr .jb.on{background:rgba(43,59,209,.11);color:#1d2fc9}
+ #md-jr .jf{padding:14px;border-top:1px solid var(--bdr)}
+ #md-jr .jf button{border:0;background:#1d2fc9;color:#fff;font:700 13.5px inherit;font-family:inherit;padding:12px 20px;border-radius:999px;cursor:pointer;box-shadow:0 6px 14px rgba(29,47,201,.28)}
+ #md-jr .jf button:hover{background:#1726a8}
+ body.md-jr.u2 #ubar{left:var(--u2-ml)!important}
+}
+html[data-theme=dark] #md-jr .jl{background:#4256f0}
+html[data-theme=dark] #md-jr .jt i,html[data-theme=dark] #md-jr .jb svg{color:#9fb0ff}
+html[data-theme=dark] #md-jr .jb.on{background:rgba(120,140,255,.18);color:#c9d3ff}
+</style>
+<script id="md-jr-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const T={hy:{hd:'Էլեկտրոնային մատյան',yr:'ուս. տարի',gr:'Իմ դասացուցակը',stu:'Աշակերտներ',tp:'Թեմատիկ պլաններ',tprj:'Նախագծային աշխատանք',semtch:'Կիսամյակային գնահատականներ',help:'Մատյանի օգնական'},
+ en:{hd:'Electronic gradebook',yr:'school year',gr:'My timetable',stu:'Students',tp:'Thematic plans',tprj:'Project works',semtch:'Semester grades',help:'Gradebook helper'},
+ ru:{hd:'Электронный журнал',yr:'уч. год',gr:'Моё расписание',stu:'Ученики',tp:'Тематические планы',tprj:'Проектные работы',semtch:'Семестровые оценки',help:'Помощник журнала'},
+ fr:{hd:'Carnet électronique',yr:'année scolaire',gr:'Mon emploi du temps',stu:'Élèves',tp:'Plans thématiques',tprj:'Projets',semtch:'Notes semestrielles',help:'Assistant du carnet'}};
+const t=()=>{let l='hy';try{if(T[_lang])l=_lang;}catch(e){}return T[l];};
+const IC={
+ gr:'<path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>',
+ stu:'<circle cx="12" cy="12" r="9"/><path d="m12 7 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/>',
+ tp:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ tprj:'<path d="M12 2 3 7l9 5 9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',
+ semtch:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>'};
+const ORDER=['gr','stu','tp','tprj','semtch'];
+function isT(){try{return !!CU&&CU.role==='teacher';}catch(e){return false;}}
+function yr(){const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+'-'+(y+1);}
+function school(){try{return CU.schoolName||(DB&&(DB.schoolName||(typeof DB.school==='string'?DB.school:'')))||'';}catch(e){return '';}}
+function cur(){try{const p=document.querySelector('.pg.on,.pg.act,.pg.show');return p?p.id.replace(/^pg-?/,''):'';}catch(e){return '';}}
+function build(){
+  let a=$('md-jr');if(!a){a=document.createElement('aside');a.id='md-jr';document.body.appendChild(a);}
+  const x=t();
+  const have=new Set([...document.querySelectorAll('.ni[data-p]')].map(n=>n.dataset.p));
+  const items=ORDER.filter(p=>have.has(p));
+  const sig=(typeof _lang!=='undefined'?_lang:'')+'|'+items.join()+'|'+school();
+  if(a.dataset.sig===sig)return;a.dataset.sig=sig;
+  a.innerHTML='<div class="jh"><div class="jl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><div class="jt"><b>'+E(x.hd)+'</b><i>'+E(yr())+' '+E(x.yr)+'</i><small>'+E(school())+'</small></div></div>'
+   +'<nav class="jn">'+items.map(p=>'<button type="button" class="jb" data-p="'+p+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[p]+'</svg><span>'+E(x[p])+'</span></button>').join('')+'</nav>'
+   +'<div class="jf"><button type="button" id="md-jr-h">'+E(x.help)+'</button></div>';
+  a.querySelectorAll('.jb').forEach(b=>b.onclick=()=>{try{showPg(b.dataset.p);}catch(e){}mark(b.dataset.p);});
+  const h=$('md-jr-h');if(h)h.onclick=()=>{try{if(window.u2Search)window.u2Search();}catch(e){}};
+}
+function mark(p){const a=$('md-jr');if(!a)return;a.querySelectorAll('.jb').forEach(b=>b.classList.toggle('on',b.dataset.p===p));}
+function sync(){
+  const on=isT()&&document.body.classList.contains('u2');
+  document.body.classList.toggle('md-jr',!!on);
+  if(on&&document.body.classList.contains('u2-in')){build();const g=document.querySelector('.pg.on');if(g)mark(g.id);}
+}
+const _sp=window.showPg;
+window.showPg=function(p){const r=_sp.apply(this,arguments);try{mark(p);}catch(e){}return r;};
+// «Էլեկտրոնային մատյան» քարտից ուսուցիչը անմիջապես բացվում է «Իմ դասացուցակը» էջում
+const _mc=window.mdCard;
+if(typeof _mc==='function')window.mdCard=function(id){const r=_mc.apply(this,arguments);try{if(id==='journal'&&isT()){setTimeout(()=>{try{showPg('gr');}catch(e){}},350);}}catch(e){}return r;};
+setInterval(sync,700);
 })();
 </script>
 </body>

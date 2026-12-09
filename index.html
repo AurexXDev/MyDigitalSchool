@@ -16267,23 +16267,51 @@ function setCell(st,v){
   if(v===''||v==null)delete GR[PN.cls][st][PN.sj][gk()];else GR[PN.cls][st][PN.sj][gk()]=v;
 }
 function liGet(){return (LI[PN.cls]&&LI[PN.cls][PN.sj]&&LI[PN.cls][PN.sj][PN.ds])||{};}
+// Այս դասարանի/առարկայի դասերի քանակը տվյալ օրը՝ ըստ դասացուցակի
+function lsnCount(cls,sj,d){
+  const dk=DK[d.getDay()];if(!dk)return 0;
+  const w=weekFor(cls,wkStart(d));const arr=(w&&!Array.isArray(w)&&w[dk])||[];
+  return arr.filter(l=>{if(!l||!l.sub)return false;if(l.sub===sj)return true;try{return !!matchSubj(l.sub,sj);}catch(e){return false;}}).length;
+}
+// Մոտակա օրը (dir=1 առաջ, -1 հետ), երբ այս դասարանը այս առարկայից դաս ունի. null՝ եթե դասացուցակում դաս չկա
+function nearLsn(ds,dir){
+  const x=ds2d(ds);
+  for(let i=0;i<400;i++){x.setDate(x.getDate()+dir);if(lsnCount(PN.cls,PN.sj,x)>0)return d2s(x);}
+  return null;
+}
 function paintPn(){
   const pn=$('tt-pn');if(!pn||!PN)return;
   const loc=LOC[lg()];const d=ds2d(PN.ds);
+  const _lc=lsnCount(PN.cls,PN.sj,d);const maxK=_lc>=2?2:(_lc===1?1:2);
+  if(PN.k>maxK)PN.k=1;
   const sts=(DB.classes||{})[PN.cls]||[];
   const li=liGet();
   pn.innerHTML='<div class="tt-ph"><h2>'+E(PN.cls)+' - '+E(PN.sj)+'</h2><button class="tt-x" id="tt-xx" aria-label="close">×</button></div>'
    +'<div class="tt-pd"><button id="tt-dpv">‹</button><span>'+E(d.toLocaleDateString(loc,{weekday:'short',year:'numeric',month:'2-digit',day:'2-digit'}))+'</span><button id="tt-dnx">›</button>'
-   +'<input type="date" id="tt-dd" value="'+PN.ds+'"><span>•</span><select id="tt-kk"><option value="1"'+(PN.k===1?' selected':'')+'>'+E(P('lesson'))+' 1</option><option value="2"'+(PN.k===2?' selected':'')+'>'+E(P('lesson'))+' 2</option></select><span id="tt-ok" class="tt-ok"></span></div>'
+   +'<input type="date" id="tt-dd" value="'+PN.ds+'"><span>•</span><select id="tt-kk"><option value="1"'+(PN.k===1?' selected':'')+'>'+E(P('lesson'))+' 1</option>'+(maxK>=2?'<option value="2"'+(PN.k===2?' selected':'')+'>'+E(P('lesson'))+' 2</option>':'')+'</select><span id="tt-ok" class="tt-ok"></span></div>'
    +'<div class="tt-cols"><div class="tt-card"><h4>'+E(P('grading'))+'</h4>'
    +(sts.length?sts.map((st,i)=>{const v=cell(st);const ab=v===ABS;return '<div class="tt-st" data-st="'+E(st)+'"><span class="i">'+(i+1)+'.</span><span class="nm">'+E(st)+'</span><label><input type="checkbox" class="tt-ab"'+(ab?' checked':'')+'> '+E(P('absent'))+'</label><select class="tt-g'+((!ab&&v)?' has':'')+'"'+(ab?' disabled':'')+'><option value="">'+E(P('grade'))+'</option>'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(!ab&&String(v)===String(n)?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';}).join(''):'<div class="tt-tx">'+E(P('noStd'))+'</div>')
    +'</div><div><div class="tt-card" id="tt-c1"></div><div class="tt-card" id="tt-c2" style="margin-top:14px"></div></div></div>';
   txtCard('tt-c1',P('topic'),li.topic,'topic');txtCard('tt-c2',P('hw'),li.homework,'homework');
   $('tt-xx').onclick=closePn;
   const go=dd=>{PN.ds=dd;paintPn();};
-  $('tt-dpv').onclick=()=>{const x=ds2d(PN.ds);do{x.setDate(x.getDate()-1);}while(x.getDay()===0||x.getDay()===6);go(d2s(x));};
-  $('tt-dnx').onclick=()=>{const x=ds2d(PN.ds);do{x.setDate(x.getDate()+1);}while(x.getDay()===0||x.getDay()===6);go(d2s(x));};
-  $('tt-dd').onchange=function(){if(this.value)go(this.value);};
+  const wk=(dir)=>{const x=ds2d(PN.ds);do{x.setDate(x.getDate()+dir);}while(x.getDay()===0||x.getDay()===6);return d2s(x);};
+  // ‹ › և օրացույցը՝ միայն այն օրերին, երբ այս դասարանը այս առարկայից դաս ունի (եթե դասացուցակը դատարկ է՝ հին վարքը)
+  const stepL=dir=>{const n=nearLsn(PN.ds,dir);if(n){PN.k=1;go(n);}else go(wk(dir));};
+  $('tt-dpv').onclick=()=>stepL(-1);
+  $('tt-dnx').onclick=()=>stepL(1);
+  $('tt-dd').onchange=function(){
+    if(!this.value)return;
+    const x=ds2d(this.value);
+    if(lsnCount(PN.cls,PN.sj,x)>0){PN.k=1;go(this.value);return;}
+    // ընտրված օրը դաս չկա՝ անցնում ենք մոտակա դասի օրվան
+    const dir=this.value<PN.ds?-1:1;
+    const y=ds2d(this.value);y.setDate(y.getDate()-dir);
+    const prev=PN.ds;
+    const hold=PN.ds;PN.ds=d2s(y);const n=nearLsn(PN.ds,dir)||nearLsn(PN.ds,-dir);PN.ds=hold;
+    if(n){PN.k=1;go(n);}else go(this.value);
+    const o=$('tt-ok');if(o&&n){o.textContent='Այդ օրը դաս չկա';o.style.color='var(--txt3)';setTimeout(()=>{if($('tt-ok')===o)o.textContent='';},2600);}
+  };
   $('tt-kk').onchange=function(){PN.k=+this.value;paintPn();};
   pn.querySelectorAll('.tt-st').forEach(r=>{
     const st=r.dataset.st,ab=r.querySelector('.tt-ab'),sel=r.querySelector('.tt-g');
@@ -16396,4 +16424,5 @@ setInterval(sync,700);
 </script>
 </body>
 </html>
+
 

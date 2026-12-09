@@ -2593,6 +2593,7 @@ async function checkForNewNotifs(){
   syncBroadcastNotifs(false);
   try{
     const rec=(await bGet(BG))||{};
+    if(window._ttDirty)return;   // մատյանում չպահպանված փոփոխություն կա՝ տեղական տվյալը չենք վերագրում
     const freshMsgs=rec.messages||{};
     const freshGrades=rec.grades||{};
 
@@ -2906,7 +2907,16 @@ async function renegotiateCall(){
 }
 
 async function svGrades(){
-  if(window._grBlock){alert('Գնահատականները չեն բեռնվել սերվերից, ուստի պահպանումը արգելափակված է՝ հին տվյալները չվերագրելու համար։ Թարմացրեք էջը։');throw new Error('grades not loaded');}
+  if(window._grBlock){
+    // Գնահատականների փաստաթուղթը բեռնման ժամանակ չէր բացվել. փորձում ենք նորից բեռնել և միավորել տեղական փոփոխությունների հետ (հին տվյալները չեն կորչում)
+    let g=null;try{g=await bGet(BG);}catch(e){}
+    if(!g){alert('Գնահատականները չեն բեռնվել սերվերից (ստուգեք կապը) և հիմա չի հաջողվում պահպանել՝ հին տվյալները չվերագրելու համար։ Փորձեք մի քանի վայրկյան հետո նորից։');throw new Error('grades not loaded');}
+    const dm=(b,o)=>{if(!o||typeof o!=='object'||Array.isArray(o))return o===undefined?b:o;const r=Object.assign({},(b&&typeof b==='object'&&!Array.isArray(b))?b:{});Object.keys(o).forEach(k=>{r[k]=dm(r[k],o[k]);});return r;};
+    GR=dm(g.grades||{},GR);LI=dm(g.lessonInfo||{},LI);
+    MSGS=(g.messages&&typeof g.messages==='object'&&!Array.isArray(g.messages))?dm(g.messages,MSGS):(MSGS&&Object.keys(MSGS).length?MSGS:(g.messages||MSGS));
+    if(!window._tp||!Object.keys(window._tp).length)window._tp=g.thematic||{};
+    window._grBlock=false;
+  }
   try{
     await bSet(BG,{grades:GR,lessonInfo:LI,thematic:window._tp||{},messages:MSGS});
   }catch(e){hLoad();alert('❌ Save error (Grades): '+e.message);throw e;}
@@ -3142,6 +3152,7 @@ function buildNav(){
       +'<div class="ni" onclick="showPg(\'aexam\')" data-p="aexam">📝 Քննական ժամանակացույց</div>'
       +'<div class="ni" onclick="showPg(\'acert\')" data-p="acert">🧾 Տեղեկանքներ</div>'
       +'<div class="ni" onclick="showPg(\'ahw\')" data-p="ahw">📚 Իմ առաջադրանքները</div>'
+      +'<div class="ni" onclick="showPg(\'agr\')" data-p="agr">📖 Մատյան</div>'
       +'<div class="ni" onclick="showPg(\'aprj\')" data-p="aprj">🎯 '+(window.prjLbl?prjLbl('nav'):'Նախագծային աշխատանքներ')+'</div>'
       +'<div class="ni" onclick="showPg(\'acreq\')" data-p="acreq">📨 Տեղեկանքների հայտեր</div>'
       +'<div class="ni" onclick="showPg(\'ave\')" data-p="ave">🎨 Կայքի տեսքի խմբագրիչ</div>'
@@ -3152,7 +3163,7 @@ function buildNav(){
       +'<div class="sbs">'+t('nav_system')+'</div>'
       +'<div class="ni" id="maint-ni" onclick="toggleMaint()" style="color:var(--grn)">🟢 '+t('school_open')+'</div>'
       +'<div class="ni" onclick="confirmNewYear()" style="color:#ffd54f">🎓 '+t('new_year')+'</div>';
-    mn.innerHTML=buildADash()+buildATch()+buildAStu()+buildACls()+buildASc()+buildAExam()+buildACert()+buildHwAdmin()+buildCrAdmin()+buildVeAdmin()+buildAPend()+buildCheckin()+buildAdminAds()+buildAdminNur()+(window.buildPrjAdm?buildPrjAdm():'');
+    mn.innerHTML=buildADash()+buildATch()+buildAStu()+buildACls()+buildASc()+buildAExam()+buildACert()+buildHwAdmin()+buildCrAdmin()+buildVeAdmin()+buildAPend()+buildCheckin()+buildAdminAds()+buildAdminNur()+(window.buildPrjAdm?buildPrjAdm():'')+(window.buildTTAdm?buildTTAdm():'');
     updPC();updMaintNi();showPg('adash');if(window.hwBoot)hwBoot();setTimeout(()=>onScMo(),100);
   }else if(CU.role==='teacher'){
     const hr=CU.homeroom?'<div class="ni" onclick="showPg(\'hr\')" data-p="hr">🏠 '+t('homeroom')+' ('+CU.homeroom+')</div>':'';
@@ -3698,9 +3709,7 @@ function rfGrMonthGrid(){
   });
   const hasAnySched=allowed.size>0;
   const warnEl=$('gr-warn');
-  if(warnEl){
-    warnEl.innerHTML=hasAnySched?'':'<div style="background:var(--amb-lt);border:1px solid var(--amb);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--amb)">&#9888; No schedule set for this subject &mdash; go to Admin &rarr; Schedule and add '+sj+' lessons for '+cls+'</div>';
-  }
+  if(warnEl)warnEl.innerHTML='';
   const dates=[];
   const d=new Date(yr,mo-1,1);
   while(d.getMonth()===mo-1){
@@ -3715,13 +3724,11 @@ function rfGrMonthGrid(){
     const sg=GR[cls]&&GR[cls][st]&&GR[cls][st][sj];
     if(sg)Object.keys(sg).forEach(k=>{const dd=k.replace('-L2','');if(dd.startsWith(pre)&&/^\d{4}-\d{2}-\d{2}$/.test(dd))dset.add(dd);});
   });
+  // Դասացուցակ չկա՞. արգելափակում չկա՝ ցույց ենք տալիս ամսվա բոլոր աշխատանքային օրերը
+  if(!dset.size){const dd=new Date(yr,mo-1,1);while(dd.getMonth()===mo-1){if(dd.getDay()>=1&&dd.getDay()<=5)dset.add(d2s(new Date(dd)));dd.setDate(dd.getDate()+1);}}
   dates.length=0;[...dset].sort().forEach(x=>dates.push(x));
   const wrap=$('gr-week-table');
   if(!wrap)return;
-  if(!dates.length){
-    wrap.innerHTML='<p style="color:var(--txt3);padding:16px;text-align:center">'+scMsg()+'</p>';
-    return;
-  }
   const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const today=tod();
   wrap.innerHTML='<div class="cd"><div style="overflow-x:auto"><table style="font-size:12px">'
@@ -6576,6 +6583,7 @@ function syncApply(id,d){
     return true;
   }
   if(id===BG){
+    if(window._ttDirty)return false;   // մատյանի վահանակում դեռ չպահպանված փոփոխություն կա՝ հեռավոր տվյալը չի վերագրում
     const loc={grades:GR,lessonInfo:LI,thematic:window._tp||{}};
     const rem={grades:d.grades||{},lessonInfo:d.lessonInfo||{},thematic:d.thematic||{}};
     if(deq(loc,rem))return false;
@@ -6986,7 +6994,7 @@ window.MD_SECS=SECS;const SEC={};SECS.forEach((s,i)=>{SEC[s.id]=s;s.g=s.id==='po
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 const ROLE_LBL={teacher:'Ուսուցիչ',student:'Աշակերտ',parent:'Ծնող',admin:'Ադմին'};
 const ST_LBL={pending:'Սպասում է',approved:'Հաստատված է',rejected:'Մերժված է'};
-const ADMIN_PAGES=['aprj','ave','ahw','acreq','adash','atch','astu','acls','asc','aexam','acert','apend','checkin','sads','anur','areq','ausr'];
+const ADMIN_PAGES=['aprj','agr','ave','ahw','acreq','adash','atch','astu','acls','asc','aexam','acert','apend','checkin','sads','anur','areq','ausr'];
 
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const $=id=>document.getElementById(id);
@@ -13632,7 +13640,7 @@ const P={
 };
 const ic=(n,sz)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(sz?' width="'+sz+'" height="'+sz+'"':'')+'>'+(P[n]||P.dot)+'</svg>';
 window.__u2ic=ic;window.__u2P=P;
-const IM={aprj:'fileCheck',tprj:'award',aphome:'home',adash:'grid',di:'book',dsum:'bar',['fam-select']:'users',atch:'school',astu:'users',acls:'building',asc:'calendar',aexam:'fileCheck',acert:'fileText',areq:'key',ausr:'search',blk:'ban',jc:'book',acodes:'key',apend:'clock',checkin:'check',sads:'send',anur:'award',sem:'award',sexam:'fileCheck',scert:'fileText',ahw:'book',ave:'palette',acreq:'fileText',shw:'book',scr:'fileText','fc-hw':'book','fc-cr':'fileText',slides:'monitor',studio:'palette',doc:'fileText',info:'bar',quiz:'check',ai:'spark',proj:'folder',tpl:'layout',prof:'user',dash:'grid',gr:'fileCheck',semtch:'award',stu:'users',tp:'calendar',hr:'users'};
+const IM={agr:'award',aprj:'fileCheck',tprj:'award',aphome:'home',adash:'grid',di:'book',dsum:'bar',['fam-select']:'users',atch:'school',astu:'users',acls:'building',asc:'calendar',aexam:'fileCheck',acert:'fileText',areq:'key',ausr:'search',blk:'ban',jc:'book',acodes:'key',apend:'clock',checkin:'check',sads:'send',anur:'award',sem:'award',sexam:'fileCheck',scert:'fileText',ahw:'book',ave:'palette',acreq:'fileText',shw:'book',scr:'fileText','fc-hw':'book','fc-cr':'fileText',slides:'monitor',studio:'palette',doc:'fileText',info:'bar',quiz:'check',ai:'spark',proj:'folder',tpl:'layout',prof:'user',dash:'grid',gr:'fileCheck',semtch:'award',stu:'users',tp:'calendar',hr:'users'};
 const GMAP={};
 ['aphome','adash','dash','di','dsum','fam-select'].forEach(k=>GMAP[k]='main');
 ['slides','studio','doc','info','quiz','ai','proj','tpl'].forEach(k=>GMAP[k]='create');
@@ -16065,6 +16073,240 @@ function wrapAll(){
 wrapAll();
 // թեստավորման/ախտորոշման համար
 window.__prj={saveGrade,list,teacherCan,reload,renderAdm,renderTch};
+})();
+</script>
+<style id="md-tt-css">
+.tt-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tt-seg{display:inline-flex;border:1px solid var(--bdr);border-radius:999px;overflow:hidden;background:var(--surf)}
+.tt-seg button{border:0;background:transparent;color:var(--txt2);padding:8px 16px;font:inherit;font-size:13.5px;cursor:pointer}
+.tt-seg button.on{background:var(--acc-lt);color:var(--acc);font-weight:600}
+.tt-btn{border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;cursor:pointer}
+.tt-btn:hover{border-color:var(--acc)}
+.tt-sel{border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px}
+.tt-sp{flex:1}
+.tt-cal{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;overflow:hidden}
+.tt-hd,.tt-gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.tt-hd div{padding:10px 8px;font-size:12px;color:var(--txt3);text-align:center;border-right:1px solid var(--bdr);background:var(--surf2);text-transform:lowercase}
+.tt-hd div:last-child{border-right:0}
+.tt-d{min-height:118px;border-right:1px solid var(--bdr);border-top:1px solid var(--bdr);padding:6px 6px 8px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tt-d:nth-child(7n){border-right:0}
+.tt-d.off{background:var(--surf2)}
+.tt-d.td .tt-n{color:#fff;background:var(--acc);border-radius:999px;padding:1px 8px}
+.tt-d:hover{background:var(--acc-lt2)}
+.tt-n{font-size:13px;font-weight:600;color:var(--txt);align-self:flex-start;margin-bottom:2px}
+.tt-ch{display:block;width:100%;text-align:left;border:0;background:var(--acc-lt);color:var(--acc);border-radius:7px;padding:4px 7px;font:inherit;font-size:11.5px;line-height:1.25;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-ch:hover{background:var(--acc);color:#fff}
+.tt-wk .tt-d{min-height:300px}
+@media(max-width:700px){.tt-d{min-height:78px;padding:4px}.tt-ch{font-size:10px;padding:3px 4px}.tt-hd div{padding:8px 2px;font-size:10.5px}.tt-wk .tt-d{min-height:220px}}
+#tt-pn-w{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.45);display:flex;justify-content:flex-end}
+#tt-pn{background:var(--bg);width:min(1120px,100%);height:100%;overflow:auto;padding:18px 22px 28px;box-sizing:border-box}
+.tt-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tt-ph h2{font-size:22px;margin:0;color:var(--txt)}
+.tt-x{border:0;background:none;font-size:26px;color:var(--txt2);cursor:pointer;line-height:1}
+.tt-pd{display:flex;align-items:center;gap:8px;margin:8px 0 14px;color:var(--txt2);font-size:14px;flex-wrap:wrap}
+.tt-pd button{width:30px;height:30px;border-radius:50%;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);cursor:pointer}
+.tt-pd input,.tt-pd select{border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.tt-cols{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.tt-cols{grid-template-columns:1fr}#tt-pn{padding:14px}}
+.tt-card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:14px 16px}
+.tt-card h4{margin:0 0 8px;font-size:14px;color:var(--txt)}
+.tt-st{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bdr);font-size:14px}
+.tt-st:first-of-type{border-top:0}
+.tt-st .i{color:var(--txt3);min-width:24px}
+.tt-st .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tt-st label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--txt2);cursor:pointer}
+.tt-st select{border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;min-width:68px}
+.tt-st select.has{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.tt-tx{white-space:pre-wrap;font-size:13.5px;color:var(--txt2);line-height:1.5;min-height:22px}
+.tt-ed{width:100%;min-height:80px;border:1px solid var(--bdr);border-radius:10px;background:var(--surf);color:var(--txt);padding:9px 11px;font:inherit;font-size:13.5px;box-sizing:border-box}
+.tt-lk{border:0;background:none;color:var(--acc);font:inherit;font-size:13px;cursor:pointer}
+.tt-ok{font-size:12px;color:var(--grn,#16a34a);margin-left:6px}
+.tt-dlg{position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.tt-dlg>div{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:20px;width:min(400px,100%)}
+.tt-dlg label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin:10px 0 5px}
+.tt-dlg select,.tt-dlg input{width:100%;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:10px;padding:9px 11px;font:inherit;box-sizing:border-box}
+</style>
+<script id="md-tt-js">
+/* Մատյան՝ դասացուցակի ձևով. օրացույց (ամիս/շաբաթ) → օր/դաս/դասարան → օրվա մատյան։ Օգտագործում է նույն GR/LI տվյալները․ ժամանակացույցով սահմանափակում չկա։ */
+(function(){
+'use strict';
+const L={
+hy:{nav:'Գնահատականներ',nav2:'Մատյան',sub:'Ընտրեք օրը, դասարանը կամ դասը՝ մատյանը բացելու համար',month:'Ամիս',week:'Շաբաթ',today:'Այսօր',all:'Բոլոր դասարանները',cls:'Դասարան',subj:'Առարկա',lesson:'Դաս',open:'Բացել մատյանը',cancel:'Փակել',
+ grading:'Գնահատում',grade:'Գնահատել',absent:'Բ',topic:'Դասի թեմա',hw:'Տնային առաջադրանք',edit:'Խմբագրել',save:'Պահպանել',empty:'Նշված չէ',saved:'Պահպանվեց',err:'Պահպանումը չհաջողվեց',noStd:'Դասարանում աշակերտներ չկան',pickDay:'Օր'},
+en:{nav:'Grades',nav2:'Gradebook',sub:'Pick a day, class or lesson to open the gradebook',month:'Month',week:'Week',today:'Today',all:'All classes',cls:'Class',subj:'Subject',lesson:'Lesson',open:'Open gradebook',cancel:'Close',
+ grading:'Grading',grade:'Grade',absent:'A',topic:'Lesson topic',hw:'Homework',edit:'Edit',save:'Save',empty:'Not set',saved:'Saved',err:'Could not save',noStd:'No students in this class',pickDay:'Day'},
+ru:{nav:'Оценки',nav2:'Журнал',sub:'Выберите день, класс или урок, чтобы открыть журнал',month:'Месяц',week:'Неделя',today:'Сегодня',all:'Все классы',cls:'Класс',subj:'Предмет',lesson:'Урок',open:'Открыть журнал',cancel:'Закрыть',
+ grading:'Оценивание',grade:'Оценить',absent:'Н',topic:'Тема урока',hw:'Домашнее задание',edit:'Изменить',save:'Сохранить',empty:'Не указано',saved:'Сохранено',err:'Не удалось сохранить',noStd:'В классе нет учеников',pickDay:'День'},
+fr:{nav:'Notes',nav2:'Carnet',sub:'Choisissez un jour, une classe ou un cours pour ouvrir le carnet',month:'Mois',week:'Semaine',today:'Aujourd’hui',all:'Toutes les classes',cls:'Classe',subj:'Matière',lesson:'Cours',open:'Ouvrir le carnet',cancel:'Fermer',
+ grading:'Notation',grade:'Noter',absent:'A',topic:'Thème du cours',hw:'Devoirs',edit:'Modifier',save:'Enregistrer',empty:'Non renseigné',saved:'Enregistré',err:'Échec de l’enregistrement',noStd:'Aucun élève dans cette classe',pickDay:'Jour'}};
+const lg=()=>{let l='hy';try{if(L[_lang])l=_lang;}catch(e){}return l;};
+const P=k=>L[lg()][k]||L.hy[k]||k;
+const LOC={hy:'hy-AM',en:'en',ru:'ru',fr:'fr'};
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=id=>document.getElementById(id);
+const ABS='բ';
+const DK=['','Mon','Tue','Wed','Thu','Fri'];
+const isAdm=()=>{try{return CU&&CU.role==='admin';}catch(e){return false;}};
+const isTch=()=>{try{return CU&&CU.role==='teacher';}catch(e){return false;}};
+const S={view:'month',d:new Date(),cls:''};
+S.d.setHours(0,0,0,0);
+const MHY=['հունվար','փետրվար','մարտ','ապրիլ','մայիս','հունիս','հուլիս','օգոստոս','սեպտեմբեր','հոկտեմբեր','նոյեմբեր','դեկտեմբեր'];
+const MHYS=['հուն','փետ','մար','ապր','մայ','հուն','հուլ','օգս','սպտ','հկտ','նոյ','դեկ'];
+function fmt(d,o){ // հայերենի համար սեփական ամսանունները (բրաուզերի տվյալները կարող են բացակայել)
+  if(lg()!=='hy')return d.toLocaleDateString(LOC[lg()],o);
+  const m=o.month==='long'?MHY[d.getMonth()]:MHYS[d.getMonth()];
+  const out=[];if(o.day)out.push(d.getDate());out.push(m);if(o.year)out.push(d.getFullYear());
+  return out.join(' ');
+}
+const ds2d=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return m?new Date(+m[1],+m[2]-1,+m[3]):new Date(s);};
+const myClasses=()=>isAdm()?Object.keys(DB.classes||{}).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})):(CU.classes||[]);
+function subjsOf(u){try{return subjs(u);}catch(e){return[];}}
+function mySubjectsFor(cls){
+  if(isTch()){try{return subjsForClass(cls);}catch(e){return [];}}
+  const set=new Set();const c=SC[cls]||{};
+  Object.values(c).forEach(w=>{if(w&&typeof w==='object'&&!Array.isArray(w))DK.slice(1).forEach(k=>(w[k]||[]).forEach(l=>l&&l.sub&&set.add(l.sub)));});
+  try{Object.values(DB.users||{}).forEach(u=>{if(u&&u.role==='teacher'&&(u.classes||[]).indexOf(cls)>=0)subjsOf(u).forEach(x=>set.add(x));});}catch(e){}
+  return [...set];
+}
+function mine(sub,cls){
+  if(!isTch())return true;
+  let ss=[];try{ss=subjsForClass(cls);}catch(e){}
+  return !ss.length||ss.some(s=>{try{return matchSubj(sub,s);}catch(e){return sub===s;}});
+}
+function lessonsOn(d){
+  const dk=DK[d.getDay()];if(!dk)return[];
+  const ws=wkStart(d);const out=[];
+  const cl=S.cls?[S.cls]:myClasses();
+  cl.forEach(c=>{
+    const w=scWk(c,ws);const arr=(w&&!Array.isArray(w)&&w[dk])||[];
+    const seen={};
+    arr.forEach((l,i)=>{if(!l||!l.sub||!mine(l.sub,c))return;seen[l.sub]=(seen[l.sub]||0)+1;out.push({n:i+1,cls:c,sub:l.sub,k:seen[l.sub]});});
+  });
+  return out.sort((a,b)=>a.n-b.n||a.cls.localeCompare(b.cls,undefined,{numeric:true}));
+}
+function monday(d){const x=new Date(d);const dy=x.getDay();x.setDate(x.getDate()+(dy===0?-6:1-dy));x.setHours(0,0,0,0);return x;}
+function shell(pid){
+  return '<div class="pg" id="'+pid+'"><div class="pt">'+E(isAdm()?P('nav2'):P('nav'))+'</div><div class="ps">'+E(P('sub'))+'</div><div id="'+pid+'-b"></div></div>';
+}
+window.buildGR=function(){return shell('gr');};
+window.buildTTAdm=function(){return shell('agr');};
+let curPid='gr';
+function render(pid){
+  pid=pid||curPid;curPid=pid;
+  const host=$(pid+'-b');if(!host)return;
+  const cl=myClasses();
+  const dt=S.d;
+  const loc=LOC[lg()];
+  const title=S.view==='month'?fmt(dt,{month:'long',year:'numeric'}):fmt(monday(dt),{day:'numeric',month:'short'})+' – '+(()=>{const e=monday(dt);e.setDate(e.getDate()+6);return fmt(e,{day:'numeric',month:'short',year:'numeric'});})();
+  host.innerHTML='<div class="tt-bar"><div class="tt-seg"><button data-v="month" class="'+(S.view==='month'?'on':'')+'">'+(S.view==='month'?'✓ ':'')+E(P('month'))+'</button><button data-v="week" class="'+(S.view==='week'?'on':'')+'">'+(S.view==='week'?'✓ ':'')+E(P('week'))+'</button></div>'
+   +'<label class="tt-btn" style="position:relative;cursor:pointer">📅 '+E(title)+'<input type="date" id="tt-dp" value="'+d2s(dt)+'" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%"></label>'
+   +'<select id="tt-cls" class="tt-sel"><option value="">'+E(P('all'))+'</option>'+cl.map(c=>'<option value="'+E(c)+'"'+(c===S.cls?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>'
+   +'<span class="tt-sp"></span><button class="tt-btn" id="tt-pv">‹</button><button class="tt-btn" id="tt-td">'+E(P('today'))+'</button><button class="tt-btn" id="tt-nx">›</button></div>'
+   +'<div class="tt-cal '+(S.view==='week'?'tt-wk':'')+'"><div class="tt-hd">'+[0,1,2,3,4,5,6].map(i=>{const x=monday(new Date());x.setDate(x.getDate()+i);return '<div>'+E(x.toLocaleDateString(loc,{weekday:'short'}))+'</div>';}).join('')+'</div><div class="tt-gr" id="tt-gr"></div></div>';
+  let start,count;
+  if(S.view==='month'){const f=new Date(dt.getFullYear(),dt.getMonth(),1);start=monday(f);const l=new Date(dt.getFullYear(),dt.getMonth()+1,0);count=Math.ceil(((monday(l)-start)/864e5+7)/7)*7;}
+  else{start=monday(dt);count=7;}
+  const tdy=tod();let h='';
+  for(let i=0;i<count;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const ds=d2s(d);
+    const off=S.view==='month'&&d.getMonth()!==dt.getMonth();
+    const ls=lessonsOn(d);
+    const lab=(d.getDate()===1||(S.view==='week'&&i===0))?fmt(d,{day:'numeric',month:'short'}):String(d.getDate());
+    h+='<div class="tt-d'+(off?' off':'')+(ds===tdy?' td':'')+'" data-ds="'+ds+'"><span class="tt-n">'+E(lab)+'</span>'
+      +ls.map(l=>'<button class="tt-ch" data-ds="'+ds+'" data-c="'+E(l.cls)+'" data-s="'+E(l.sub)+'" data-k="'+l.k+'" title="'+E(l.n+'. '+l.cls+' '+l.sub)+'">'+l.n+'. '+E(l.cls)+' '+E(l.sub)+'</button>').join('')+'</div>';
+  }
+  $('tt-gr').innerHTML=h;
+  host.querySelectorAll('.tt-seg button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;render(pid);});
+  $('tt-dp').onchange=function(){if(this.value){S.d=ds2d(this.value);render(pid);}};
+  $('tt-cls').onchange=function(){S.cls=this.value;render(pid);};
+  const step=dir=>{if(S.view==='month')S.d=new Date(S.d.getFullYear(),S.d.getMonth()+dir,1);else{S.d=new Date(S.d);S.d.setDate(S.d.getDate()+7*dir);}render(pid);};
+  $('tt-pv').onclick=()=>step(-1);$('tt-nx').onclick=()=>step(1);
+  $('tt-td').onclick=()=>{S.d=new Date();S.d.setHours(0,0,0,0);render(pid);};
+  host.querySelectorAll('.tt-ch').forEach(b=>b.onclick=e=>{e.stopPropagation();openDay(b.dataset.c,b.dataset.ds,b.dataset.s,+b.dataset.k||1);});
+  host.querySelectorAll('.tt-d').forEach(c=>c.onclick=()=>pickDlg(c.dataset.ds));
+}
+function pickDlg(ds){
+  const cl=myClasses();if(!cl.length)return;
+  const m=document.createElement('div');m.className='tt-dlg';
+  const c0=S.cls&&cl.indexOf(S.cls)>=0?S.cls:cl[0];
+  m.innerHTML='<div><h3 style="margin:0 0 6px;font-size:16px">'+E(P('open'))+'</h3>'
+   +'<label>'+E(P('pickDay'))+'</label><input type="date" id="pk-d" value="'+ds+'">'
+   +'<label>'+E(P('cls'))+'</label><select id="pk-c">'+cl.map(c=>'<option'+(c===c0?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>'
+   +'<label>'+E(P('subj'))+'</label><select id="pk-s"></select>'
+   +'<label>'+E(P('lesson'))+'</label><select id="pk-k"><option value="1">1</option><option value="2">2</option></select>'
+   +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="tt-btn" id="pk-x">'+E(P('cancel'))+'</button><button class="tt-btn" id="pk-o" style="background:var(--acc);color:#fff;border-color:var(--acc)">'+E(P('open'))+'</button></div></div>';
+  document.body.appendChild(m);
+  const fillS=()=>{const ss=mySubjectsFor($('pk-c').value);$('pk-s').innerHTML=ss.length?ss.map(s=>'<option>'+E(s)+'</option>').join(''):'<option value="">—</option>';
+    const d=ds2d($('pk-d').value);const l=lessonsOn(d).filter(x=>x.cls===$('pk-c').value)[0];if(l&&ss.indexOf(l.sub)>=0)$('pk-s').value=l.sub;};
+  $('pk-c').onchange=fillS;$('pk-d').onchange=fillS;fillS();
+  $('pk-x').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove();});
+  $('pk-o').onclick=()=>{const s=$('pk-s').value;if(!s)return;const d=$('pk-d').value||ds,c=$('pk-c').value,k=+$('pk-k').value||1;m.remove();openDay(c,d,s,k);};
+}
+let PN=null,saveT=null;
+function openDay(cls,ds,sj,k){
+  PN={cls,ds,sj,k:k||1};
+  let w=$('tt-pn-w');if(w)w.remove();
+  w=document.createElement('div');w.id='tt-pn-w';w.innerHTML='<div id="tt-pn"></div>';document.body.appendChild(w);
+  w.addEventListener('click',e=>{if(e.target===w)closePn();});
+  paintPn();
+}
+function closePn(){const w=$('tt-pn-w');if(w)w.remove();PN=null;clearTimeout(saveT);try{render();}catch(e){}}
+const gk=()=>PN.k===2?PN.ds+'-L2':PN.ds;
+function cell(st){return GR[PN.cls]&&GR[PN.cls][st]&&GR[PN.cls][st][PN.sj]&&GR[PN.cls][st][PN.sj][gk()];}
+function setCell(st,v){
+  if(!GR[PN.cls])GR[PN.cls]={};if(!GR[PN.cls][st])GR[PN.cls][st]={};if(!GR[PN.cls][st][PN.sj])GR[PN.cls][st][PN.sj]={};
+  if(v===''||v==null)delete GR[PN.cls][st][PN.sj][gk()];else GR[PN.cls][st][PN.sj][gk()]=v;
+}
+function liGet(){return (LI[PN.cls]&&LI[PN.cls][PN.sj]&&LI[PN.cls][PN.sj][PN.ds])||{};}
+function paintPn(){
+  const pn=$('tt-pn');if(!pn||!PN)return;
+  const loc=LOC[lg()];const d=ds2d(PN.ds);
+  const sts=(DB.classes||{})[PN.cls]||[];
+  const li=liGet();
+  pn.innerHTML='<div class="tt-ph"><h2>'+E(PN.cls)+' - '+E(PN.sj)+'</h2><button class="tt-x" id="tt-xx" aria-label="close">×</button></div>'
+   +'<div class="tt-pd"><button id="tt-dpv">‹</button><span>'+E(d.toLocaleDateString(loc,{weekday:'short',year:'numeric',month:'2-digit',day:'2-digit'}))+'</span><button id="tt-dnx">›</button>'
+   +'<input type="date" id="tt-dd" value="'+PN.ds+'"><span>•</span><select id="tt-kk"><option value="1"'+(PN.k===1?' selected':'')+'>'+E(P('lesson'))+' 1</option><option value="2"'+(PN.k===2?' selected':'')+'>'+E(P('lesson'))+' 2</option></select><span id="tt-ok" class="tt-ok"></span></div>'
+   +'<div class="tt-cols"><div class="tt-card"><h4>'+E(P('grading'))+'</h4>'
+   +(sts.length?sts.map((st,i)=>{const v=cell(st);const ab=v===ABS;return '<div class="tt-st" data-st="'+E(st)+'"><span class="i">'+(i+1)+'.</span><span class="nm">'+E(st)+'</span><label><input type="checkbox" class="tt-ab"'+(ab?' checked':'')+'> '+E(P('absent'))+'</label><select class="tt-g'+((!ab&&v)?' has':'')+'"'+(ab?' disabled':'')+'><option value="">'+E(P('grade'))+'</option>'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(!ab&&String(v)===String(n)?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';}).join(''):'<div class="tt-tx">'+E(P('noStd'))+'</div>')
+   +'</div><div><div class="tt-card" id="tt-c1"></div><div class="tt-card" id="tt-c2" style="margin-top:14px"></div></div></div>';
+  txtCard('tt-c1',P('topic'),li.topic,'topic');txtCard('tt-c2',P('hw'),li.homework,'homework');
+  $('tt-xx').onclick=closePn;
+  const go=dd=>{PN.ds=dd;paintPn();};
+  $('tt-dpv').onclick=()=>{const x=ds2d(PN.ds);do{x.setDate(x.getDate()-1);}while(x.getDay()===0||x.getDay()===6);go(d2s(x));};
+  $('tt-dnx').onclick=()=>{const x=ds2d(PN.ds);do{x.setDate(x.getDate()+1);}while(x.getDay()===0||x.getDay()===6);go(d2s(x));};
+  $('tt-dd').onchange=function(){if(this.value)go(this.value);};
+  $('tt-kk').onchange=function(){PN.k=+this.value;paintPn();};
+  pn.querySelectorAll('.tt-st').forEach(r=>{
+    const st=r.dataset.st,ab=r.querySelector('.tt-ab'),sel=r.querySelector('.tt-g');
+    ab.onchange=()=>{if(ab.checked){setCell(st,ABS);sel.value='';sel.disabled=true;sel.classList.remove('has');}else{setCell(st,'');sel.disabled=false;}soon();};
+    sel.onchange=()=>{if(sel.value){setCell(st,parseInt(sel.value,10));sel.classList.add('has');}else{setCell(st,'');sel.classList.remove('has');}soon();};
+  });
+}
+function txtCard(id,title,val,key){
+  const c=$(id);if(!c)return;
+  const show=()=>{c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h4>'+E(title)+'</h4><button class="tt-lk" id="'+id+'-e">'+E(P('edit'))+'</button></div><div class="tt-tx">'+(val?E(val):'<span style="color:var(--txt3)">'+E(P('empty'))+'</span>')+'</div>';
+    $(id+'-e').onclick=edit;};
+  const edit=()=>{c.innerHTML='<h4>'+E(title)+'</h4><textarea class="tt-ed" id="'+id+'-t">'+E(val||'')+'</textarea><div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end"><button class="tt-btn" id="'+id+'-c">'+E(P('cancel'))+'</button><button class="tt-btn" id="'+id+'-s" style="background:var(--acc);color:#fff;border-color:var(--acc)">'+E(P('save'))+'</button></div>';
+    $(id+'-c').onclick=show;
+    $(id+'-s').onclick=async()=>{
+      const v=$(id+'-t').value.trim();
+      if(!LI[PN.cls])LI[PN.cls]={};if(!LI[PN.cls][PN.sj])LI[PN.cls][PN.sj]={};if(!LI[PN.cls][PN.sj][PN.ds])LI[PN.cls][PN.sj][PN.ds]={};
+      if(v)LI[PN.cls][PN.sj][PN.ds][key]=v;else delete LI[PN.cls][PN.sj][PN.ds][key];
+      val=v;show();window._ttDirty=true;await persist();};};
+  show();
+}
+function soon(){window._ttDirty=true;const o=$('tt-ok');if(o)o.textContent='…';clearTimeout(saveT);saveT=setTimeout(persist,600);}
+async function persist(){
+  const o=$('tt-ok');
+  try{await svGrades();window._ttDirty=false;if(o){o.textContent='✓ '+P('saved');setTimeout(()=>{if($('tt-ok')===o)o.textContent='';},2200);}}
+  catch(e){window._ttDirty=false;if(o){o.textContent=P('err');o.style.color='var(--red,#dc2626)';}}
+}
+const _sp=window.showPg;
+if(typeof _sp==='function'&&!_sp.__tt){
+  const w=function(id){const r=_sp.apply(this,arguments);if(id==='gr'||id==='agr'){try{render(id);}catch(e){console.error(e);}}return r;};
+  w.__tt=1;window.showPg=w;
+}
+window.__tt={render,openDay,S,lessonsOn};
 })();
 </script>
 </body>

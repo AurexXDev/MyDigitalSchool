@@ -13253,7 +13253,7 @@ body.u2 .ub-it.out{color:#e5484d}
 @media(max-width:860px){
   html body.u2{--u2-gap:10px;--u2-ml:0px;--u2-top:54px}
   body.u2 #u2-rail,body.u2 #u2-pan{display:none!important}
-  body.u2 .mn{margin-left:0!important;padding-top:calc(var(--u2-top) + 22px)!important;padding-bottom:84px}
+  body.u2 .mn{margin-left:0!important;padding-top:calc(var(--u2-top) + 22px)!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   body.u2 .pg{padding:6px 14px 40px!important}
   body.u2 #ubar{left:10px!important;right:10px!important;padding:0 8px 0 14px!important}
   #ubar .u2-search{flex:0 0 auto;width:38px;padding:0;justify-content:center;margin:0 0 0 auto}
@@ -13262,7 +13262,7 @@ body.u2 .ub-it.out{color:#e5484d}
   #ubar .u2-crumb b{max-width:34vw;font-size:15px}
   body.u2 #ubar .ub-chip{padding:0 4px!important;height:40px!important}
   #ubar .u2-ib.th{display:none}
-  body.u2.u2-in #u2-tab{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:64px;z-index:90;border-radius:22px;background:var(--u2-glass);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border:1px solid var(--u2-line);box-shadow:var(--u2-sh2);justify-content:space-around;align-items:center;padding:0 6px}
+  body.u2.u2-in #u2-tab{display:none!important;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:64px;z-index:90;border-radius:22px;background:var(--u2-glass);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border:1px solid var(--u2-line);box-shadow:var(--u2-sh2);justify-content:space-around;align-items:center;padding:0 6px}
   #u2-tab button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--txt3);font:600 10.5px inherit;font-family:inherit;padding:6px 2px;border-radius:16px;cursor:pointer;position:relative;transition:color .16s,transform .16s var(--u2-ease)}
   #u2-tab button svg{width:23px;height:23px;transition:transform .2s var(--u2-ease)}
   #u2-tab button.on{color:var(--acc)}#u2-tab button.on svg{transform:translateY(-2px) scale(1.08)}

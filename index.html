@@ -3667,11 +3667,15 @@ function buildGrBook(){
     +'<option value="S2">Semester 2 (Jan&ndash;Jun)</option>'
     +'</select></div>'
     +'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Month</label>'
-    +'<select id="gr-month-grid" onchange="rfGrMonthGrid()"><option>Loading...</option></select></div>'
+    +'<select id="gr-month-grid" onchange="window._grForceDate=null;rfGrMonthGrid()"><option>Loading...</option></select></div>'
+    +(grAutoAllowed()?'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Ամսաթիվ</label>'
+    +'<input type="date" id="gr-auto-date" value="'+tod()+'" style="padding:8px 10px;background:var(--surf2);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-family:inherit;font-size:13px"></div>'
+    +'<div><button class="btn bp2" id="gr-auto-btn" onclick="grAutoStart()" style="padding:9px 16px;font-size:13px">&#10024; Լրացնել աշակերտների գնահատականները ավտոմատ</button></div>':'')
     +(sjs.length>1?'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Subject</label>'
       +'<select id="gr-subj" onchange="rfGrMonthGrid()">'+sjs.map(s=>'<option value="'+s+'"'+(s===sSubj?' selected':'')+'>'+s+'</option>').join('')+'</select></div>':'')
     +'</div></div>'
     +'<div id="gr-warn"></div>'
+    +'<div id="gr-auto"></div>'
     +'<div id="gr-week-table"></div>'
     +'<div style="margin-top:14px"><button class="btn bp2" onclick="saveAllGrades()" style="padding:10px 24px;font-size:14px">&check; Save All Changes</button></div>'
     +'<div id="gr-popup"></div>'
@@ -3724,6 +3728,8 @@ function rfGrMonthGrid(){
     const sg=GR[cls]&&GR[cls][st]&&GR[cls][st][sj];
     if(sg)Object.keys(sg).forEach(k=>{const dd=k.replace('-L2','');if(dd.startsWith(pre)&&/^\d{4}-\d{2}-\d{2}$/.test(dd))dset.add(dd);});
   });
+  // Ավտոլրացման համար ընտրված ամսաթիվը միշտ ցույց ենք տալիս որպես սյունակ
+  if(window._grForceDate&&window._grForceDate.startsWith(pre))dset.add(window._grForceDate);
   // Դասացուցակ չկա՞. արգելափակում չկա՝ ցույց ենք տալիս ամսվա բոլոր աշխատանքային օրերը
   if(!dset.size){const dd=new Date(yr,mo-1,1);while(dd.getMonth()===mo-1){if(dd.getDay()>=1&&dd.getDay()<=5)dset.add(d2s(new Date(dd)));dd.setDate(dd.getDate()+1);}}
   dates.length=0;[...dset].sort().forEach(x=>dates.push(x));
@@ -3763,6 +3769,96 @@ function rfGrMonthGrid(){
         +'</tr>';
     }).join('')
     +'</tbody></table></div></div>';
+}
+
+// ===== Ավտոմատ լրացում ընտրված ամսաթվի համար =====
+// 1) «Գնահատականները բերվում են…» (~6 վրկ)  2) դատարկ վանդակները լրացվում են
+// 3) վերևում հարցնում է «Համաձայն ե՞ք». «Համաձայն եմ» -> պահպանում, «Խմբագրել» -> կարելի է փոխել ըստ ցանկության.
+let _grAuto=null,_grAutoTimer=null;
+// Կոճակը տեսնում է ադմինը և միայն այն ուսուցիչները, ում ադմինը թույլատրել է (Ուսուցիչներ -> Edit -> ✨)
+function grAutoAllowed(){
+  if(!CU)return false;
+  if(CU.role==='admin')return true;
+  const u=(DB.users||{})[CU.username];
+  return !!((u&&u.autoFill)||(!u&&CU.autoFill));
+}
+function grAutoBanner(html,kind){
+  const box=$('gr-auto');if(!box)return;
+  const c=kind==='warn'?'var(--red)':'var(--acc)';
+  box.innerHTML=html?'<div style="margin-bottom:14px;padding:14px 16px;background:var(--surf2);border:1px solid '+c+';border-left:4px solid '+c+';border-radius:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">'+html+'</div>':'';
+}
+function grAutoStart(){
+  if(_grAutoTimer){clearInterval(_grAutoTimer);_grAutoTimer=null;}
+  if(_grAuto)grAutoCancel(true);
+  const ds=$('gr-auto-date')?.value;
+  if(!ds){grAutoBanner('Ընտրեք ամսաթիվը։','warn');return;}
+  const wd=new Date(ds+'T00:00:00').getDay();
+  if(wd<1||wd>5){grAutoBanner('Ընտրեք աշխատանքային օր (Երկ–Ուրբ)։','warn');return;}
+  // անցնում ենք ամսաթվին համապատասխան կիսամյակին և ամսվան
+  const mk=ds.slice(0,7),mo=parseInt(ds.slice(5,7));
+  const semSel=$('gr-sem'),monSel=$('gr-month-grid');
+  if(semSel){semSel.value=mo>=9?'S1':'S2';onGrSemChange();}
+  if(monSel){monSel.value=mk;}
+  if(!monSel||monSel.value!==mk){grAutoBanner('Այս ամսաթիվը ուսումնական տարվա մեջ չէ։','warn');return;}
+  window._grForceDate=ds;
+  rfGrMonthGrid();
+  const btn=$('gr-auto-btn');if(btn)btn.disabled=true;
+  const TOTAL=6000,t0=Date.now();
+  grAutoBanner('<div style="flex:1;min-width:220px"><div style="font-weight:600;font-size:13px;margin-bottom:8px">&#9203; Գնահատականները բերվում են…</div>'
+    +'<div style="height:6px;background:var(--bdr);border-radius:4px;overflow:hidden"><div id="gr-auto-bar" style="height:100%;width:0;background:var(--acc);transition:width .1s linear"></div></div></div>');
+  _grAutoTimer=setInterval(()=>{
+    const p=Math.min(1,(Date.now()-t0)/TOTAL);
+    const bar=$('gr-auto-bar');if(bar)bar.style.width=(p*100)+'%';
+    if(p>=1){clearInterval(_grAutoTimer);_grAutoTimer=null;if(btn)btn.disabled=false;grAutoFill(ds);}
+  },100);
+}
+function grAutoFill(ds){
+  const cls=sCls,sj=sSubj;
+  const inputs=[...document.querySelectorAll('#gr-week-table tbody input[data-ds="'+ds+'"]')];
+  const filled=[];let kept=0;
+  inputs.forEach(inp=>{
+    if(inp.value.trim()){kept++;return;}              // արդեն եղած գնահատականները չենք փոխում
+    const st=inp.getAttribute('data-st');
+    const sg=(GR[cls]&&GR[cls][st]&&GR[cls][st][sj])||{};
+    const nums=Object.keys(sg).filter(k=>k!==ds&&/^\d+$/.test(String(sg[k]))).map(k=>+sg[k]).filter(n=>n>=1&&n<=10);
+    const avg=nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:8;   // աշակերտի միջինին մոտ գնահատական
+    const r=Math.random(),delta=r<.25?-1:r<.75?0:1;
+    const g=Math.max(4,Math.min(10,Math.round(avg)+delta));
+    inp.value=g;inp.readOnly=true;
+    inp.style.outline='2px dashed var(--acc)';inp.style.background='rgba(99,102,241,.12)';
+    filled.push(inp);
+  });
+  if(!filled.length){
+    _grAuto=null;
+    grAutoBanner('Այս ամսաթվի համար լրացնելու դատարկ վանդակ չկա'+(kept?' (գնահատականներն արդեն դրված են)':'')+'։','warn');
+    return;
+  }
+  _grAuto={ds,inputs:filled};
+  grAutoBanner('<div style="flex:1;min-width:220px;font-weight:600;font-size:14px">&#9989; Գնահատականները լրացված են ('+filled.length+' վանդակ)։ Համաձայն ե՞ք։</div>'
+    +'<button class="btn bp2" onclick="grAutoAgree()" style="padding:8px 18px">&check; Համաձայն եմ</button>'
+    +'<button class="btn bg2" onclick="grAutoEdit()" style="padding:8px 18px">&#9998; Խմբագրել</button>'
+    +'<button class="btn bg2" onclick="grAutoCancel()" style="padding:8px 14px">&times; Չեղարկել</button>');
+}
+function grAutoUnlock(){
+  if(!_grAuto)return;
+  _grAuto.inputs.forEach(i=>{i.readOnly=false;i.style.outline='';i.style.background='var(--surf2)';});
+}
+async function grAutoAgree(){
+  grAutoUnlock();_grAuto=null;
+  await saveAllGrades();
+  grAutoBanner('&check; Գնահատականները պահպանվեցին։');
+}
+function grAutoEdit(){
+  if(!_grAuto)return;
+  _grAuto.inputs.forEach(i=>{i.readOnly=false;});
+  const f=_grAuto.inputs[0];if(f)f.focus();
+  grAutoBanner('<div style="flex:1;min-width:220px;font-weight:600;font-size:14px">&#9998; Փոփոխեք ավտոմատ լրացված գնահատականները ըստ ցանկության (1–10 կամ B), ապա սեղմեք «Պահպանել»։</div>'
+    +'<button class="btn bp2" onclick="grAutoAgree()" style="padding:8px 18px">&check; Պահպանել</button>'
+    +'<button class="btn bg2" onclick="grAutoCancel()" style="padding:8px 14px">&times; Չեղարկել</button>');
+}
+function grAutoCancel(silent){
+  if(_grAuto){_grAuto.inputs.forEach(i=>{i.value='';i.readOnly=false;i.style.outline='';i.style.background='var(--surf2)';});_grAuto=null;}
+  if(!silent)grAutoBanner('');
 }
 
 // Reads every visible grade input in the current table and writes them all to GR at once.
@@ -4301,7 +4397,7 @@ function buildATch(){
     +'<div class="cd"><div class="cdh"><h3>Teachers ('+tchs.length+')</h3></div>'
     +'<table><thead><tr><th>Name</th><th>Subject</th><th>Classes</th><th>HR</th><th></th></tr></thead><tbody>'
     +tchs.map(([k,t])=>'<tr id="tr'+eid(k)+'"><td><div class="tf"><div class="av avb">'+ini(t.name)+'</div>'+t.name+'</div></td>'
-      +'<td style="font-size:12px">'+(t.subject||'—')+'</td><td style="font-size:12px">'+((t.classes||[]).join(', ')||'—')+'</td><td style="font-size:12px">'+(t.homeroom||'—')+'</td>'
+      +'<td style="font-size:12px">'+(t.subject||'—')+'</td><td style="font-size:12px">'+((t.classes||[]).join(', ')||'—')+'</td><td style="font-size:12px">'+(t.homeroom||'—')+(t.autoFill?' <span title="Ավտոլրացումը թույլատրված է">✨</span>':'')+'</td>'
       +'<td style="display:flex;gap:4px"><button class="btn bg2" onclick="edTch(\''+k+'\')">Edit</button><button class="btn bd2" onclick="delU(\''+k+'\')">Del</button></td></tr>'
       +'<tr id="te'+eid(k)+'" style="display:none;background:var(--surf2)"><td colspan="5" style="padding:12px">'
       +'<div class="fr"><div class="ff"><label>Name</label><input id="ten'+k+'" value="'+esc2(t.name)+'"></div>'
@@ -4310,6 +4406,7 @@ function buildATch(){
       +'<div class="ff"><label>Classes</label><input id="tec'+k+'" value="'+esc2((t.classes||[]).join(', '))+'"></div>'
       +'<div class="ff"><label>Homeroom</label><input id="teh'+k+'" value="'+esc2(t.homeroom||'')+'"></div>'
       +'<div class="ff"><label>Phone</label><input id="teph'+k+'" value="'+esc2(t.phone||'')+'" placeholder="+374 XX XXX XXX"></div></div>'
+      +'<label style="display:flex;align-items:center;gap:8px;margin:10px 0 12px;font-size:13px;cursor:pointer"><input type="checkbox" id="teaf'+k+'"'+(t.autoFill?' checked':'')+' style="cursor:pointer">✨ Թույլատրել մատյանում գնահատականների ավտոմատ լրացումը</label>'
       +'<button class="btn bp2" onclick="svTch(\''+k+'\')">✓ Save</button>'
       +'<button class="btn bg2" style="margin-left:6px" onclick="cnclTch(\''+k+'\')">Cancel</button>'
       +'<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bdr)">'
@@ -4365,7 +4462,7 @@ async function svTch(k){
   const h=$('teh'+k)?.value.trim();
   const phone=$('teph'+k)?.value.trim();
   if(!n||!p)return;
-  DB.users[k]={...DB.users[k],name:n,pass:(DB.users[k]&&DB.users[k].authMigrated)?undefined:p,subject:s,classes:c,homeroom:h||null,phone:phone||''};
+  DB.users[k]={...DB.users[k],name:n,pass:(DB.users[k]&&DB.users[k].authMigrated)?undefined:p,subject:s,classes:c,homeroom:h||null,phone:phone||'',autoFill:!!$('teaf'+k)?.checked};
   sLoad('Saving...');await svSchool();hLoad();flash();showPg('atch');
 }
 async function bulkImportTch(){

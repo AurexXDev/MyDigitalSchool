@@ -3667,15 +3667,11 @@ function buildGrBook(){
     +'<option value="S2">Semester 2 (Jan&ndash;Jun)</option>'
     +'</select></div>'
     +'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Month</label>'
-    +'<select id="gr-month-grid" onchange="window._grForceDate=null;rfGrMonthGrid()"><option>Loading...</option></select></div>'
-    +(grAutoAllowed()?'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Ամսաթիվ</label>'
-    +'<input type="date" id="gr-auto-date" value="'+tod()+'" style="padding:8px 10px;background:var(--surf2);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-family:inherit;font-size:13px"></div>'
-    +'<div><button class="btn bp2" id="gr-auto-btn" onclick="grAutoStart()" style="padding:9px 16px;font-size:13px">&#10024; Լրացնել աշակերտների գնահատականները ավտոմատ</button></div>':'')
+    +'<select id="gr-month-grid" onchange="rfGrMonthGrid()"><option>Loading...</option></select></div>'
     +(sjs.length>1?'<div><label style="display:block;font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Subject</label>'
       +'<select id="gr-subj" onchange="rfGrMonthGrid()">'+sjs.map(s=>'<option value="'+s+'"'+(s===sSubj?' selected':'')+'>'+s+'</option>').join('')+'</select></div>':'')
     +'</div></div>'
     +'<div id="gr-warn"></div>'
-    +'<div id="gr-auto"></div>'
     +'<div id="gr-week-table"></div>'
     +'<div style="margin-top:14px"><button class="btn bp2" onclick="saveAllGrades()" style="padding:10px 24px;font-size:14px">&check; Save All Changes</button></div>'
     +'<div id="gr-popup"></div>'
@@ -3728,8 +3724,6 @@ function rfGrMonthGrid(){
     const sg=GR[cls]&&GR[cls][st]&&GR[cls][st][sj];
     if(sg)Object.keys(sg).forEach(k=>{const dd=k.replace('-L2','');if(dd.startsWith(pre)&&/^\d{4}-\d{2}-\d{2}$/.test(dd))dset.add(dd);});
   });
-  // Ավտոլրացման համար ընտրված ամսաթիվը միշտ ցույց ենք տալիս որպես սյունակ
-  if(window._grForceDate&&window._grForceDate.startsWith(pre))dset.add(window._grForceDate);
   // Դասացուցակ չկա՞. արգելափակում չկա՝ ցույց ենք տալիս ամսվա բոլոր աշխատանքային օրերը
   if(!dset.size){const dd=new Date(yr,mo-1,1);while(dd.getMonth()===mo-1){if(dd.getDay()>=1&&dd.getDay()<=5)dset.add(d2s(new Date(dd)));dd.setDate(dd.getDate()+1);}}
   dates.length=0;[...dset].sort().forEach(x=>dates.push(x));
@@ -3769,96 +3763,6 @@ function rfGrMonthGrid(){
         +'</tr>';
     }).join('')
     +'</tbody></table></div></div>';
-}
-
-// ===== Ավտոմատ լրացում ընտրված ամսաթվի համար =====
-// 1) «Գնահատականները բերվում են…» (~6 վրկ)  2) դատարկ վանդակները լրացվում են
-// 3) վերևում հարցնում է «Համաձայն ե՞ք». «Համաձայն եմ» -> պահպանում, «Խմբագրել» -> կարելի է փոխել ըստ ցանկության.
-let _grAuto=null,_grAutoTimer=null;
-// Կոճակը տեսնում է ադմինը և միայն այն ուսուցիչները, ում ադմինը թույլատրել է (Ուսուցիչներ -> Edit -> ✨)
-function grAutoAllowed(){
-  if(!CU)return false;
-  if(CU.role==='admin')return true;
-  const u=(DB.users||{})[CU.username];
-  return !!((u&&u.autoFill)||(!u&&CU.autoFill));
-}
-function grAutoBanner(html,kind){
-  const box=$('gr-auto');if(!box)return;
-  const c=kind==='warn'?'var(--red)':'var(--acc)';
-  box.innerHTML=html?'<div style="margin-bottom:14px;padding:14px 16px;background:var(--surf2);border:1px solid '+c+';border-left:4px solid '+c+';border-radius:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">'+html+'</div>':'';
-}
-function grAutoStart(){
-  if(_grAutoTimer){clearInterval(_grAutoTimer);_grAutoTimer=null;}
-  if(_grAuto)grAutoCancel(true);
-  const ds=$('gr-auto-date')?.value;
-  if(!ds){grAutoBanner('Ընտրեք ամսաթիվը։','warn');return;}
-  const wd=new Date(ds+'T00:00:00').getDay();
-  if(wd<1||wd>5){grAutoBanner('Ընտրեք աշխատանքային օր (Երկ–Ուրբ)։','warn');return;}
-  // անցնում ենք ամսաթվին համապատասխան կիսամյակին և ամսվան
-  const mk=ds.slice(0,7),mo=parseInt(ds.slice(5,7));
-  const semSel=$('gr-sem'),monSel=$('gr-month-grid');
-  if(semSel){semSel.value=mo>=9?'S1':'S2';onGrSemChange();}
-  if(monSel){monSel.value=mk;}
-  if(!monSel||monSel.value!==mk){grAutoBanner('Այս ամսաթիվը ուսումնական տարվա մեջ չէ։','warn');return;}
-  window._grForceDate=ds;
-  rfGrMonthGrid();
-  const btn=$('gr-auto-btn');if(btn)btn.disabled=true;
-  const TOTAL=6000,t0=Date.now();
-  grAutoBanner('<div style="flex:1;min-width:220px"><div style="font-weight:600;font-size:13px;margin-bottom:8px">&#9203; Գնահատականները բերվում են…</div>'
-    +'<div style="height:6px;background:var(--bdr);border-radius:4px;overflow:hidden"><div id="gr-auto-bar" style="height:100%;width:0;background:var(--acc);transition:width .1s linear"></div></div></div>');
-  _grAutoTimer=setInterval(()=>{
-    const p=Math.min(1,(Date.now()-t0)/TOTAL);
-    const bar=$('gr-auto-bar');if(bar)bar.style.width=(p*100)+'%';
-    if(p>=1){clearInterval(_grAutoTimer);_grAutoTimer=null;if(btn)btn.disabled=false;grAutoFill(ds);}
-  },100);
-}
-function grAutoFill(ds){
-  const cls=sCls,sj=sSubj;
-  const inputs=[...document.querySelectorAll('#gr-week-table tbody input[data-ds="'+ds+'"]')];
-  const filled=[];let kept=0;
-  inputs.forEach(inp=>{
-    if(inp.value.trim()){kept++;return;}              // արդեն եղած գնահատականները չենք փոխում
-    const st=inp.getAttribute('data-st');
-    const sg=(GR[cls]&&GR[cls][st]&&GR[cls][st][sj])||{};
-    const nums=Object.keys(sg).filter(k=>k!==ds&&/^\d+$/.test(String(sg[k]))).map(k=>+sg[k]).filter(n=>n>=1&&n<=10);
-    const avg=nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:8;   // աշակերտի միջինին մոտ գնահատական
-    const r=Math.random(),delta=r<.25?-1:r<.75?0:1;
-    const g=Math.max(4,Math.min(10,Math.round(avg)+delta));
-    inp.value=g;inp.readOnly=true;
-    inp.style.outline='2px dashed var(--acc)';inp.style.background='rgba(99,102,241,.12)';
-    filled.push(inp);
-  });
-  if(!filled.length){
-    _grAuto=null;
-    grAutoBanner('Այս ամսաթվի համար լրացնելու դատարկ վանդակ չկա'+(kept?' (գնահատականներն արդեն դրված են)':'')+'։','warn');
-    return;
-  }
-  _grAuto={ds,inputs:filled};
-  grAutoBanner('<div style="flex:1;min-width:220px;font-weight:600;font-size:14px">&#9989; Գնահատականները լրացված են ('+filled.length+' վանդակ)։ Համաձայն ե՞ք։</div>'
-    +'<button class="btn bp2" onclick="grAutoAgree()" style="padding:8px 18px">&check; Համաձայն եմ</button>'
-    +'<button class="btn bg2" onclick="grAutoEdit()" style="padding:8px 18px">&#9998; Խմբագրել</button>'
-    +'<button class="btn bg2" onclick="grAutoCancel()" style="padding:8px 14px">&times; Չեղարկել</button>');
-}
-function grAutoUnlock(){
-  if(!_grAuto)return;
-  _grAuto.inputs.forEach(i=>{i.readOnly=false;i.style.outline='';i.style.background='var(--surf2)';});
-}
-async function grAutoAgree(){
-  grAutoUnlock();_grAuto=null;
-  await saveAllGrades();
-  grAutoBanner('&check; Գնահատականները պահպանվեցին։');
-}
-function grAutoEdit(){
-  if(!_grAuto)return;
-  _grAuto.inputs.forEach(i=>{i.readOnly=false;});
-  const f=_grAuto.inputs[0];if(f)f.focus();
-  grAutoBanner('<div style="flex:1;min-width:220px;font-weight:600;font-size:14px">&#9998; Փոփոխեք ավտոմատ լրացված գնահատականները ըստ ցանկության (1–10 կամ B), ապա սեղմեք «Պահպանել»։</div>'
-    +'<button class="btn bp2" onclick="grAutoAgree()" style="padding:8px 18px">&check; Պահպանել</button>'
-    +'<button class="btn bg2" onclick="grAutoCancel()" style="padding:8px 14px">&times; Չեղարկել</button>');
-}
-function grAutoCancel(silent){
-  if(_grAuto){_grAuto.inputs.forEach(i=>{i.value='';i.readOnly=false;i.style.outline='';i.style.background='var(--surf2)';});_grAuto=null;}
-  if(!silent)grAutoBanner('');
 }
 
 // Reads every visible grade input in the current table and writes them all to GR at once.
@@ -4397,7 +4301,7 @@ function buildATch(){
     +'<div class="cd"><div class="cdh"><h3>Teachers ('+tchs.length+')</h3></div>'
     +'<table><thead><tr><th>Name</th><th>Subject</th><th>Classes</th><th>HR</th><th></th></tr></thead><tbody>'
     +tchs.map(([k,t])=>'<tr id="tr'+eid(k)+'"><td><div class="tf"><div class="av avb">'+ini(t.name)+'</div>'+t.name+'</div></td>'
-      +'<td style="font-size:12px">'+(t.subject||'—')+'</td><td style="font-size:12px">'+((t.classes||[]).join(', ')||'—')+'</td><td style="font-size:12px">'+(t.homeroom||'—')+(t.autoFill?' <span title="Ավտոլրացումը թույլատրված է">✨</span>':'')+'</td>'
+      +'<td style="font-size:12px">'+(t.subject||'—')+'</td><td style="font-size:12px">'+((t.classes||[]).join(', ')||'—')+'</td><td style="font-size:12px">'+(t.homeroom||'—')+'</td>'
       +'<td style="display:flex;gap:4px"><button class="btn bg2" onclick="edTch(\''+k+'\')">Edit</button><button class="btn bd2" onclick="delU(\''+k+'\')">Del</button></td></tr>'
       +'<tr id="te'+eid(k)+'" style="display:none;background:var(--surf2)"><td colspan="5" style="padding:12px">'
       +'<div class="fr"><div class="ff"><label>Name</label><input id="ten'+k+'" value="'+esc2(t.name)+'"></div>'
@@ -4406,7 +4310,6 @@ function buildATch(){
       +'<div class="ff"><label>Classes</label><input id="tec'+k+'" value="'+esc2((t.classes||[]).join(', '))+'"></div>'
       +'<div class="ff"><label>Homeroom</label><input id="teh'+k+'" value="'+esc2(t.homeroom||'')+'"></div>'
       +'<div class="ff"><label>Phone</label><input id="teph'+k+'" value="'+esc2(t.phone||'')+'" placeholder="+374 XX XXX XXX"></div></div>'
-      +'<label style="display:flex;align-items:center;gap:8px;margin:10px 0 12px;font-size:13px;cursor:pointer"><input type="checkbox" id="teaf'+k+'"'+(t.autoFill?' checked':'')+' style="cursor:pointer">✨ Թույլատրել մատյանում գնահատականների ավտոմատ լրացումը</label>'
       +'<button class="btn bp2" onclick="svTch(\''+k+'\')">✓ Save</button>'
       +'<button class="btn bg2" style="margin-left:6px" onclick="cnclTch(\''+k+'\')">Cancel</button>'
       +'<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bdr)">'
@@ -4462,7 +4365,7 @@ async function svTch(k){
   const h=$('teh'+k)?.value.trim();
   const phone=$('teph'+k)?.value.trim();
   if(!n||!p)return;
-  DB.users[k]={...DB.users[k],name:n,pass:(DB.users[k]&&DB.users[k].authMigrated)?undefined:p,subject:s,classes:c,homeroom:h||null,phone:phone||'',autoFill:!!$('teaf'+k)?.checked};
+  DB.users[k]={...DB.users[k],name:n,pass:(DB.users[k]&&DB.users[k].authMigrated)?undefined:p,subject:s,classes:c,homeroom:h||null,phone:phone||''};
   sLoad('Saving...');await svSchool();hLoad();flash();showPg('atch');
 }
 async function bulkImportTch(){
@@ -16222,6 +16125,23 @@ window.__prj={saveGrade,list,teacherCan,reload,renderAdm,renderTch};
 .tt-dlg>div{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:20px;width:min(400px,100%)}
 .tt-dlg label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin:10px 0 5px}
 .tt-dlg select,.tt-dlg input{width:100%;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:10px;padding:9px 11px;font:inherit;box-sizing:border-box}
+
+.tt-afw{padding:2px 0 10px}
+.tt-af{width:100%;border:0;background:#1d2fc9;color:#fff;font:700 14.5px inherit;font-family:inherit;padding:13px 18px;border-radius:14px;cursor:pointer;box-shadow:0 6px 16px rgba(29,47,201,.28)}
+.tt-af:hover{background:#1726a8}
+.tt-afk{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(43,59,209,.09);border:1px solid rgba(43,59,209,.3);border-radius:14px;padding:11px 14px;margin:0 0 12px;font-size:13.5px;font-weight:600}
+.tt-afa{display:flex;gap:8px}
+.tt-afy,.tt-afe{border:0;font:700 13.5px inherit;font-family:inherit;padding:9px 18px;border-radius:999px;cursor:pointer}
+.tt-afy{background:#1d2fc9;color:#fff}
+.tt-afe{background:var(--surf2,#eef);color:inherit;border:1px solid var(--bdr,#dde)}
+.tt-pr{outline:2px solid #1d2fc9;outline-offset:1px;background:rgba(43,59,209,.1)!important}
+#tt-af-m{position:fixed;inset:0;z-index:5000;background:rgba(10,15,40,.5);display:grid;place-items:center;padding:16px}
+.tt-afm{background:var(--surf,#fff);color:var(--txt,#111);border-radius:20px;width:min(440px,100%);max-height:84vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tt-afh{display:flex;justify-content:space-between;align-items:center}
+.tt-afm p{font-size:13px;opacity:.75;margin:8px 0 12px}
+.tt-afr{display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--bdr,#e5e7eb);cursor:pointer}
+.tt-afr input{width:18px;height:18px}
+.tt-afs{min-height:18px;font-size:13px;margin-top:10px;font-weight:700;color:#16a34a}
 </style>
 <script id="md-tt-js">
 /* Մատյան՝ դասացուցակի ձևով. օրացույց (ամիս/շաբաթ) → օր/դաս/դասարան → օրվա մատյան։ Օգտագործում է նույն GR/LI տվյալները․ ժամանակացույցով սահմանափակում չկա։ */
@@ -16330,6 +16250,7 @@ function render(pid){
   $('tt-td').onclick=()=>{S.d=new Date();S.d.setHours(0,0,0,0);render(pid);};
   host.querySelectorAll('.tt-ch').forEach(b=>b.onclick=e=>{e.stopPropagation();openDay(b.dataset.c,b.dataset.ds,b.dataset.s,+b.dataset.k||1);});
   host.querySelectorAll('.tt-d').forEach(c=>c.onclick=()=>pickDlg(c.dataset.ds));
+  try{if(pid==='agr'&&CU.role==='admin'){const bar=host.querySelector('.tt-bar');const sp=bar&&bar.querySelector('.tt-sp');if(bar&&sp){const b=document.createElement('button');b.type='button';b.className='tt-btn tt-afadm';b.textContent='⚡ '+AF('acc');b.onclick=afAdmin;bar.insertBefore(b,sp);}}}catch(e){}
 }
 function pickDlg(ds){
   const cl=myClasses();if(!cl.length)return;
@@ -16356,7 +16277,7 @@ function openDay(cls,ds,sj,k){
   w.addEventListener('click',e=>{if(e.target===w)closePn();});
   paintPn();
 }
-function closePn(){const w=$('tt-pn-w');if(w)w.remove();PN=null;clearTimeout(saveT);try{render();}catch(e){}}
+function closePn(){afRevert();const w=$('tt-pn-w');if(w)w.remove();PN=null;clearTimeout(saveT);try{render();}catch(e){}}
 const gk=()=>PN.k===2?PN.ds+'-L2':PN.ds;
 function cell(st){return GR[PN.cls]&&GR[PN.cls][st]&&GR[PN.cls][st][PN.sj]&&GR[PN.cls][st][PN.sj][gk()];}
 function setCell(st,v){
@@ -16386,12 +16307,13 @@ function paintPn(){
   pn.innerHTML='<div class="tt-ph"><h2>'+E(PN.cls)+' - '+E(PN.sj)+'</h2><button class="tt-x" id="tt-xx" aria-label="close">×</button></div>'
    +'<div class="tt-pd"><button id="tt-dpv">‹</button><span>'+E(d.toLocaleDateString(loc,{weekday:'short',year:'numeric',month:'2-digit',day:'2-digit'}))+'</span><button id="tt-dnx">›</button>'
    +'<input type="date" id="tt-dd" value="'+PN.ds+'"><span>•</span><select id="tt-kk"><option value="1"'+(PN.k===1?' selected':'')+'>'+E(P('lesson'))+' 1</option>'+(maxK>=2?'<option value="2"'+(PN.k===2?' selected':'')+'>'+E(P('lesson'))+' 2</option>':'')+'</select><span id="tt-ok" class="tt-ok"></span></div>'
+   +(afOk()?'<div class="tt-afw"><button type="button" class="tt-af" id="tt-af">⚡ '+E(AF('btn'))+'</button></div><div id="tt-afb"></div>':'')
    +'<div class="tt-cols"><div class="tt-card"><h4>'+E(P('grading'))+'</h4>'
    +(sts.length?sts.map((st,i)=>{const v=cell(st);const ab=v===ABS;return '<div class="tt-st" data-st="'+E(st)+'"><span class="i">'+(i+1)+'.</span><span class="nm">'+E(st)+'</span><label><input type="checkbox" class="tt-ab"'+(ab?' checked':'')+'> '+E(P('absent'))+'</label><select class="tt-g'+((!ab&&v)?' has':'')+'"'+(ab?' disabled':'')+'><option value="">'+E(P('grade'))+'</option>'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(!ab&&String(v)===String(n)?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';}).join(''):'<div class="tt-tx">'+E(P('noStd'))+'</div>')
    +'</div><div><div class="tt-card" id="tt-c1"></div><div class="tt-card" id="tt-c2" style="margin-top:14px"></div></div></div>';
   txtCard('tt-c1',P('topic'),li.topic,'topic');txtCard('tt-c2',P('hw'),li.homework,'homework');
   $('tt-xx').onclick=closePn;
-  const go=dd=>{PN.ds=dd;paintPn();};
+  const go=dd=>{afRevert();PN.ds=dd;paintPn();};
   const wk=(dir)=>{const x=ds2d(PN.ds);do{x.setDate(x.getDate()+dir);}while(x.getDay()===0||x.getDay()===6);return d2s(x);};
   // ‹ › և օրացույցը՝ միայն այն օրերին, երբ այս դասարանը այս առարկայից դաս ունի (եթե դասացուցակը դատարկ է՝ հին վարքը)
   const stepL=dir=>{const n=nearLsn(PN.ds,dir);if(n){PN.k=1;go(n);}else go(wk(dir));};
@@ -16409,12 +16331,90 @@ function paintPn(){
     if(n){PN.k=1;go(n);}else go(this.value);
     const o=$('tt-ok');if(o&&n){o.textContent='Այդ օրը դաս չկա';o.style.color='var(--txt3)';setTimeout(()=>{if($('tt-ok')===o)o.textContent='';},2600);}
   };
-  $('tt-kk').onchange=function(){PN.k=+this.value;paintPn();};
+  $('tt-kk').onchange=function(){afRevert();PN.k=+this.value;paintPn();};
+  if(afOk()){const ab0=$('tt-af');if(ab0)ab0.onclick=afRun;}
+  else if(AFP===null&&isTch()){afLoad().then(()=>{if(PN&&!PN.pend&&afOk()&&$('tt-pn')&&!$('tt-af'))paintPn();});}
   pn.querySelectorAll('.tt-st').forEach(r=>{
     const st=r.dataset.st,ab=r.querySelector('.tt-ab'),sel=r.querySelector('.tt-g');
-    ab.onchange=()=>{if(ab.checked){setCell(st,ABS);sel.value='';sel.disabled=true;sel.classList.remove('has');}else{setCell(st,'');sel.disabled=false;}soon();};
-    sel.onchange=()=>{if(sel.value){setCell(st,parseInt(sel.value,10));sel.classList.add('has');}else{setCell(st,'');sel.classList.remove('has');}soon();};
+    ab.onchange=()=>{if(ab.checked){setCell(st,ABS);sel.value='';sel.disabled=true;sel.classList.remove('has','tt-pr');if(PN.pend)delete PN.pend[st];}else{setCell(st,'');sel.disabled=false;}afTouch();};
+    sel.onchange=()=>{if(sel.value){setCell(st,parseInt(sel.value,10));sel.classList.add('has');}else{setCell(st,'');sel.classList.remove('has','tt-pr');if(PN.pend)delete PN.pend[st];}afTouch();};
   });
+}
+// ===== Ավտոմատ մատյանի լրացում =====
+// Հասանելիությունը տրվում է ադմինի կողմից՝ առանձին փաստաթղթում 'autofill' ({teachers:{օգտանուն:true}}). Ադմինը միշտ ունի հասանելիություն։
+const AFD={
+ hy:{btn:'Ավտոմատ լրացում',ask:n=>'Լրացվեց '+n+' աշակերտի գնահատական՝ ըստ նրանց նախորդ գնահատականների միջինի։ Համաձա՞յն եք։',yes:'Այո՛',edit:'Խմբագրել',save:'Պահպանել',cancel:'Չեղարկել',hint:'Փոփոխեք անհրաժեշտ գնահատականները և սեղմեք «Պահպանել»։',none:'Լրացնելու բան չկա՝ բոլորը գնահատված են, կամ նախորդ գնահատականներ չկան։',done:'✓ Պահպանվեց',acc:'Ավտոմատ լրացում՝ հասանելիություն',accD:'Նշեք ուսուցիչներին, ովքեր կարող են օգտվել «Ավտոմատ լրացում» կոճակից։',all:'Բոլորը',close:'Փակել',noT:'Ուսուցիչներ չկան',err:'Չհաջողվեց պահպանել'},
+ en:{btn:'Auto-fill',ask:n=>'Filled '+n+' student grade(s) from their previous grades average. Do you agree?',yes:'Yes',edit:'Edit',save:'Save',cancel:'Cancel',hint:'Adjust the grades if needed, then press “Save”.',none:'Nothing to fill: everyone is graded or has no previous grades.',done:'✓ Saved',acc:'Auto-fill access',accD:'Choose the teachers who may use the “Auto-fill” button.',all:'All',close:'Close',noT:'No teachers',err:'Could not save'},
+ ru:{btn:'Автозаполнение',ask:n=>'Заполнено оценок: '+n+' (по среднему из предыдущих оценок). Согласны?',yes:'Да',edit:'Изменить',save:'Сохранить',cancel:'Отмена',hint:'Измените оценки при необходимости и нажмите «Сохранить».',none:'Заполнять нечего: все оценены или нет прежних оценок.',done:'✓ Сохранено',acc:'Доступ к автозаполнению',accD:'Отметьте учителей, которые могут использовать кнопку «Автозаполнение».',all:'Все',close:'Закрыть',noT:'Нет учителей',err:'Не удалось сохранить'},
+ fr:{btn:'Remplissage auto',ask:n=>n+' note(s) remplie(s) selon la moyenne des notes précédentes. D’accord ?',yes:'Oui',edit:'Modifier',save:'Enregistrer',cancel:'Annuler',hint:'Ajustez les notes si besoin puis cliquez sur « Enregistrer ».',none:'Rien à remplir : tous sont notés ou sans notes précédentes.',done:'✓ Enregistré',acc:'Accès au remplissage auto',accD:'Cochez les enseignants autorisés à utiliser le bouton « Remplissage auto ».',all:'Tous',close:'Fermer',noT:'Aucun enseignant',err:'Échec de l’enregistrement'}};
+const AF=(k,a)=>{const d=AFD[lg()]||AFD.hy;const v=d[k]!==undefined?d[k]:AFD.hy[k];return typeof v==='function'?v(a):v;};
+let AFP=null;
+async function afLoad(){try{const d=await bGet('autofill');AFP=(d&&d.teachers)||{};}catch(e){if(AFP===null)AFP={};}return AFP;}
+function afId(){try{return CU.username||CU.name||'';}catch(e){return '';}}
+function afOk(){try{if(CU.role==='admin')return true;if(CU.role==='teacher')return !!(AFP&&AFP[afId()]);}catch(e){}return false;}
+function afCalc(){
+  const sts=(DB.classes||{})[PN.cls]||[];const out={};
+  const mxs=[...document.querySelectorAll('#tt-pn .tt-g option')].map(o=>parseInt(o.value,10)).filter(n=>n>0);const mx=mxs.length?Math.max(...mxs):10;
+  sts.forEach(st=>{
+    if(cell(st))return; // արդեն գնահատված է կամ բացակա
+    const m=(GR[PN.cls]&&GR[PN.cls][st]&&GR[PN.cls][st][PN.sj])||{};
+    let sum=0,n=0;
+    Object.keys(m).forEach(k=>{const v=m[k];if(typeof v!=='number'||!(v>0))return;if(k.slice(0,10)>=PN.ds)return;sum+=v;n++;});
+    if(n)out[st]=Math.min(mx,Math.max(1,Math.round(sum/n)));
+  });
+  return out;
+}
+function afBar(h){const b=$('tt-afb');if(b)b.innerHTML=h;}
+function afAsk(n){
+  afBar('<div class="tt-afk"><span>'+E(AF('ask',n))+'</span><span class="tt-afa"><button type="button" class="tt-afy" id="tt-afy">'+E(AF('yes'))+'</button><button type="button" class="tt-afe" id="tt-afe">'+E(AF('edit'))+'</button></span></div>');
+  $('tt-afy').onclick=afConfirm;
+  $('tt-afe').onclick=()=>{afBar('<div class="tt-afk"><span>'+E(AF('hint'))+'</span><span class="tt-afa"><button type="button" class="tt-afy" id="tt-afy">'+E(AF('save'))+'</button><button type="button" class="tt-afe" id="tt-afc">'+E(AF('cancel'))+'</button></span></div>');$('tt-afy').onclick=afConfirm;$('tt-afc').onclick=()=>{afRevert();paintPn();};};
+}
+function afRun(){
+  if(!PN)return;afRevert();
+  const pr=afCalc();const ks=Object.keys(pr);
+  if(!ks.length){afBar('<div class="tt-afk"><span>'+E(AF('none'))+'</span></div>');return;}
+  PN.pend=pr;PN.touched=false;window._ttDirty=true;
+  ks.forEach(st=>setCell(st,pr[st]));
+  document.querySelectorAll('#tt-pn .tt-st').forEach(r=>{const st=r.dataset.st;if(pr[st]===undefined)return;const sel=r.querySelector('.tt-g');sel.value=String(pr[st]);sel.classList.add('has','tt-pr');});
+  afAsk(ks.length);
+}
+function afTouch(){if(PN&&PN.pend){PN.touched=true;return;}soon();}
+async function afConfirm(){
+  if(!PN||!PN.pend)return;
+  PN.pend=null;PN.touched=false;
+  document.querySelectorAll('#tt-pn .tt-pr').forEach(x=>x.classList.remove('tt-pr'));
+  await persist();afBar('<div class="tt-afk"><span>'+E(AF('done'))+'</span></div>');
+  setTimeout(()=>{const b=$('tt-afb');if(b&&PN&&!PN.pend)b.innerHTML='';},2500);
+}
+function afRevert(){
+  if(!PN||!PN.pend)return;
+  const pr=PN.pend,t=PN.touched;PN.pend=null;PN.touched=false;
+  Object.keys(pr).forEach(st=>setCell(st,''));
+  if(t)soon();else window._ttDirty=false;
+}
+// Ադմինի պատուհան՝ ում տրվի հասանելիություն
+async function afAdmin(){
+  await afLoad();
+  let m=$('tt-af-m');if(m)m.remove();
+  m=document.createElement('div');m.id='tt-af-m';
+  const ts=Object.keys(DB.users||{}).filter(k=>DB.users[k]&&DB.users[k].role==='teacher').map(k=>({id:(DB.users[k].username||k),n:DB.users[k].name||k})).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+  m.innerHTML='<div class="tt-afm"><div class="tt-afh"><b>⚡ '+E(AF('acc'))+'</b><button type="button" class="tt-x" id="tt-afx">×</button></div><p>'+E(AF('accD'))+'</p>'
+   +(ts.length?'<label class="tt-afr all"><input type="checkbox" id="tt-afall"> <b>'+E(AF('all'))+'</b></label><div class="tt-afl">'+ts.map(t=>'<label class="tt-afr"><input type="checkbox" class="tt-aft" data-id="'+E(t.id)+'"'+(AFP[t.id]?' checked':'')+'> <span>'+E(t.n)+'</span></label>').join('')+'</div>':'<p>'+E(AF('noT'))+'</p>')+'<div class="tt-afs" id="tt-afs"></div></div>';
+  document.body.appendChild(m);
+  const cl=()=>m.remove();m.onclick=e=>{if(e.target===m)cl();};$('tt-afx').onclick=cl;
+  const boxes=[...m.querySelectorAll('.tt-aft')];const all=$('tt-afall');
+  const sync=()=>{if(all)all.checked=boxes.length>0&&boxes.every(b=>b.checked);};sync();
+  const save=async()=>{
+    const st=$('tt-afs');
+    try{
+      const cur=await afLoad();const nx={};Object.keys(cur).forEach(k=>{if(!boxes.some(b=>b.dataset.id===k))nx[k]=cur[k];});
+      boxes.forEach(b=>{if(b.checked)nx[b.dataset.id]=true;});
+      await bSet('autofill',{teachers:nx});AFP=nx;st.textContent=AF('done');setTimeout(()=>{if(st)st.textContent='';},1800);
+    }catch(e){st.textContent=AF('err');st.style.color='var(--red,#dc2626)';}
+  };
+  boxes.forEach(b=>b.onchange=()=>{sync();save();});
+  if(all)all.onchange=()=>{boxes.forEach(b=>b.checked=all.checked);save();};
 }
 function txtCard(id,title,val,key){
   const c=$(id);if(!c)return;
@@ -16558,7 +16558,7 @@ function drawerOpen(){
   const cp=(document.querySelector('.pg.on')||{}).id;
   const row=(p,l2,ic)=>'<button class="di'+(p===cp?' on':'')+'" data-p="'+E(p)+'"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ic||'')+'</svg></i><span>'+E(l2)+'</span></button>';
   const oth=othersList();
-  l.innerHTML=order(have).map(p=>row(p,lab(x,p),IC[p])).join('')+(oth.length?'<hr><div class="jr-sec">'+E(x.oth)+'</div>'+oth.map(i=>row(i.p,i.l,OTH_IC)).join(''):'');
+  l.innerHTML=order(have).map(p=>row(p,lab(x,p),IC[p])).join('');
   l.querySelectorAll('.di').forEach(b=>b.onclick=()=>{try{window.mdEmisClose&&mdEmisClose();}catch(e){}try{showPg(b.dataset.p);}catch(e){}});
 }
 function drawerHook(){

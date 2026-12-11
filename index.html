@@ -16343,17 +16343,17 @@ function paintPn(){
 // ===== Ավտոմատ մատյանի լրացում =====
 // Հասանելիությունը տրվում է ադմինի կողմից՝ առանձին փաստաթղթում 'autofill' ({teachers:{օգտանուն:true}}). Ադմինը միշտ ունի հասանելիություն։
 const AFD={
- hy:{btn:'Ավտոմատ լրացում',ask:n=>'Լրացվեց '+n+' աշակերտի գնահատական՝ ըստ նրանց նախորդ գնահատականների միջինի։ Համաձա՞յն եք։',yes:'Այո՛',edit:'Խմբագրել',save:'Պահպանել',cancel:'Չեղարկել',hint:'Փոփոխեք անհրաժեշտ գնահատականները և սեղմեք «Պահպանել»։',none:'Լրացնելու բան չկա՝ բոլորը գնահատված են, կամ նախորդ գնահատականներ չկան։',done:'✓ Պահպանվեց',acc:'Ավտոմատ լրացում՝ հասանելիություն',accD:'Նշեք ուսուցիչներին, ովքեր կարող են օգտվել «Ավտոմատ լրացում» կոճակից։',all:'Բոլորը',close:'Փակել',noT:'Ուսուցիչներ չկան',err:'Չհաջողվեց պահպանել'},
- en:{btn:'Auto-fill',ask:n=>'Filled '+n+' student grade(s) from their previous grades average. Do you agree?',yes:'Yes',edit:'Edit',save:'Save',cancel:'Cancel',hint:'Adjust the grades if needed, then press “Save”.',none:'Nothing to fill: everyone is graded or has no previous grades.',done:'✓ Saved',acc:'Auto-fill access',accD:'Choose the teachers who may use the “Auto-fill” button.',all:'All',close:'Close',noT:'No teachers',err:'Could not save'},
- ru:{btn:'Автозаполнение',ask:n=>'Заполнено оценок: '+n+' (по среднему из предыдущих оценок). Согласны?',yes:'Да',edit:'Изменить',save:'Сохранить',cancel:'Отмена',hint:'Измените оценки при необходимости и нажмите «Сохранить».',none:'Заполнять нечего: все оценены или нет прежних оценок.',done:'✓ Сохранено',acc:'Доступ к автозаполнению',accD:'Отметьте учителей, которые могут использовать кнопку «Автозаполнение».',all:'Все',close:'Закрыть',noT:'Нет учителей',err:'Не удалось сохранить'},
- fr:{btn:'Remplissage auto',ask:n=>n+' note(s) remplie(s) selon la moyenne des notes précédentes. D’accord ?',yes:'Oui',edit:'Modifier',save:'Enregistrer',cancel:'Annuler',hint:'Ajustez les notes si besoin puis cliquez sur « Enregistrer ».',none:'Rien à remplir : tous sont notés ou sans notes précédentes.',done:'✓ Enregistré',acc:'Accès au remplissage auto',accD:'Cochez les enseignants autorisés à utiliser le bouton « Remplissage auto ».',all:'Tous',close:'Fermer',noT:'Aucun enseignant',err:'Échec de l’enregistrement'}};
+ hy:{btn:'Ավտոմատ լրացում',ask:n=>'Լրացվեց '+n+' աշակերտի գնահատական՝ ըստ նրանց նախորդ գնահատականների միջինի։ Համաձա՞յն եք։',yes:'Այո՛',edit:'Խմբագրել',save:'Պահպանել',cancel:'Չեղարկել',hint:'Փոփոխեք անհրաժեշտ գնահատականները և սեղմեք «Պահպանել»։',none:'Լրացնելու բան չկա՝ բոլորը գնահատված են։',done:'✓ Պահպանվեց',acc:'Ավտոմատ լրացում՝ հասանելիություն',accD:'Նշեք ուսուցիչներին, ովքեր կարող են օգտվել «Ավտոմատ լրացում» կոճակից։',all:'Բոլորը',close:'Փակել',noT:'Ուսուցիչներ չկան',err:'Չհաջողվեց պահպանել'},
+ en:{btn:'Auto-fill',ask:n=>'Filled '+n+' student grade(s) from their previous grades average. Do you agree?',yes:'Yes',edit:'Edit',save:'Save',cancel:'Cancel',hint:'Adjust the grades if needed, then press “Save”.',none:'Nothing to fill: everyone is graded.',done:'✓ Saved',acc:'Auto-fill access',accD:'Choose the teachers who may use the “Auto-fill” button.',all:'All',close:'Close',noT:'No teachers',err:'Could not save'},
+ ru:{btn:'Автозаполнение',ask:n=>'Заполнено оценок: '+n+' (по среднему из предыдущих оценок). Согласны?',yes:'Да',edit:'Изменить',save:'Сохранить',cancel:'Отмена',hint:'Измените оценки при необходимости и нажмите «Сохранить».',none:'Заполнять нечего: все оценены.',done:'✓ Сохранено',acc:'Доступ к автозаполнению',accD:'Отметьте учителей, которые могут использовать кнопку «Автозаполнение».',all:'Все',close:'Закрыть',noT:'Нет учителей',err:'Не удалось сохранить'},
+ fr:{btn:'Remplissage auto',ask:n=>n+' note(s) remplie(s) selon la moyenne des notes précédentes. D’accord ?',yes:'Oui',edit:'Modifier',save:'Enregistrer',cancel:'Annuler',hint:'Ajustez les notes si besoin puis cliquez sur « Enregistrer ».',none:'Rien à remplir : tous sont notés.',done:'✓ Enregistré',acc:'Accès au remplissage auto',accD:'Cochez les enseignants autorisés à utiliser le bouton « Remplissage auto ».',all:'Tous',close:'Fermer',noT:'Aucun enseignant',err:'Échec de l’enregistrement'}};
 const AF=(k,a)=>{const d=AFD[lg()]||AFD.hy;const v=d[k]!==undefined?d[k]:AFD.hy[k];return typeof v==='function'?v(a):v;};
 let AFP=null;
 async function afLoad(){try{const d=await bGet('autofill');AFP=(d&&d.teachers)||{};}catch(e){if(AFP===null)AFP={};}return AFP;}
 function afId(){try{return CU.username||CU.name||'';}catch(e){return '';}}
 function afOk(){try{if(CU.role==='admin')return true;if(CU.role==='teacher')return !!(AFP&&AFP[afId()]);}catch(e){}return false;}
 function afCalc(){
-  const sts=(DB.classes||{})[PN.cls]||[];const out={};
+  const sts=(DB.classes||{})[PN.cls]||[];const out={};const need=[];
   const mxs=[...document.querySelectorAll('#tt-pn .tt-g option')].map(o=>parseInt(o.value,10)).filter(n=>n>0);const mx=mxs.length?Math.max(...mxs):10;
   sts.forEach(st=>{
     if(cell(st))return; // արդեն գնահատված է կամ բացակա
@@ -16361,7 +16361,15 @@ function afCalc(){
     let sum=0,n=0;
     Object.keys(m).forEach(k=>{const v=m[k];if(typeof v!=='number'||!(v>0))return;if(k.slice(0,10)>=PN.ds)return;sum+=v;n++;});
     if(n)out[st]=Math.min(mx,Math.max(1,Math.round(sum/n)));
+    else need.push(st);
   });
+  // Առանց նախորդ գնահատականների աշակերտներ՝ պատահական, բայց իրականությանը մոտ թիվ.
+  // հիմքը՝ դասարանի այս առարկայի միջինը (եթե չկա՝ դասարանի բոլոր գնահատականների միջինը, եթե էլ չկա՝ սանդղակի ~70%), ±1 տատանում
+  if(need.length){
+    const avgOf=(all)=>{let sm=0,c=0;sts.forEach(st=>{const per=(GR[PN.cls]&&GR[PN.cls][st])||{};(all?Object.keys(per):[PN.sj]).forEach(sj=>{const m=per[sj]||{};Object.keys(m).forEach(k=>{const v=m[k];if(typeof v==='number'&&v>0&&k.slice(0,10)<PN.ds){sm+=v;c++;}});});});return c?sm/c:0;};
+    const base=avgOf(false)||avgOf(true)||Math.round(mx*0.7);
+    need.forEach(st=>{const r=Math.random();const dlt=r<0.3?-1:(r<0.7?0:1);out[st]=Math.min(mx,Math.max(Math.max(1,Math.round(mx*0.4)),Math.round(base)+dlt));});
+  }
   return out;
 }
 function afBar(h){const b=$('tt-afb');if(b)b.innerHTML=h;}

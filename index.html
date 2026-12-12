@@ -17048,6 +17048,61 @@ function form(kind,id){
 })();
 </script>
 
+<style id="md-my-css">
+/* my.emis.am-ի տեսողական ոճ՝ ըստ օգտատիրոջ ուղարկած 5 էկրանի նկարների (մուտք, գրանցում, համակարգերի ցանկ, ստորագիր).
+   Միայն CSS՝ ֆունկցիոնալությունը չի փոխվում։ Գրադիենտներ, ստվերներ և անիմացիաներ չկան։ */
+:root{--my-bg:#f0f0f0;--my-bg2:#e5e5ea;--my-card:#f1f1f1;--my-line:#c9c9d1;--my-txt:#1a1a1a;--my-mut:#5f6068;--my-bd:#7a7a92;--my-blue:#1f4f9e;--my-foc:#1a1aa6;--my-tint:#ececf9;--my-link:#1a1aa6}
+html[data-theme=dark]{--my-bg:#15171e;--my-bg2:#101218;--my-card:#1c1f28;--my-line:#2c3040;--my-txt:#eceef5;--my-mut:#a0a4b4;--my-bd:#5d6179;--my-blue:#3b6fcf;--my-foc:#9fb0ff;--my-tint:#222640;--my-link:#9fb0ff}
+/* ---------- Մուտք / գրանցում ---------- */
+html body #aw{background:var(--my-bg)!important}
+html body #aw .ab.lgx{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;max-width:560px!important;width:100%!important;margin:0 auto!important;padding:20px 22px 40px!important;display:block!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #aw .lgx-brand{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;height:auto!important;display:flex!important;align-items:center;gap:12px;color:var(--my-txt)!important;overflow:visible}
+html body #aw .lgx-brand .o,html body #aw .lgx-cards,html body #aw .lgx-brand p,html body #aw .lgx-brand small{display:none!important}
+html body #aw .lgx-logo{width:44px;height:44px;border-radius:12px;background:var(--my-blue)!important;display:grid;place-items:center;margin:0!important;box-shadow:none!important}
+html body #aw .lgx-name{font-size:20px!important;font-weight:700!important;color:var(--my-txt)!important;margin:0!important;letter-spacing:0!important}
+html body #aw .ab-right{background:transparent!important;padding:56px 0 0!important;border:0!important;box-shadow:none!important;width:100%!important}
+html body #aw .ab-right h2{text-align:left!important;font-size:34px!important;font-weight:700!important;color:var(--my-txt)!important;margin:0 0 14px!important;letter-spacing:0!important}
+html body #aw .ab-right-sub{font-size:17px!important;line-height:1.5;color:var(--my-mut)!important;margin:0 0 34px!important;text-align:left!important}
+html body #aw .fg{position:relative;margin:0 0 22px!important}
+html body #aw .fg label{position:absolute;top:-11px;left:16px;z-index:1;padding:0 6px;background:var(--my-bg);font-size:14.5px!important;font-weight:500!important;color:var(--my-mut)!important;margin:0!important;line-height:1.2;text-transform:none!important;letter-spacing:0!important}
+html body #aw .fg input{width:100%;height:66px;box-sizing:border-box;padding:0 20px!important;border:2px solid var(--my-bd)!important;border-radius:16px!important;background:transparent!important;color:var(--my-txt)!important;font-size:17px!important;box-shadow:none!important;outline:none}
+html body #aw .fg input::placeholder{color:var(--my-mut);opacity:.7}
+html body #aw .fg input:focus{border-color:var(--my-foc)!important;background:var(--my-tint)!important}
+html body #aw .fg:focus-within label{color:var(--my-foc)!important;background:var(--my-bg)}
+html body #aw .bmain{width:100%;height:64px;border:0;border-radius:20px!important;background:var(--my-blue)!important;color:#fff!important;font-size:18px!important;font-weight:600!important;box-shadow:none!important;margin-top:10px;transform:none!important;animation:none!important}
+html body #aw .bmain:hover{filter:brightness(.92)}
+html body #aw .er{margin-top:12px}
+/* «Ստեղծել հաշիվ»՝ վերևի աջ անկյունում՝ հղումի տեսքով */
+html body #aw #reg-link{position:absolute;top:30px;right:22px;margin:0;padding:0;font-size:0!important;line-height:1}
+html body #aw #reg-link .lb{font-size:17px!important;color:var(--my-link)!important;text-decoration:underline;font-weight:500}
+html body #aw .lb{color:var(--my-link)!important;text-decoration:underline;font-size:16px}
+html body #aw .lb:hover{opacity:.8}
+html body #aw #lf a,html body #aw #lf button:not(.bmain):not(.lb){background:none!important;border:0!important;box-shadow:none!important;color:var(--my-link)!important;text-decoration:underline;font-size:16px!important;font-weight:500;padding:6px 0!important;width:auto!important;height:auto!important}
+html body #aw .lgx-brand{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;text-align:left!important}
+html body #aw .lgx-name{white-space:nowrap}
+html body #aw .lgx-logo svg{width:28px!important;height:28px!important;max-width:none}
+@media(max-width:560px){html body #aw .lgx-name{display:none!important}}
+html body #aw #lf{display:block}
+html body #aw #lf>div[style*="text-align:center"]{display:none!important}
+/* ---------- Համակարգերի ցանկ (գլխավոր) ---------- */
+html body #md-portal{background:var(--my-bg2)!important;background-image:none!important}
+html body #md-portal .hm-top{position:sticky;top:0;margin:0!important;height:66px;padding:0 16px!important;border-radius:0!important;background:var(--my-bg)!important;border:0!important;border-bottom:2px solid var(--my-line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #md-portal .hm-brand{font-weight:800;font-size:17px;letter-spacing:.02em;color:var(--my-txt);text-transform:uppercase}
+html body #md-portal .hm-search,html body #md-portal .hm-ib,html body #md-portal .hm-chip,html body #md-portal .hm-new{box-shadow:none!important;border-radius:14px!important}
+html body #md-portal .hm-new{background:var(--my-blue)!important}
+html body #md-portal .hm-hero,html body #md-portal .hm-st,html body #md-portal .hm-q,html body #md-portal .hm-tile,html body #md-portal .hm-card,html body #md-portal .hm-link{background:var(--my-card)!important;border:0!important;border-radius:26px!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
+html body #md-portal .hm-hero{background-image:none!important}
+html body #md-portal .hm-hero:before,html body #md-portal .hm-hero:after{display:none!important}
+html body #md-portal .hm-h{font-size:30px!important;font-weight:700!important;color:var(--my-txt)!important;letter-spacing:0!important}
+html body #md-portal .hm-h.sub,html body #md-portal .hm-h .sub,html body #md-portal .hm-h small{font-size:14px!important;font-weight:400!important;color:var(--my-mut)!important}
+html body #md-portal .hm-tile{display:grid!important;grid-template-columns:78px 1fr;grid-template-areas:"ic tt" "td td";gap:16px 18px;align-items:center;padding:22px!important;text-align:left}
+html body #md-portal .hm-tile .hm-ic{grid-area:ic;width:78px!important;height:78px!important;border-radius:20px!important;box-shadow:none!important;margin:0!important}
+html body #md-portal .hm-tile .hm-tt{grid-area:tt;font-size:19px!important;font-weight:700!important;color:var(--my-txt)!important;line-height:1.3}
+html body #md-portal .hm-tile .hm-td{grid-area:td;font-size:17px!important;line-height:1.5;color:var(--my-mut)!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body #md-portal .hm-tile:hover,html body #md-portal .hm-q:hover,html body #md-portal .hm-link:hover{outline:2px solid #8c8cf0;outline-offset:-2px}
+html body #md-portal .hm-pri{background:var(--my-blue)!important;box-shadow:none!important;border-radius:16px!important}
+html body #md-portal .hm-gh{box-shadow:none!important;border-radius:16px!important}
+</style>
 </body>
 </html>
 

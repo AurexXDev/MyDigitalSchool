@@ -17334,7 +17334,7 @@ setInterval(grid,600);
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const D={
-hy:{title:'Քննություններ',sub:'Առցանց քննություններ և փորձնական թեստեր',empty:'Քննություններ չկան',add:'Ստեղծել քննություն',search:'Որոնել…',all:'Բոլորը',subject:'Առարկա',name:'Քննության անվանում',cls:'Դասարան',who:'Մասնակիցներ',whoC:'Ամբողջ դասարան',whoS:'Առանձին աշակերտներ',type:'Քննության տեսակ',tP:'Փորձնական թեստ',tR:'Իրական քննություն',date:'Ամսաթիվ',time:'Մեկնարկի ժամ',dur:'Տևողություն (րոպե)',max:'Առավելագույն միավոր',scale:'Գնահատման կարգ',s10:'10 բալանոց',s5:'5 բալանոց',s12:'12 բալանոց',sP:'Տոկոս',instr:'Քննության հրահանգներ',showAns:'Ավարտից հետո ցույց տալ ճիշտ պատասխանները (միայն փորձնական)',qs:'Հարցեր',addQ:'+ Ավելացնել հարց',qText:'Հարցի տեքստ',qType:'Հարցի տեսակ',qS:'Մեկ ճիշտ պատասխան',qM:'Մի քանի ճիշտ պատասխան',qT:'Գրավոր պատասխան',opts:'Պատասխանի տարբերակներ',addOpt:'+ Տարբերակ',qPts:'Միավոր',up:'↑',down:'↓',edit:'Խմբագրել',del:'Ջնջել',create:'Ստեղծել',draft:'Պահպանել սևագիրը',publish:'Հրապարակել',close:'Փակել',cancel:'Չեղարկել',results:'Արդյունքներ',back:'← Ետ',sDraft:'Սևագիր',sPub:'Հրապարակված',sClosed:'Փակված',sCanc:'Չեղարկված',stUp:'Առաջիկա',stAv:'Հասանելի է',stDone:'Ավարտված',stRes:'Արդյունքը հրապարակված է',stIn:'Ընթացքում է',start:'Սկսել քննությունը',startP:'Սկսել թեստը',resume:'Շարունակել',finish:'Ավարտել քննությունը',finishP:'Ավարտել թեստը',conf:'Հաստատե՞լ հանձնումը։',confUn:n=>'Չպատասխանված հարցեր՝ '+n+'։ Հաստատե՞լ հանձնումը։',done:'Ձեր քննությունն ավարտվել է։ Պատասխանները պահպանված են։',doneP:'Թեստն ավարտվեց։',timeUp:'Ժամանակը սպառվեց, պատասխանները հանձնվեցին ավտոմատ։',left:'Մնացած ժամանակ',qn:'Հարց',of:'/',answered:'Պատասխանված',unans:'Չպատասխանված',first:'Առաջին',prev:'Նախորդ',next:'Հաջորդ',last:'Վերջին',viewUn:'Տեսնել չպատասխանվածները',saved:'Պահպանված է ✓',saving:'Պահպանվում է…',offline:'Կապ չկա՝ պատասխանները պահվում են սարքում',score:'Միավոր',grade:'Գնահատական',correct:'Ճիշտ պատասխան',yours:'Ձեր պատասխանը',noAns:'(պատասխան չկա)',testDate:'Ամսաթիվ',duration:'Տևողություն',min:'րոպե',participants:'Մասնակիցներ',stu:'Աշակերտ',exam:'Քննություն',got:'Հավաքած',maxS:'Առավելագույն',sub2:'Հանձնման ամսաթիվ',chk:'Ստուգում',pubS:'Հրապարակում',cAuto:'Ավտոմատ ստուգված',cPend:'Սպասում է ստուգման',cDone:'Ստուգված',cNone:'Չի հանձնել',pYes:'Հրապարակված',pNo:'Չհրապարակված',checkAll:'Ստուգել բոլորը',pubRes:'Հրապարակել արդյունքները',manual:'Ձեռքով ստուգել',saveBtn:'Պահպանել',force:'Թույլատրել մեկնարկը հիմա',unforce:'Չեղարկել վաղ մեկնարկը',errSave:'Չհաջողվեց պահպանել։',needName:'Լրացրեք անվանումը, առարկան և դասարանը։',needQ:'Ավելացրեք առնվազն մեկ հարց։',needOpts:n=>'Հարց '+n+'՝ պետք է առնվազն 2 տարբերակ և ճիշտ պատասխան։',needStu:'Ընտրեք առնվազն մեկ աշակերտ։',needDt:'Նշեք ամսաթիվը և ժամը։',confDel:'Ջնջե՞լ։',confCanc:'Չեղարկե՞լ քննությունը։',confClose:'Փակե՞լ քննությունը։ Ավելի շատ հանձնումներ չեն ընդունվի։',confPub:'Հրապարակե՞լ քննությունը։ Այն կերևա աշակերտներին։',pubOk:'Հրապարակվեց։',pubN:n=>n+' արդյունք հրապարակվեց։',pubSkip:n=>n+' արդյունք սպասում է ձեռքով ստուգման և չհրապարակվեց։',notYet:'Քննությունը դեռ սկսված չէ։',over:'Քննության ժամանակը անցել է։',noAtt:'Հանձնումներ դեռ չկան',textAns:'Գրավոր պատասխաններ',pts:'միավոր',loadErr:'Չհաջողվեց բեռնել։',closedNote:'Քննությունը փակված է։',practiceNote:'Արդյունքը չի ազդում պաշտոնական գնահատականների վրա։',pickAll:'Ընտրել բոլորը',pos:'Ընտրված',dup:'Հանձնումն արդեն կատարվել է։'},
+hy:{imp:'Ներմուծել թեստը ֆայլից (PDF / տեքստ)',impPaste:'Տեղադրել տեքստը ձեռքով',impGo:'Ճանաչել',impNote:'Հարցերը կճանաչվեն ավտոմատ․ տարբերակներով՝ ընտրովի, առանց՝ գրավոր։ Ճիշտ պատասխանները դուք պետք է նշեք։',impNone:'Հարցեր չճանաչվեցին։',impRepl:'Առկա հարցերը կփոխարինվե՞ն։',impFail:'Չհաջողվեց կարդալ ֆայլը։ Փորձեք «Տեղադրել տեքստը ձեռքով»։',impDone:a=>'Ճանաչվեց '+a[0]+' հարց՝ '+a[1]+' ընտրովի, '+a[2]+' գրավոր։ Նշեք ճիշտ պատասխանները և ստուգեք տեքստերը (բանաձևերը կարող են աղավաղվել)։',intro:'Քննության տվյալներ',qcount:'Հարցերի քանակ',title:'Քննություններ',sub:'Առցանց քննություններ և փորձնական թեստեր',empty:'Քննություններ չկան',add:'Ստեղծել քննություն',search:'Որոնել…',all:'Բոլորը',subject:'Առարկա',name:'Քննության անվանում',cls:'Դասարան',who:'Մասնակիցներ',whoC:'Ամբողջ դասարան',whoS:'Առանձին աշակերտներ',type:'Քննության տեսակ',tP:'Փորձնական թեստ',tR:'Իրական քննություն',date:'Ամսաթիվ',time:'Մեկնարկի ժամ',dur:'Տևողություն (րոպե)',max:'Առավելագույն միավոր',scale:'Գնահատման կարգ',s10:'10 բալանոց',s5:'5 բալանոց',s12:'12 բալանոց',sP:'Տոկոս',instr:'Քննության հրահանգներ',showAns:'Ավարտից հետո ցույց տալ ճիշտ պատասխանները (միայն փորձնական)',qs:'Հարցեր',addQ:'+ Ավելացնել հարց',qText:'Հարցի տեքստ',qType:'Հարցի տեսակ',qS:'Մեկ ճիշտ պատասխան',qM:'Մի քանի ճիշտ պատասխան',qT:'Գրավոր պատասխան',opts:'Պատասխանի տարբերակներ',addOpt:'+ Տարբերակ',qPts:'Միավոր',up:'↑',down:'↓',edit:'Խմբագրել',del:'Ջնջել',create:'Ստեղծել',draft:'Պահպանել սևագիրը',publish:'Հրապարակել',close:'Փակել',cancel:'Չեղարկել',results:'Արդյունքներ',back:'← Ետ',sDraft:'Սևագիր',sPub:'Հրապարակված',sClosed:'Փակված',sCanc:'Չեղարկված',stUp:'Առաջիկա',stAv:'Հասանելի է',stDone:'Ավարտված',stRes:'Արդյունքը հրապարակված է',stIn:'Ընթացքում է',start:'Սկսել քննությունը',startP:'Սկսել թեստը',resume:'Շարունակել',finish:'Ավարտել քննությունը',finishP:'Ավարտել թեստը',conf:'Հաստատե՞լ հանձնումը։',confUn:n=>'Չպատասխանված հարցեր՝ '+n+'։ Հաստատե՞լ հանձնումը։',done:'Ձեր քննությունն ավարտվել է։ Պատասխանները պահպանված են։',doneP:'Թեստն ավարտվեց։',timeUp:'Ժամանակը սպառվեց, պատասխանները հանձնվեցին ավտոմատ։',left:'Մնացած ժամանակ',qn:'Հարց',of:'/',answered:'Պատասխանված',unans:'Չպատասխանված',first:'Առաջին',prev:'Նախորդ',next:'Հաջորդ',last:'Վերջին',viewUn:'Տեսնել չպատասխանվածները',saved:'Պահպանված է ✓',saving:'Պահպանվում է…',offline:'Կապ չկա՝ պատասխանները պահվում են սարքում',score:'Միավոր',grade:'Գնահատական',correct:'Ճիշտ պատասխան',yours:'Ձեր պատասխանը',noAns:'(պատասխան չկա)',testDate:'Ամսաթիվ',duration:'Տևողություն',min:'րոպե',participants:'Մասնակիցներ',stu:'Աշակերտ',exam:'Քննություն',got:'Հավաքած',maxS:'Առավելագույն',sub2:'Հանձնման ամսաթիվ',chk:'Ստուգում',pubS:'Հրապարակում',cAuto:'Ավտոմատ ստուգված',cPend:'Սպասում է ստուգման',cDone:'Ստուգված',cNone:'Չի հանձնել',pYes:'Հրապարակված',pNo:'Չհրապարակված',checkAll:'Ստուգել բոլորը',pubRes:'Հրապարակել արդյունքները',manual:'Ձեռքով ստուգել',saveBtn:'Պահպանել',force:'Թույլատրել մեկնարկը հիմա',unforce:'Չեղարկել վաղ մեկնարկը',errSave:'Չհաջողվեց պահպանել։',needName:'Լրացրեք անվանումը, առարկան և դասարանը։',needQ:'Ավելացրեք առնվազն մեկ հարց։',needOpts:n=>'Հարց '+n+'՝ պետք է առնվազն 2 տարբերակ և ճիշտ պատասխան։',needStu:'Ընտրեք առնվազն մեկ աշակերտ։',needDt:'Նշեք ամսաթիվը և ժամը։',confDel:'Ջնջե՞լ։',confCanc:'Չեղարկե՞լ քննությունը։',confClose:'Փակե՞լ քննությունը։ Ավելի շատ հանձնումներ չեն ընդունվի։',confPub:'Հրապարակե՞լ քննությունը։ Այն կերևա աշակերտներին։',pubOk:'Հրապարակվեց։',pubN:n=>n+' արդյունք հրապարակվեց։',pubSkip:n=>n+' արդյունք սպասում է ձեռքով ստուգման և չհրապարակվեց։',notYet:'Քննությունը դեռ սկսված չէ։',over:'Քննության ժամանակը անցել է։',noAtt:'Հանձնումներ դեռ չկան',textAns:'Գրավոր պատասխաններ',pts:'միավոր',loadErr:'Չհաջողվեց բեռնել։',closedNote:'Քննությունը փակված է։',practiceNote:'Արդյունքը չի ազդում պաշտոնական գնահատականների վրա։',pickAll:'Ընտրել բոլորը',pos:'Ընտրված',dup:'Հանձնումն արդեն կատարվել է։'},
 en:{title:'Exams',sub:'Online exams and practice tests',empty:'No exams',add:'Create exam',search:'Search…',all:'All',subject:'Subject',name:'Exam title',cls:'Class',who:'Participants',whoC:'Whole class',whoS:'Selected students',type:'Exam type',tP:'Practice test',tR:'Real exam',date:'Date',time:'Start time',dur:'Duration (minutes)',max:'Maximum score',scale:'Grading scale',s10:'10-point',s5:'5-point',s12:'12-point',sP:'Percent',instr:'Exam instructions',showAns:'Show correct answers after finishing (practice only)',qs:'Questions',addQ:'+ Add question',qText:'Question text',qType:'Question type',qS:'Single correct answer',qM:'Multiple correct answers',qT:'Written answer',opts:'Answer options',addOpt:'+ Option',qPts:'Points',edit:'Edit',del:'Delete',create:'Create',draft:'Save draft',publish:'Publish',close:'Close',cancel:'Cancel',results:'Results',back:'← Back',sDraft:'Draft',sPub:'Published',sClosed:'Closed',sCanc:'Cancelled',stUp:'Upcoming',stAv:'Available',stDone:'Completed',stRes:'Result published',stIn:'In progress',start:'Start exam',startP:'Start test',resume:'Resume',finish:'Finish exam',finishP:'Finish test',conf:'Confirm submission?',confUn:n=>'Unanswered questions: '+n+'. Confirm submission?',done:'Your exam has finished. Your answers are saved.',doneP:'The test is finished.',timeUp:'Time is up, your answers were submitted automatically.',left:'Time left',qn:'Question',answered:'Answered',unans:'Unanswered',first:'First',prev:'Back',next:'Next',last:'Last',viewUn:'View unanswered',saved:'Saved ✓',saving:'Saving…',offline:'Offline: answers are kept on this device',score:'Score',grade:'Grade',correct:'Correct answer',yours:'Your answer',noAns:'(no answer)',testDate:'Date',duration:'Duration',min:'min',participants:'Participants',stu:'Student',exam:'Exam',got:'Score',maxS:'Maximum',sub2:'Submitted',chk:'Checking',pubS:'Publication',cAuto:'Auto-checked',cPend:'Needs manual check',cDone:'Checked',cNone:'Not submitted',pYes:'Published',pNo:'Not published',checkAll:'Check all',pubRes:'Publish results',manual:'Check manually',saveBtn:'Save',force:'Allow start now',unforce:'Cancel early start',errSave:'Could not save.',needName:'Fill in title, subject and class.',needQ:'Add at least one question.',needOpts:n=>'Question '+n+': needs at least 2 options and a correct answer.',needStu:'Select at least one student.',needDt:'Set date and time.',confDel:'Delete?',confCanc:'Cancel this exam?',confClose:'Close this exam? No more submissions will be accepted.',confPub:'Publish this exam? Students will see it.',pubOk:'Published.',pubN:n=>n+' result(s) published.',pubSkip:n=>n+' result(s) wait for manual checking and were not published.',notYet:'The exam has not started yet.',over:'The exam time is over.',noAtt:'No submissions yet',textAns:'Written answers',pts:'pts',loadErr:'Could not load.',closedNote:'This exam is closed.',practiceNote:'This result does not affect official grades.',pickAll:'Select all',pos:'Selected',dup:'Already submitted.'},
 ru:{title:'Экзамены',sub:'Онлайн-экзамены и пробные тесты',empty:'Экзаменов нет',add:'Создать экзамен',search:'Поиск…',all:'Все',subject:'Предмет',name:'Название экзамена',cls:'Класс',who:'Участники',whoC:'Весь класс',whoS:'Отдельные ученики',type:'Тип',tP:'Пробный тест',tR:'Настоящий экзамен',date:'Дата',time:'Время начала',dur:'Длительность (мин)',max:'Максимальный балл',scale:'Шкала оценивания',s10:'10-балльная',s5:'5-балльная',s12:'12-балльная',sP:'Проценты',instr:'Инструкции',showAns:'Показать правильные ответы после завершения (только пробный)',qs:'Вопросы',addQ:'+ Добавить вопрос',qText:'Текст вопроса',qType:'Тип вопроса',qS:'Один правильный ответ',qM:'Несколько правильных ответов',qT:'Письменный ответ',opts:'Варианты ответа',addOpt:'+ Вариант',qPts:'Баллы',edit:'Изменить',del:'Удалить',create:'Создать',draft:'Сохранить черновик',publish:'Опубликовать',close:'Закрыть',cancel:'Отмена',results:'Результаты',back:'← Назад',sDraft:'Черновик',sPub:'Опубликован',sClosed:'Закрыт',sCanc:'Отменён',stUp:'Предстоящий',stAv:'Доступен',stDone:'Завершён',stRes:'Результат опубликован',stIn:'В процессе',start:'Начать экзамен',startP:'Начать тест',resume:'Продолжить',finish:'Завершить экзамен',finishP:'Завершить тест',done:'Ваш экзамен завершён. Ответы сохранены.',timeUp:'Время вышло, ответы отправлены автоматически.',left:'Осталось',qn:'Вопрос',first:'Первый',prev:'Назад',next:'Далее',last:'Последний',saved:'Сохранено ✓',saving:'Сохранение…',score:'Балл',grade:'Оценка',stu:'Ученик',exam:'Экзамен',pubRes:'Опубликовать результаты',checkAll:'Проверить все'},
 fr:{title:'Examens',sub:'Examens en ligne et tests d’entraînement',empty:'Aucun examen',add:'Créer un examen',search:'Rechercher…',all:'Tous',subject:'Matière',name:'Titre de l’examen',cls:'Classe',who:'Participants',whoC:'Toute la classe',whoS:'Élèves choisis',type:'Type',tP:'Test d’entraînement',tR:'Examen réel',date:'Date',time:'Heure de début',dur:'Durée (min)',max:'Score maximum',scale:'Échelle de notation',s10:'Sur 10',s5:'Sur 5',s12:'Sur 12',sP:'Pourcentage',instr:'Consignes',qs:'Questions',addQ:'+ Ajouter une question',qText:'Texte de la question',qType:'Type de question',qS:'Une seule bonne réponse',qM:'Plusieurs bonnes réponses',qT:'Réponse écrite',opts:'Options de réponse',addOpt:'+ Option',qPts:'Points',edit:'Modifier',del:'Supprimer',create:'Créer',draft:'Enregistrer le brouillon',publish:'Publier',close:'Fermer',cancel:'Annuler',results:'Résultats',back:'← Retour',sDraft:'Brouillon',sPub:'Publié',sClosed:'Fermé',sCanc:'Annulé',stUp:'À venir',stAv:'Disponible',stDone:'Terminé',stRes:'Résultat publié',stIn:'En cours',start:'Commencer l’examen',startP:'Commencer le test',resume:'Reprendre',finish:'Terminer l’examen',finishP:'Terminer le test',done:'Votre examen est terminé. Vos réponses sont enregistrées.',timeUp:'Temps écoulé, vos réponses ont été envoyées automatiquement.',left:'Temps restant',qn:'Question',first:'Première',prev:'Précédent',next:'Suivant',last:'Dernière',saved:'Enregistré ✓',saving:'Enregistrement…',score:'Score',grade:'Note',stu:'Élève',exam:'Examen',pubRes:'Publier les résultats',checkAll:'Tout vérifier'}
@@ -17455,7 +17455,7 @@ function renderEdit(b){
    +'<div id="ox-stu"></div>'
    +'<div class="onx-f"><label>'+E(T('instr'))+'</label><textarea id="ox-instr">'+E(d.instr)+'</textarea></div>'
    +'<label class="onx-opt" id="ox-sa-w"><input type="checkbox" id="ox-sa"'+(d.showAns?' checked':'')+'> <span>'+E(T('showAns'))+'</span></label>'
-   +'<h3 style="margin:6px 0 0">'+E(T('qs'))+' (<span id="ox-qc">'+d.qs.length+'</span>)</h3><div id="ox-qs" class="onx-form"></div>'
+   +importBlock()+'<h3 style="margin:6px 0 0">'+E(T('qs'))+' (<span id="ox-qc">'+d.qs.length+'</span>)</h3><div id="ox-qs" class="onx-form"></div>'
    +'<div><button class="btn bg2" id="ox-addq">'+E(T('addQ'))+'</button></div>'
    +'<div class="onx-sticky"><button class="btn bg2" id="ox-cancel">'+E(T('cancel'))+'</button><button class="btn bg2" id="ox-draft">'+E(d.id?T('saveBtn'):T('draft'))+'</button>'
    +(d.id?'':'<button class="btn bp2" id="ox-create">'+E(T('create'))+'</button>')+'<button class="btn bp2" id="ox-pub">'+E(T('publish'))+'</button>'
@@ -17473,7 +17473,7 @@ function renderEdit(b){
   if($('ox-create'))$('ox-create').onclick=()=>save('draft');
   $('ox-pub').onclick=()=>save('published');
   if($('ox-close'))$('ox-close').onclick=()=>{if(confirm(T('confClose')))save('closed');};
-  stuBox();qBox();
+  stuBox();qBox();bindImport();
 }
 function stuBox(){
   const d=A.d,w=$('ox-stu');if(!w)return;
@@ -17683,6 +17683,18 @@ async function startRun(id){
   let ex;
   try{ex=await getDoc('onx_ex_'+id);}catch(err){alert(T('loadErr'));return;}
   if(!ex||!(ex.qs||[]).length){alert(T('loadErr'));return;}
+  const prevAtt=S.att[id];
+  if(!(prevAtt&&prevAtt.st==='in')){
+    const go=await new Promise(res=>{
+      const mo=modal('<h3>'+E(e.title)+'</h3><div class="onx-row"><span class="onx-chip">'+E(e.subject)+'</span><span class="onx-chip b">'+E(T('qcount'))+': '+ex.qs.length+'</span><span class="onx-chip b">'+E(T('duration'))+': '+e.dur+' '+E(T('min'))+'</span><span class="onx-chip b">'+E(T('maxS'))+': '+e.max+'</span></div>'
+        +(ex.instr?'<div style="white-space:pre-wrap;margin:12px 0;line-height:1.5">'+E(ex.instr)+'</div>':'')
+        +'<div class="onx-acts" style="justify-content:flex-end"><button class="btn bg2" id="onx-i-no">'+E(T('cancel'))+'</button><button class="btn bp2" id="onx-i-ok">'+E(practice?T('startP'):T('start'))+'</button></div>');
+      mo.querySelector('#onx-i-no').onclick=()=>{mo.remove();res(false);};
+      mo.querySelector('#onx-i-ok').onclick=()=>{mo.remove();res(true);};
+      mo.onclick=null;
+    });
+    if(!go)return;
+  }
   let att;
   try{
     att=await fsdb.runTransaction(async tx=>{
@@ -17713,12 +17725,11 @@ function drawRun(){
    +'<div class="onx-prog"><div class="k">'+E(T('answered'))+' ('+done+'/'+qs.length+')</div><div class="onx-pb"><i style="width:'+Math.round(done/qs.length*100)+'%"></i></div></div>'
    +'<button class="btn bp2" id="onx-fin">'+E(R.practice?T('finishP'):T('finish'))+'</button></div>'
    +'<div class="onx-main"><div class="onx-qb"><span class="onx-chip">'+E(T('qn'))+' '+(R.i+1)+' / '+qs.length+'</span>'
-   +(R.e.instr&&R.i===0?'':'')
    +'<div class="onx-qt">'+E(q.t)+'</div>'
    +(q.k==='text'?'<textarea id="onx-ta" style="width:100%;box-sizing:border-box;min-height:160px;padding:12px;border:1px solid var(--bdr,#dde);border-radius:10px;background:var(--surf2,#f7f8fc);color:var(--txt,#111);font:inherit;font-size:15px">'+E(typeof a==='string'?a:'')+'</textarea>'
      :q.o.map((o,j)=>'<button class="onx-ch'+(Array.isArray(a)&&a.includes(j)?' on':'')+'" data-j="'+j+'"><b>'+L[j]+'</b><span>'+E(o)+'</span></button>').join('')+(q.k==='multi'?'<div class="onx-sv">'+E(T('qM'))+'</div>':''))
    +'<div class="onx-pager"><button class="btn bg2" id="onx-f"'+(R.i===0?' disabled':'')+'>'+E(T('first'))+'</button><button class="btn bg2" id="onx-p"'+(R.i===0?' disabled':'')+'>'+E(T('prev'))+'</button><span class="onx-chip b" style="align-self:center">'+(R.i+1)+' / '+qs.length+'</span><button class="btn bg2" id="onx-n"'+(R.i===qs.length-1?' disabled':'')+'>'+E(T('next'))+'</button><button class="btn bg2" id="onx-l"'+(R.i===qs.length-1?' disabled':'')+'>'+E(T('last'))+'</button></div>'
-   +(R.e.instr?'<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">'+E(T('instr'))+'</summary><div style="white-space:pre-wrap;margin-top:6px;color:var(--txt2)">'+E(R.e.instr||'')+'</div></details>':'')+'</div>'
+   +(R.ex.instr?'<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">'+E(T('instr'))+'</summary><div style="white-space:pre-wrap;margin-top:6px;color:var(--txt2)">'+E(R.ex.instr||'')+'</div></details>':'')+'</div>'
    +'<div class="onx-side"><div><div class="k" style="text-align:center;font-size:12px;color:var(--txt3)">'+E(T('left'))+'</div><div class="onx-timer" id="onx-tm">--:--</div><div class="onx-sv" id="onx-sv" style="text-align:center">'+E(T('saved'))+'</div></div>'
    +'<div><div class="onx-nav">'+qs.map((x,j)=>'<button class="onx-nb'+(qDone(x,R.ans)?' ans':'')+(j===R.i?' cur':'')+'" data-n="'+j+'">'+(j+1)+'</button>').join('')+'</div>'
    +'<div style="margin-top:10px"><button class="btn bg2" id="onx-un" style="width:100%">'+E(T('viewUn'))+'</button></div></div></div></div>';
@@ -17809,6 +17820,113 @@ function showEnd(kind,dup,g){
   $('onx-x').onclick=()=>{w.remove();document.body.style.overflow='';S.run=null;openStu();};
 }
 window.addEventListener('beforeunload',()=>{try{if(S.run&&S.run.dirty)localStorage.setItem(lsKey(S.run.e.id),JSON.stringify({ans:S.run.ans,ts:Date.now(),st:S.run.att.startedAt}));}catch(e){}});
+
+/* ===== PDF/տեքստից թեստի ճանաչում ===== */
+function parseTest(raw){
+  const t=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/ {2,}/g,' ');
+  const flat=t.replace(/\n/g,' ');
+  const num=s=>+String(s).replace(/\s+/g,'');
+  const out={qs:[],info:{}};
+  let m=flat.match(/[«"]\s*([^»"]{2,40}?)\s*[»"]\s*առարկայի/);if(m)out.info.subject=m[1].trim();
+  m=flat.match(/(\d{1,3})\s*րոպե/);if(m)out.info.dur=+m[1];
+  m=flat.match(/առավելագույն[^.]{0,60}?(\d[\d ]{0,3})\s*միավոր/i);if(m)out.info.max=num(m[1]);
+  m=flat.match(/(\d[\d ]{0,2}\d?)\s*առաջադրանքից\s*:/);if(m)out.info.n=num(m[1]);
+  const ranges=[];const re=/(\d[\d ]{0,2}\d?)\s*[–\-]\s*(\d[\d ]{0,2}\d?)\s*-?\s*ը?\s*առաջադրանքից[^.:]{0,80}?(\d+)\s*միավոր/g;
+  let r;while((r=re.exec(flat))){ranges.push([num(r[1]),num(r[2]),+r[3]]);}
+  m=t.match(/Հարգելի[\s\S]*?Մաղթում ենք հաջողություն\w*/);
+  if(m)out.info.instr=m[0].replace(/\n+/g,'\n').replace(/([^\n.:;])\n(?=[^\n])/g,'$1 ').trim();
+  const lines=t.split('\n').map(l=>l.trim());
+  let exp=1,cur=null,skip=false,prefix='';const blocks=[];
+  for(const ln of lines){
+    if(!ln)continue;
+    if(/^ՄԱՍ(\s|$)/.test(ln)){skip=true;cur=null;continue;}
+    const sh=ln.match(/^\(\s*\d+\s*[-–]\s*\d+\s*\)\s*(.*)$/);
+    if(sh){prefix=sh[1];skip=false;cur=null;continue;}
+    const qm=ln.match(/^(\d{1,3})\s?\.\s*(.*)$/);
+    if(qm&&+qm[1]===exp){cur={n:exp,txt:((prefix?prefix+' ':'')+qm[2])};prefix='';blocks.push(cur);exp++;skip=false;continue;}
+    if(skip||!cur)continue;
+    if(/^[\d\s]{1,10}$/.test(ln))continue;
+    if(/^Թեստ\s*\d/.test(ln))continue;
+    if(/^Պատ\.?\s*՝?\s*[-_.–\s]*$/.test(ln))continue;
+    if(/^[_.\-–\s]{4,}$/.test(ln))continue;
+    cur.txt+='\n'+ln;
+  }
+  const styles=[['1','2','3','4','5','6'],['Ա','Բ','Գ','Դ','Ե','Զ'],['A','B','C','D','E','F'],['a','b','c','d','e','f']];
+  for(const b of blocks){
+    const txt=b.txt;let best=null;
+    for(const st of styles){
+      const pos=[];
+      const find=(lab,from)=>{const rx=new RegExp('(^|[\\s(])'+lab+'\\s?[).]\\s*','g');rx.lastIndex=from;let x,last=-1,lm=0;while((x=rx.exec(txt))){return {i:x.index+x[1].length,e:rx.lastIndex};}return null;};
+      // ընտրում ենք ամենավերջին «1)», որից հետո հաջորդում են 2), 3)…
+      const rx1=new RegExp('(^|[\\s(])'+st[0]+'\\s?[).]\\s*','g');let x,cands=[];
+      while((x=rx1.exec(txt)))cands.push({i:x.index+x[1].length,e:rx1.lastIndex});
+      for(let ci=cands.length-1;ci>=0;ci--){
+        const seq=[cands[ci]];let from=cands[ci].e;
+        for(let k=1;k<st.length;k++){const f=find(st[k],from);if(!f)break;seq.push(f);from=f.e;}
+        if(seq.length>=2){best={st,seq};break;}
+      }
+      if(best)break;
+    }
+    const q={t:'',k:'text',o:[],c:[],p:1};
+    if(best){
+      q.t=txt.slice(0,best.seq[0].i).trim();
+      q.k='single';
+      best.seq.forEach((s,i)=>{const end=i+1<best.seq.length?best.seq[i+1].i:txt.length;q.o.push(txt.slice(s.e,end).replace(/\s+/g,' ').trim());});
+    }else q.t=txt.trim();
+    q.t=q.t.replace(/\n+/g,' ').replace(/\s{2,}/g,' ').trim();
+    for(const rg of ranges){if(b.n>=rg[0]&&b.n<=rg[1])q.p=rg[2];}
+    out.qs.push(q);
+  }
+  return out;
+}
+
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});}
+async function pdfText(file){
+  if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');}
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  let out='';
+  for(let i=1;i<=doc.numPages;i++){
+    const tc=await (await doc.getPage(i)).getTextContent();
+    const rows=[];
+    tc.items.forEach(it=>{if(!it.str&&!it.hasEOL)return;const y=Math.round(it.transform[5]/3),x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<=1);if(!r){r={y,a:[]};rows.push(r);}r.a.push({x,s:it.str,w:it.width||0});});
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.a.sort((a,b)=>a.x-b.x);let line='',px=null;r.a.forEach(c=>{if(px!==null&&c.x-px>3)line+=' ';line+=c.s;px=c.x+c.w;});out+=line.replace(/[ ]{2,}/g,'  ').trim()+'\n';});
+    out+='\n';
+  }
+  return out;
+}
+function importBlock(){
+  return '<div class="onx-q"><div class="onx-qn">📄 '+E(T('imp'))+'</div><div class="onx-qh"><input type="file" id="ox-file" accept=".pdf,.txt,application/pdf,text/plain"><button class="btn bg2" id="ox-pastebtn">'+E(T('impPaste'))+'</button></div><div id="ox-paste" style="display:none"><textarea id="ox-ptxt" style="min-height:140px"></textarea><button class="btn bp2" id="ox-pgo" style="margin-top:8px">'+E(T('impGo'))+'</button></div><div class="onx-sv" id="ox-impst">'+E(T('impNote'))+'</div></div>';
+}
+function applyParsed(res){
+  const d=A.d,I=res.info;
+  if(!res.qs.length){alert(T('impNone'));return;}
+  if(d.qs.length&&!confirm(T('impRepl')))return;
+  d.qs=res.qs.map(q=>({id:uid(),t:q.t,k:q.k,o:q.o.slice(),p:q.p,c:[]}));
+  if(I.subject&&!d.subject.trim())d.subject=I.subject;
+  if(!d.title.trim())d.title=(I.subject||d.subject||'')+' · '+T('tR');
+  if(I.dur)d.dur=I.dur;
+  const sum=d.qs.reduce((s,q)=>s+(q.p||0),0);
+  d.max=I.max||sum||d.max;
+  if(I.instr)d.instr=I.instr;
+  d.type='real';
+  renderAdm();
+  const ch=res.qs.filter(q=>q.k!=='text').length;
+  alert(T('impDone',[res.qs.length,ch,res.qs.length-ch]));
+}
+function bindImport(){
+  const f=$('ox-file');if(!f)return;
+  const st=$('ox-impst');
+  f.onchange=async()=>{
+    const file=f.files[0];if(!file)return;st.textContent='…';
+    try{
+      const txt=/\.pdf$/i.test(file.name)||file.type==='application/pdf'?await pdfText(file):await file.text();
+      applyParsed(parseTest(txt));
+    }catch(e){st.textContent=T('impFail');}
+  };
+  $('ox-pastebtn').onclick=()=>{const w=$('ox-paste');w.style.display=w.style.display==='none'?'':'none';};
+  $('ox-pgo').onclick=()=>applyParsed(parseTest($('ox-ptxt').value));
+}
 
 window.onxOpen=function(kind){if(kind==='adm')return openAdm();if(kind==='stu')return openStu();};
 })();

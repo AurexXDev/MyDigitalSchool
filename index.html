@@ -3108,6 +3108,7 @@ function showPg(id){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
   const rb={
     'dash':()=>{const o=$('dash');if(o){o.outerHTML=buildDash()}},
+    'aonx':()=>{if(window.onxOpen)onxOpen('adm')},'sonx':()=>{if(window.onxOpen)onxOpen('stu')},
     'aprj':()=>{if(window.prjOpenPage)prjOpenPage('adm')},'tprj':()=>{if(window.prjOpenPage)prjOpenPage('tch')},'tthp':()=>{if(window.thpOpenPage)thpOpenPage('tch')},
     'ave':()=>veLauncher(),'ahw':()=>hwAdmin(),'acreq':()=>crAdmin(),'shw':()=>hwStudent('stu'),'scr':()=>crUser('stu'),'fc-hw':()=>hwFam(),'fc-cr':()=>crUser('fam'),
     'adash':()=>{const o=$('adash');if(o){o.outerHTML=buildADash()}},
@@ -3150,6 +3151,7 @@ function buildNav(){
       +'<div class="ni" onclick="showPg(\'acls\')" data-p="acls">🏫 '+t('classes')+'</div>'
       +'<div class="ni" onclick="showPg(\'asc\')" data-p="asc">📅 '+t('schedule')+'</div>'
       +'<div class="ni" onclick="showPg(\'aexam\')" data-p="aexam">📝 Քննական ժամանակացույց</div>'
+      +'<div class="ni" onclick="showPg(\'aonx\')" data-p="aonx">🧪 Առցանց քննություններ</div>'
       +'<div class="ni" onclick="showPg(\'acert\')" data-p="acert">🧾 Տեղեկանքներ</div>'
       +'<div class="ni" onclick="showPg(\'ahw\')" data-p="ahw">📚 Իմ առաջադրանքները</div>'
       +'<div class="ni" onclick="showPg(\'agr\')" data-p="agr">📖 Մատյան</div>'
@@ -3163,7 +3165,7 @@ function buildNav(){
       +'<div class="sbs">'+t('nav_system')+'</div>'
       +'<div class="ni" id="maint-ni" onclick="toggleMaint()" style="color:var(--grn)">🟢 '+t('school_open')+'</div>'
       +'<div class="ni" onclick="confirmNewYear()" style="color:#ffd54f">🎓 '+t('new_year')+'</div>';
-    mn.innerHTML=buildADash()+buildATch()+buildAStu()+buildACls()+buildASc()+buildAExam()+buildACert()+buildHwAdmin()+buildCrAdmin()+buildVeAdmin()+buildAPend()+buildCheckin()+buildAdminAds()+buildAdminNur()+(window.buildPrjAdm?buildPrjAdm():'')+(window.buildTTAdm?buildTTAdm():'');
+    mn.innerHTML=buildADash()+buildATch()+buildAStu()+buildACls()+buildASc()+buildAExam()+buildACert()+buildHwAdmin()+buildCrAdmin()+buildVeAdmin()+buildAPend()+buildCheckin()+buildAdminAds()+buildAdminNur()+(window.buildPrjAdm?buildPrjAdm():'')+(window.buildTTAdm?buildTTAdm():'')+(window.buildOnxAdm?buildOnxAdm():'');
     updPC();updMaintNi();showPg('adash');if(window.hwBoot)hwBoot();setTimeout(()=>onScMo(),100);
   }else if(CU.role==='teacher'){
     const hr=CU.homeroom?'<div class="ni" onclick="showPg(\'hr\')" data-p="hr">🏠 '+t('homeroom')+' ('+CU.homeroom+')</div>':'';
@@ -3188,12 +3190,13 @@ function buildNav(){
       +'<div class="sbs">'+t('grades')+'</div>'
       +'<div class="ni" onclick="showPg(\'sem\')" data-p="sem">📊 '+t('semester_grades')+'</div>'
       +'<div class="ni h" onclick="showPg(\'sexam\')" data-p="sexam" id="ni-sexam">📝 Քննական ժամանակացույց</div>'
+      +'<div class="ni" onclick="showPg(\'sonx\')" data-p="sonx">🧪 Քննություններ</div>'
       +'<div class="ni" onclick="showPg(\'scert\')" data-p="scert">🧾 Իմ տեղեկանքները</div>'
       +'<div class="ni" onclick="showPg(\'shw\')" data-p="shw">📚 Իմ առաջադրանքները</div>'
       +'<div class="ni" onclick="showPg(\'scr\')" data-p="scr">📨 Տեղեկանքների պատվիրում</div>'
       +'<div class="sbs">'+t('nav_account')+'</div>'
       +'<div class="ni" onclick="showPg(\'prof\')" data-p="prof">👤 '+t('my_profile')+'</div>';
-    mn.innerHTML=buildDi()+buildSem()+buildSExam()+buildSCert()+buildHwStu()+buildCrStu()+buildProf();
+    mn.innerHTML=buildDi()+buildSem()+buildSExam()+buildSCert()+buildHwStu()+buildCrStu()+buildProf()+(window.buildOnxStu?buildOnxStu():'');
     initDi();initSem();showPg('di');exInitNav('student');if(window.hwBoot)hwBoot();
   }
   // Update sign-out button
@@ -7059,7 +7062,7 @@ window.MD_SECS=SECS;const SEC={};SECS.forEach((s,i)=>{SEC[s.id]=s;s.g=s.id==='po
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 const ROLE_LBL={teacher:'Ուսուցիչ',student:'Աշակերտ',parent:'Ծնող',admin:'Ադմին'};
 const ST_LBL={pending:'Սպասում է',approved:'Հաստատված է',rejected:'Մերժված է'};
-const ADMIN_PAGES=['aprj','agr','ave','ahw','acreq','adash','atch','astu','acls','asc','aexam','acert','apend','checkin','sads','anur','areq','ausr'];
+const ADMIN_PAGES=['aonx','aprj','agr','ave','ahw','acreq','adash','atch','astu','acls','asc','aexam','acert','apend','checkin','sads','anur','areq','ausr'];
 
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const $=id=>document.getElementById(id);
@@ -13705,7 +13708,7 @@ const P={
 };
 const ic=(n,sz)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(sz?' width="'+sz+'" height="'+sz+'"':'')+'>'+(P[n]||P.dot)+'</svg>';
 window.__u2ic=ic;window.__u2P=P;
-const IM={tthp:'fileText',agr:'award',aprj:'fileCheck',tprj:'award',aphome:'home',adash:'grid',di:'book',dsum:'bar',['fam-select']:'users',atch:'school',astu:'users',acls:'building',asc:'calendar',aexam:'fileCheck',acert:'fileText',areq:'key',ausr:'search',blk:'ban',jc:'book',acodes:'key',apend:'clock',checkin:'check',sads:'send',anur:'award',sem:'award',sexam:'fileCheck',scert:'fileText',ahw:'book',ave:'palette',acreq:'fileText',shw:'book',scr:'fileText','fc-hw':'book','fc-cr':'fileText',slides:'monitor',studio:'palette',doc:'fileText',info:'bar',quiz:'check',ai:'spark',proj:'folder',tpl:'layout',prof:'user',dash:'grid',gr:'fileCheck',semtch:'award',stu:'users',tp:'calendar',hr:'users'};
+const IM={aonx:'fileCheck',sonx:'fileCheck',tthp:'fileText',agr:'award',aprj:'fileCheck',tprj:'award',aphome:'home',adash:'grid',di:'book',dsum:'bar',['fam-select']:'users',atch:'school',astu:'users',acls:'building',asc:'calendar',aexam:'fileCheck',acert:'fileText',areq:'key',ausr:'search',blk:'ban',jc:'book',acodes:'key',apend:'clock',checkin:'check',sads:'send',anur:'award',sem:'award',sexam:'fileCheck',scert:'fileText',ahw:'book',ave:'palette',acreq:'fileText',shw:'book',scr:'fileText','fc-hw':'book','fc-cr':'fileText',slides:'monitor',studio:'palette',doc:'fileText',info:'bar',quiz:'check',ai:'spark',proj:'folder',tpl:'layout',prof:'user',dash:'grid',gr:'fileCheck',semtch:'award',stu:'users',tp:'calendar',hr:'users'};
 const GMAP={};
 ['aphome','adash','dash','di','dsum','fam-select'].forEach(k=>GMAP[k]='main');
 ['slides','studio','doc','info','quiz','ai','proj','tpl'].forEach(k=>GMAP[k]='create');
@@ -14552,9 +14555,9 @@ const LANGS=['hy','en','ru','fr'],LN={hy:'ՀԱՅ',en:'EN',ru:'RU',fr:'FR'};
 const curLang=()=>{try{return typeof _lang!=='undefined'&&_lang?_lang:'hy';}catch(e){return 'hy';}};
 const ROLES={admin:'Ադմին',teacher:'Ուսուցիչ',student:'Աշակերտ',parent:'Ծնող'};
 const NAVDEF={
- admin:[['adash','Վահանակ'],['atch','Ուսուցիչներ'],['astu','Աշակերտներ'],['acls','Դասարաններ'],['asc','Դասացուցակ'],['aexam','Քննական ժամանակացույց'],['acert','Տեղեկանքներ'],['ahw','Իմ առաջադրանքները'],['acreq','Տեղեկանքների հայտեր'],['apend','Սպասման մեջ'],['checkin','Մուտքի գրանցում'],['sads','Ուղարկել բոլորին'],['anur','Նուր միավորներ'],['ave','Կայքի տեսքի խմբագրիչ']],
+ admin:[['adash','Վահանակ'],['atch','Ուսուցիչներ'],['astu','Աշակերտներ'],['acls','Դասարաններ'],['asc','Դասացուցակ'],['aexam','Քննական ժամանակացույց'],['aonx','Առցանց քննություններ'],['acert','Տեղեկանքներ'],['ahw','Իմ առաջադրանքները'],['acreq','Տեղեկանքների հայտեր'],['apend','Սպասման մեջ'],['checkin','Մուտքի գրանցում'],['sads','Ուղարկել բոլորին'],['anur','Նուր միավորներ'],['ave','Կայքի տեսքի խմբագրիչ']],
  teacher:[['dash','Վահանակ'],['gr','Գնահատականներ'],['semtch','Կիսամյակային գնահատականներ'],['stu','Աշակերտներ'],['tthp','Թեմատիկ պլաններ'],['prof','Իմ պրոֆիլը'],['hr','Դասղեկություն']],
- student:[['di','Իմ օրագիրը'],['sem','Կիսամյակային գնահատականներ'],['sexam','Քննական ժամանակացույց'],['scert','Իմ տեղեկանքները'],['shw','Իմ առաջադրանքները'],['scr','Տեղեկանքների պատվիրում'],['prof','Իմ պրոֆիլը']],
+ student:[['di','Իմ օրագիրը'],['sem','Կիսամյակային գնահատականներ'],['sexam','Քննական ժամանակացույց'],['sonx','Քննություններ'],['scert','Իմ տեղեկանքները'],['shw','Իմ առաջադրանքները'],['scr','Տեղեկանքների պատվիրում'],['prof','Իմ պրոֆիլը']],
  parent:[['fam-select','Ընտանիք'],['fc-diary','Օրագիր'],['fc-grades','Գնահատականներ'],['fc-exam','Քննական ժամանակացույց'],['fc-cert','Տեղեկանքներ'],['fc-hw','Առաջադրանքներ'],['fc-cr','Տեղեկանքների պատվիրում'],['fc-profile','Պրոֆիլ']]
 };
 const PROTECT={dash:1,di:1,'fam-select':1,'fc-diary':1,adash:1,ave:1};
@@ -17269,6 +17272,548 @@ function grid(){
 setInterval(grid,600);
 })();
 </script>
+<style id="md-onx-css">
+/* ===== Առցանց քննություններ · առանձին մոդուլ (ներկայիս գույներն ու բաղադրիչները) ===== */
+.onx-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0 16px}
+.onx-bar input,.onx-bar select{padding:9px 12px;border:1px solid var(--bdr,#dde);border-radius:10px;background:var(--surf2,#f5f6ff);color:var(--txt,#111);font:inherit;font-size:13.5px}
+.onx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.onx-card{position:relative;background:var(--surf,#fff);border:1px solid var(--bdr,#e3e6f0);border-radius:14px;padding:16px 16px 14px;overflow:hidden;display:flex;flex-direction:column;gap:7px}
+.onx-card:before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--onx-c,#4778f5)}
+.onx-card h4{margin:4px 0 0;font-size:15px;font-weight:700;color:var(--txt,#111)}
+.onx-card .m{font-size:12.5px;color:var(--txt2,#667)}
+.onx-card .m b{color:var(--txt,#111);font-weight:600}
+.onx-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.onx-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--surf2,#eef);color:var(--txt2,#556)}
+.onx-chip.b{background:rgba(71,120,245,.13);color:#3568e8}.onx-chip.g{background:rgba(34,197,94,.14);color:#15803d}.onx-chip.o{background:rgba(249,115,22,.14);color:#c2570c}.onx-chip.r{background:rgba(220,38,38,.12);color:#b91c1c}.onx-chip.p{background:rgba(147,51,234,.13);color:#7e22ce}
+.onx-empty{padding:34px 10px;text-align:center;color:var(--txt3,#889)}
+.onx-form{display:grid;gap:14px}
+.onx-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.onx-f label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;color:var(--txt2,#556)}
+.onx-f input,.onx-f select,.onx-f textarea,.onx-q input[type=text],.onx-q textarea,.onx-q select,.onx-q input[type=number]{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--bdr,#dde);border-radius:10px;background:var(--surf2,#f5f6ff);color:var(--txt,#111);font:inherit;font-size:14px}
+.onx-f textarea,.onx-q textarea{min-height:70px;resize:vertical}
+.onx-q{border:1px solid var(--bdr,#e3e6f0);border-radius:14px;padding:14px;background:var(--surf,#fff);display:grid;gap:10px}
+.onx-qh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.onx-qn{font-weight:700;font-size:13px;color:var(--txt2,#556)}
+.onx-opt{display:flex;gap:8px;align-items:center}
+.onx-opt input[type=radio],.onx-opt input[type=checkbox]{width:18px;height:18px;flex:none}
+.onx-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.onx-sticky{position:sticky;bottom:0;background:var(--bg,#fff);padding:12px 0;border-top:1px solid var(--bdr,#e3e6f0);margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;z-index:5}
+.onx-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.onx-tbl th{text-align:left;padding:9px 10px;font-size:12px;color:var(--txt2,#556);border-bottom:1px solid var(--bdr,#e3e6f0);white-space:nowrap}
+.onx-tbl td{padding:9px 10px;border-bottom:1px solid var(--bdr,#e3e6f0);vertical-align:middle}
+.onx-wrap{overflow:auto;background:var(--surf,#fff);border:1px solid var(--bdr,#e3e6f0);border-radius:14px}
+.onx-mo{position:fixed;inset:0;z-index:5000;background:rgba(10,15,40,.5);display:grid;place-items:center;padding:14px}
+.onx-md{background:var(--surf,#fff);color:var(--txt,#111);border-radius:16px;width:min(560px,100%);max-height:88vh;overflow:auto;padding:18px}
+.onx-md h3{margin:0 0 10px}
+/* քննության անցկացում */
+.onx-run{position:fixed;inset:0;z-index:4000;background:var(--bg,#f4f6fb);overflow:auto;padding:14px}
+.onx-top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surf,#fff);border:1px solid var(--bdr,#e3e6f0);border-radius:14px;padding:12px 16px;max-width:1100px;margin:0 auto 14px}
+.onx-top .k{font-size:11.5px;color:var(--txt3,#889)}.onx-top .v{font-size:16px;font-weight:700}
+.onx-prog{flex:1;min-width:140px}.onx-pb{height:7px;border-radius:99px;background:var(--surf2,#e5e8f2);overflow:hidden;margin-top:6px}.onx-pb i{display:block;height:100%;background:var(--acc,#2563eb);width:0}
+.onx-main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;max-width:1100px;margin:0 auto}
+@media(max-width:820px){.onx-main{grid-template-columns:1fr}.onx-side{order:-1}}
+.onx-qb{background:var(--surf,#fff);border:1px solid var(--bdr,#e3e6f0);border-radius:14px;padding:18px}
+.onx-qt{font-size:18px;font-weight:600;line-height:1.45;margin:8px 0 16px;white-space:pre-wrap}
+.onx-ch{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--bdr,#dde);background:var(--surf2,#f7f8fc);color:var(--txt,#111);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit;font-size:15px}
+.onx-ch b{flex:none;width:34px;height:34px;border-radius:8px;background:var(--surf,#fff);border:1px solid var(--bdr,#dde);display:grid;place-items:center;font-size:14px}
+.onx-ch.on{background:var(--acc,#2563eb);border-color:var(--acc,#2563eb);color:#fff}
+.onx-side>div{background:var(--surf,#fff);border:1px solid var(--bdr,#e3e6f0);border-radius:14px;padding:14px;margin-bottom:12px}
+.onx-timer{text-align:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.onx-timer.low{color:#dc2626}
+.onx-nav{display:flex;flex-wrap:wrap;gap:6px}
+.onx-nb{width:36px;height:36px;border-radius:8px;border:1px solid var(--bdr,#dde);background:var(--surf2,#f5f6ff);color:var(--txt,#111);cursor:pointer;font:inherit;font-weight:600;font-size:13px}
+.onx-nb.ans{background:rgba(34,197,94,.18);border-color:#22c55e}.onx-nb.cur{outline:2px solid var(--acc,#2563eb)}
+.onx-pager{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.onx-sv{font-size:12px;color:var(--txt3,#889)}
+.onx-ok{color:#15803d}.onx-bad{color:#b91c1c}
+.onx-rv{border:1px solid var(--bdr,#e3e6f0);border-radius:12px;padding:12px;margin:10px 0;background:var(--surf,#fff)}
+</style>
+<script id="md-onx-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const D={
+hy:{title:'Քննություններ',sub:'Առցանց քննություններ և փորձնական թեստեր',empty:'Քննություններ չկան',add:'Ստեղծել քննություն',search:'Որոնել…',all:'Բոլորը',subject:'Առարկա',name:'Քննության անվանում',cls:'Դասարան',who:'Մասնակիցներ',whoC:'Ամբողջ դասարան',whoS:'Առանձին աշակերտներ',type:'Քննության տեսակ',tP:'Փորձնական թեստ',tR:'Իրական քննություն',date:'Ամսաթիվ',time:'Մեկնարկի ժամ',dur:'Տևողություն (րոպե)',max:'Առավելագույն միավոր',scale:'Գնահատման կարգ',s10:'10 բալանոց',s5:'5 բալանոց',s12:'12 բալանոց',sP:'Տոկոս',instr:'Քննության հրահանգներ',showAns:'Ավարտից հետո ցույց տալ ճիշտ պատասխանները (միայն փորձնական)',qs:'Հարցեր',addQ:'+ Ավելացնել հարց',qText:'Հարցի տեքստ',qType:'Հարցի տեսակ',qS:'Մեկ ճիշտ պատասխան',qM:'Մի քանի ճիշտ պատասխան',qT:'Գրավոր պատասխան',opts:'Պատասխանի տարբերակներ',addOpt:'+ Տարբերակ',qPts:'Միավոր',up:'↑',down:'↓',edit:'Խմբագրել',del:'Ջնջել',create:'Ստեղծել',draft:'Պահպանել սևագիրը',publish:'Հրապարակել',close:'Փակել',cancel:'Չեղարկել',results:'Արդյունքներ',back:'← Ետ',sDraft:'Սևագիր',sPub:'Հրապարակված',sClosed:'Փակված',sCanc:'Չեղարկված',stUp:'Առաջիկա',stAv:'Հասանելի է',stDone:'Ավարտված',stRes:'Արդյունքը հրապարակված է',stIn:'Ընթացքում է',start:'Սկսել քննությունը',startP:'Սկսել թեստը',resume:'Շարունակել',finish:'Ավարտել քննությունը',finishP:'Ավարտել թեստը',conf:'Հաստատե՞լ հանձնումը։',confUn:n=>'Չպատասխանված հարցեր՝ '+n+'։ Հաստատե՞լ հանձնումը։',done:'Ձեր քննությունն ավարտվել է։ Պատասխանները պահպանված են։',doneP:'Թեստն ավարտվեց։',timeUp:'Ժամանակը սպառվեց, պատասխանները հանձնվեցին ավտոմատ։',left:'Մնացած ժամանակ',qn:'Հարց',of:'/',answered:'Պատասխանված',unans:'Չպատասխանված',first:'Առաջին',prev:'Նախորդ',next:'Հաջորդ',last:'Վերջին',viewUn:'Տեսնել չպատասխանվածները',saved:'Պահպանված է ✓',saving:'Պահպանվում է…',offline:'Կապ չկա՝ պատասխանները պահվում են սարքում',score:'Միավոր',grade:'Գնահատական',correct:'Ճիշտ պատասխան',yours:'Ձեր պատասխանը',noAns:'(պատասխան չկա)',testDate:'Ամսաթիվ',duration:'Տևողություն',min:'րոպե',participants:'Մասնակիցներ',stu:'Աշակերտ',exam:'Քննություն',got:'Հավաքած',maxS:'Առավելագույն',sub2:'Հանձնման ամսաթիվ',chk:'Ստուգում',pubS:'Հրապարակում',cAuto:'Ավտոմատ ստուգված',cPend:'Սպասում է ստուգման',cDone:'Ստուգված',cNone:'Չի հանձնել',pYes:'Հրապարակված',pNo:'Չհրապարակված',checkAll:'Ստուգել բոլորը',pubRes:'Հրապարակել արդյունքները',manual:'Ձեռքով ստուգել',saveBtn:'Պահպանել',force:'Թույլատրել մեկնարկը հիմա',unforce:'Չեղարկել վաղ մեկնարկը',errSave:'Չհաջողվեց պահպանել։',needName:'Լրացրեք անվանումը, առարկան և դասարանը։',needQ:'Ավելացրեք առնվազն մեկ հարց։',needOpts:n=>'Հարց '+n+'՝ պետք է առնվազն 2 տարբերակ և ճիշտ պատասխան։',needStu:'Ընտրեք առնվազն մեկ աշակերտ։',needDt:'Նշեք ամսաթիվը և ժամը։',confDel:'Ջնջե՞լ։',confCanc:'Չեղարկե՞լ քննությունը։',confClose:'Փակե՞լ քննությունը։ Ավելի շատ հանձնումներ չեն ընդունվի։',confPub:'Հրապարակե՞լ քննությունը։ Այն կերևա աշակերտներին։',pubOk:'Հրապարակվեց։',pubN:n=>n+' արդյունք հրապարակվեց։',pubSkip:n=>n+' արդյունք սպասում է ձեռքով ստուգման և չհրապարակվեց։',notYet:'Քննությունը դեռ սկսված չէ։',over:'Քննության ժամանակը անցել է։',noAtt:'Հանձնումներ դեռ չկան',textAns:'Գրավոր պատասխաններ',pts:'միավոր',loadErr:'Չհաջողվեց բեռնել։',closedNote:'Քննությունը փակված է։',practiceNote:'Արդյունքը չի ազդում պաշտոնական գնահատականների վրա։',pickAll:'Ընտրել բոլորը',pos:'Ընտրված',dup:'Հանձնումն արդեն կատարվել է։'},
+en:{title:'Exams',sub:'Online exams and practice tests',empty:'No exams',add:'Create exam',search:'Search…',all:'All',subject:'Subject',name:'Exam title',cls:'Class',who:'Participants',whoC:'Whole class',whoS:'Selected students',type:'Exam type',tP:'Practice test',tR:'Real exam',date:'Date',time:'Start time',dur:'Duration (minutes)',max:'Maximum score',scale:'Grading scale',s10:'10-point',s5:'5-point',s12:'12-point',sP:'Percent',instr:'Exam instructions',showAns:'Show correct answers after finishing (practice only)',qs:'Questions',addQ:'+ Add question',qText:'Question text',qType:'Question type',qS:'Single correct answer',qM:'Multiple correct answers',qT:'Written answer',opts:'Answer options',addOpt:'+ Option',qPts:'Points',edit:'Edit',del:'Delete',create:'Create',draft:'Save draft',publish:'Publish',close:'Close',cancel:'Cancel',results:'Results',back:'← Back',sDraft:'Draft',sPub:'Published',sClosed:'Closed',sCanc:'Cancelled',stUp:'Upcoming',stAv:'Available',stDone:'Completed',stRes:'Result published',stIn:'In progress',start:'Start exam',startP:'Start test',resume:'Resume',finish:'Finish exam',finishP:'Finish test',conf:'Confirm submission?',confUn:n=>'Unanswered questions: '+n+'. Confirm submission?',done:'Your exam has finished. Your answers are saved.',doneP:'The test is finished.',timeUp:'Time is up, your answers were submitted automatically.',left:'Time left',qn:'Question',answered:'Answered',unans:'Unanswered',first:'First',prev:'Back',next:'Next',last:'Last',viewUn:'View unanswered',saved:'Saved ✓',saving:'Saving…',offline:'Offline: answers are kept on this device',score:'Score',grade:'Grade',correct:'Correct answer',yours:'Your answer',noAns:'(no answer)',testDate:'Date',duration:'Duration',min:'min',participants:'Participants',stu:'Student',exam:'Exam',got:'Score',maxS:'Maximum',sub2:'Submitted',chk:'Checking',pubS:'Publication',cAuto:'Auto-checked',cPend:'Needs manual check',cDone:'Checked',cNone:'Not submitted',pYes:'Published',pNo:'Not published',checkAll:'Check all',pubRes:'Publish results',manual:'Check manually',saveBtn:'Save',force:'Allow start now',unforce:'Cancel early start',errSave:'Could not save.',needName:'Fill in title, subject and class.',needQ:'Add at least one question.',needOpts:n=>'Question '+n+': needs at least 2 options and a correct answer.',needStu:'Select at least one student.',needDt:'Set date and time.',confDel:'Delete?',confCanc:'Cancel this exam?',confClose:'Close this exam? No more submissions will be accepted.',confPub:'Publish this exam? Students will see it.',pubOk:'Published.',pubN:n=>n+' result(s) published.',pubSkip:n=>n+' result(s) wait for manual checking and were not published.',notYet:'The exam has not started yet.',over:'The exam time is over.',noAtt:'No submissions yet',textAns:'Written answers',pts:'pts',loadErr:'Could not load.',closedNote:'This exam is closed.',practiceNote:'This result does not affect official grades.',pickAll:'Select all',pos:'Selected',dup:'Already submitted.'},
+ru:{title:'Экзамены',sub:'Онлайн-экзамены и пробные тесты',empty:'Экзаменов нет',add:'Создать экзамен',search:'Поиск…',all:'Все',subject:'Предмет',name:'Название экзамена',cls:'Класс',who:'Участники',whoC:'Весь класс',whoS:'Отдельные ученики',type:'Тип',tP:'Пробный тест',tR:'Настоящий экзамен',date:'Дата',time:'Время начала',dur:'Длительность (мин)',max:'Максимальный балл',scale:'Шкала оценивания',s10:'10-балльная',s5:'5-балльная',s12:'12-балльная',sP:'Проценты',instr:'Инструкции',showAns:'Показать правильные ответы после завершения (только пробный)',qs:'Вопросы',addQ:'+ Добавить вопрос',qText:'Текст вопроса',qType:'Тип вопроса',qS:'Один правильный ответ',qM:'Несколько правильных ответов',qT:'Письменный ответ',opts:'Варианты ответа',addOpt:'+ Вариант',qPts:'Баллы',edit:'Изменить',del:'Удалить',create:'Создать',draft:'Сохранить черновик',publish:'Опубликовать',close:'Закрыть',cancel:'Отмена',results:'Результаты',back:'← Назад',sDraft:'Черновик',sPub:'Опубликован',sClosed:'Закрыт',sCanc:'Отменён',stUp:'Предстоящий',stAv:'Доступен',stDone:'Завершён',stRes:'Результат опубликован',stIn:'В процессе',start:'Начать экзамен',startP:'Начать тест',resume:'Продолжить',finish:'Завершить экзамен',finishP:'Завершить тест',done:'Ваш экзамен завершён. Ответы сохранены.',timeUp:'Время вышло, ответы отправлены автоматически.',left:'Осталось',qn:'Вопрос',first:'Первый',prev:'Назад',next:'Далее',last:'Последний',saved:'Сохранено ✓',saving:'Сохранение…',score:'Балл',grade:'Оценка',stu:'Ученик',exam:'Экзамен',pubRes:'Опубликовать результаты',checkAll:'Проверить все'},
+fr:{title:'Examens',sub:'Examens en ligne et tests d’entraînement',empty:'Aucun examen',add:'Créer un examen',search:'Rechercher…',all:'Tous',subject:'Matière',name:'Titre de l’examen',cls:'Classe',who:'Participants',whoC:'Toute la classe',whoS:'Élèves choisis',type:'Type',tP:'Test d’entraînement',tR:'Examen réel',date:'Date',time:'Heure de début',dur:'Durée (min)',max:'Score maximum',scale:'Échelle de notation',s10:'Sur 10',s5:'Sur 5',s12:'Sur 12',sP:'Pourcentage',instr:'Consignes',qs:'Questions',addQ:'+ Ajouter une question',qText:'Texte de la question',qType:'Type de question',qS:'Une seule bonne réponse',qM:'Plusieurs bonnes réponses',qT:'Réponse écrite',opts:'Options de réponse',addOpt:'+ Option',qPts:'Points',edit:'Modifier',del:'Supprimer',create:'Créer',draft:'Enregistrer le brouillon',publish:'Publier',close:'Fermer',cancel:'Annuler',results:'Résultats',back:'← Retour',sDraft:'Brouillon',sPub:'Publié',sClosed:'Fermé',sCanc:'Annulé',stUp:'À venir',stAv:'Disponible',stDone:'Terminé',stRes:'Résultat publié',stIn:'En cours',start:'Commencer l’examen',startP:'Commencer le test',resume:'Reprendre',finish:'Terminer l’examen',finishP:'Terminer le test',done:'Votre examen est terminé. Vos réponses sont enregistrées.',timeUp:'Temps écoulé, vos réponses ont été envoyées automatiquement.',left:'Temps restant',qn:'Question',first:'Première',prev:'Précédent',next:'Suivant',last:'Dernière',saved:'Enregistré ✓',saving:'Enregistrement…',score:'Score',grade:'Note',stu:'Élève',exam:'Examen',pubRes:'Publier les résultats',checkAll:'Tout vérifier'}
+};
+const lg=()=>{try{return (typeof _lang!=='undefined'&&D[_lang])?_lang:'hy';}catch(e){return 'hy';}};
+const T=(k,a)=>{const v=(D[lg()][k]!==undefined?D[lg()][k]:(D.en[k]!==undefined?D.en[k]:D.hy[k]));return typeof v==='function'?v(a):v;};
+const isAdm=()=>{try{return CU&&CU.role==='admin';}catch(e){return false;}};
+const isStu=()=>{try{return CU&&CU.role==='student';}catch(e){return false;}};
+const me=()=>CU.username;
+const col=()=>fsdb.collection(FS_COL);
+const IDX='onx_idx';
+const clone=o=>JSON.parse(JSON.stringify(o));
+async function getDoc(id){const s=await col().doc(id).get();return s.exists?s.data():null;}
+let EX={};
+async function loadIdx(){const d=await getDoc(IDX);EX=(d&&d.items&&typeof d.items==='object')?d.items:{};}
+async function mutIdx(fn){const d=await getDoc(IDX);const it=(d&&d.items)||{};fn(it);await col().doc(IDX).set(clone({items:it}));EX=it;}
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const COL=['#4778f5','#f97316','#22c55e','#eab308','#9333ea','#475569'];
+const fmtDT=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
+const fmtD=ms=>fmtDT(ms).slice(0,10);
+function pageNode(id){return $(id);}
+function modal(html){const m=document.createElement('div');m.className='onx-mo';m.innerHTML='<div class="onx-md">'+html+'</div>';document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove();};return m;}
+function gradeOf(score,max,scale){
+  if(!(max>0))return '';
+  const r=score/max;
+  if(scale==='pct')return Math.round(r*100)+'%';
+  const n=scale==='5'?5:scale==='12'?12:10;
+  return String(Math.max(0,Math.min(n,Math.round(r*n))));
+}
+const scaleName=s=>s==='5'?T('s5'):s==='12'?T('s12'):s==='pct'?T('sP'):T('s10');
+function statusChip(e){const m={draft:['',T('sDraft')],published:['b',T('sPub')],closed:['o',T('sClosed')],cancelled:['r',T('sCanc')]}[e.status]||['',e.status];return '<span class="onx-chip '+m[0]+'">'+E(m[1])+'</span>';}
+const typeChip=e=>'<span class="onx-chip '+(e.type==='real'?'p':'b')+'">'+E(e.type==='real'?T('tR'):T('tP'))+'</span>';
+const examEnd=e=>e.start+e.dur*60000;
+function setOf(a){return (Array.isArray(a)?a:[]).slice().sort((x,y)=>x-y).join(',');}
+
+/* ================= ԱԴՄԻՆ ================= */
+window.buildOnxAdm=function(){return '<div class="pg" id="aonx"><div class="pt">📝 '+E(T('title'))+'</div><div class="ps">'+E(T('sub'))+'</div><div id="aonx-body"></div></div>';};
+window.buildOnxStu=function(){return '<div class="pg" id="sonx"><div class="pt">📝 '+E(T('title'))+'</div><div class="ps">'+E(T('sub'))+'</div><div id="sonx-body"></div></div>';};
+const A={view:'list',id:null,d:null,q:'',ft:''};
+function subjList(){
+  const s=new Set();
+  try{Object.values(DB.users||{}).forEach(u=>{if(u&&u.role==='teacher'&&u.subject)String(u.subject).split('&').forEach(x=>{x=x.trim();if(x)s.add(x);});});}catch(e){}
+  try{Object.values(SC||{}).forEach(c=>Object.values(c||{}).forEach(w=>{if(w&&typeof w==='object'&&!Array.isArray(w))Object.values(w).forEach(d=>Array.isArray(d)&&d.forEach(l=>l&&l.sub&&s.add(l.sub)));}));}catch(e){}
+  return [...s].sort();
+}
+function stuOf(cls){return Object.entries(DB.users||{}).filter(([k,u])=>u&&u.role==='student'&&u.class===cls).map(([k,u])=>({k,n:u.name||k})).sort((a,b)=>String(a.n).localeCompare(String(b.n)));}
+async function openAdm(){
+  const b=$('aonx-body');if(!b||!isAdm())return;
+  b.innerHTML='<div class="onx-empty">…</div>';
+  try{await loadIdx();}catch(e){b.innerHTML='<div class="onx-empty">'+E(T('loadErr'))+'</div>';return;}
+  A.view='list';renderAdm();
+}
+function renderAdm(){
+  const b=$('aonx-body');if(!b)return;
+  if(A.view==='edit')return renderEdit(b);
+  if(A.view==='res')return renderRes(b);
+  const ls=Object.values(EX).filter(e=>(!A.ft||e.status===A.ft)&&(!A.q||(e.title+' '+e.subject+' '+e.cls).toLowerCase().includes(A.q.toLowerCase()))).sort((a,b)=>(b.start||0)-(a.start||0));
+  b.innerHTML='<div class="onx-bar"><div class="onx-acts"><input id="ox-q" placeholder="'+E(T('search'))+'" value="'+E(A.q)+'"><select id="ox-ft"><option value="">'+E(T('all'))+'</option>'
+   +['draft','published','closed','cancelled'].map(s=>'<option value="'+s+'"'+(A.ft===s?' selected':'')+'>'+E({draft:T('sDraft'),published:T('sPub'),closed:T('sClosed'),cancelled:T('sCanc')}[s])+'</option>').join('')+'</select></div>'
+   +'<button class="btn bp2" id="ox-add">+ '+E(T('add'))+'</button></div>'
+   +(ls.length?'<div class="onx-grid">'+ls.map((e,i)=>'<div class="onx-card" style="--onx-c:'+COL[i%COL.length]+'"><h4>'+E(e.title)+'</h4>'
+     +'<div class="m">'+E(e.subject)+' · '+E(e.cls)+(e.mode==='students'?' ('+(e.students||[]).length+')':'')+'</div>'
+     +'<div class="m">'+E(T('testDate'))+': <b>'+E(fmtDT(e.start))+'</b></div><div class="m">'+E(T('duration'))+': <b>'+e.dur+' '+E(T('min'))+'</b></div>'
+     +'<div class="onx-row">'+typeChip(e)+statusChip(e)+(e.force?'<span class="onx-chip g">'+E(T('stAv'))+'</span>':'')+'</div>'
+     +'<div class="onx-row">'
+     +(e.status!=='cancelled'?'<button class="btn bg2" data-a="edit" data-id="'+e.id+'">'+E(T('edit'))+'</button>':'')
+     +(e.status==='draft'?'<button class="btn bp2" data-a="pub" data-id="'+e.id+'">'+E(T('publish'))+'</button>':'')
+     +(e.status==='published'?'<button class="btn bg2" data-a="force" data-id="'+e.id+'">'+E(e.force?T('unforce'):T('force'))+'</button><button class="btn bg2" data-a="close" data-id="'+e.id+'">'+E(T('close'))+'</button>':'')
+     +(e.status!=='draft'&&e.status!=='cancelled'?'<button class="btn bg2" data-a="res" data-id="'+e.id+'">'+E(T('results'))+'</button>':'')
+     +(e.status!=='cancelled'?'<button class="btn bd2" data-a="canc" data-id="'+e.id+'">'+E(T('cancel'))+'</button>':'<button class="btn bd2" data-a="del" data-id="'+e.id+'">'+E(T('del'))+'</button>')
+     +'</div></div>').join('')+'</div>':'<div class="onx-empty">'+E(T('empty'))+'</div>');
+  $('ox-q').oninput=function(){A.q=this.value;const p=this.selectionStart;renderAdm();const n=$('ox-q');if(n){n.focus();n.setSelectionRange(p,p);}};
+  $('ox-ft').onchange=function(){A.ft=this.value;renderAdm();};
+  $('ox-add').onclick=()=>edit(null);
+  b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>act(x.dataset.a,x.dataset.id));
+}
+async function act(a,id){
+  const e=EX[id];if(!e)return;
+  try{
+    if(a==='edit')return edit(id);
+    if(a==='res'){A.id=id;A.view='res';return renderAdm();}
+    if(a==='pub'){if(!confirm(T('confPub')))return;await mutIdx(it=>{if(it[id])it[id].status='published';});}
+    if(a==='close'){if(!confirm(T('confClose')))return;await mutIdx(it=>{if(it[id])it[id].status='closed';});}
+    if(a==='force'){await mutIdx(it=>{if(it[id])it[id].force=!it[id].force;});}
+    if(a==='canc'){if(!confirm(T('confCanc')))return;await mutIdx(it=>{if(it[id])it[id].status='cancelled';});}
+    if(a==='del'){if(!confirm(T('confDel')))return;await mutIdx(it=>{delete it[id];});}
+  }catch(err){alert(T('errSave')+' '+(err&&err.message||''));return;}
+  renderAdm();
+}
+async function edit(id){
+  const b=$('aonx-body');
+  if(id){
+    b.innerHTML='<div class="onx-empty">…</div>';
+    let ex=null,key=null;
+    try{ex=await getDoc('onx_ex_'+id);if(EX[id]&&EX[id].type==='real')key=await getDoc('onx_key_'+id);}catch(e){alert(T('loadErr'));return renderAdm();}
+    const m=EX[id];const d=new Date(m.start),p=n=>String(n).padStart(2,'0');
+    A.d={id,title:m.title,subject:m.subject,cls:m.cls,mode:m.mode||'class',students:(m.students||[]).slice(),type:m.type,date:fmtD(m.start),time:p(d.getHours())+':'+p(d.getMinutes()),dur:m.dur,max:m.max,scale:m.scale||'10',instr:(ex&&ex.instr)||'',showAns:!!m.showAns,status:m.status,
+      qs:((ex&&ex.qs)||[]).map(q=>({id:q.id,t:q.t,k:q.k,o:(q.o||[]).slice(),p:q.p,c:(q.c||((key&&key.k&&key.k[q.id])||[])).slice()}))};
+  }else{
+    A.d={id:null,title:'',subject:'',cls:Object.keys(DB.classes||{}).sort()[0]||'',mode:'class',students:[],type:'practice',date:'',time:'09:00',dur:40,max:10,scale:'10',instr:'',showAns:true,status:'draft',qs:[]};
+  }
+  A.view='edit';renderAdm();
+}
+function newQ(){return {id:uid(),t:'',k:'single',o:['',''],p:1,c:[]};}
+function renderEdit(b){
+  const d=A.d;const cls=Object.keys(DB.classes||{}).sort();
+  b.innerHTML='<button class="btn bg2" id="ox-back">'+E(T('back'))+'</button><div class="onx-form" style="margin-top:12px">'
+   +'<div class="onx-g2"><div class="onx-f"><label>'+E(T('name'))+'</label><input id="ox-title" value="'+E(d.title)+'"></div>'
+   +'<div class="onx-f"><label>'+E(T('subject'))+'</label><input id="ox-subject" list="ox-sl" value="'+E(d.subject)+'"><datalist id="ox-sl">'+subjList().map(s=>'<option value="'+E(s)+'">').join('')+'</datalist></div>'
+   +'<div class="onx-f"><label>'+E(T('cls'))+'</label><select id="ox-cls">'+cls.map(c=>'<option'+(c===d.cls?' selected':'')+'>'+E(c)+'</option>').join('')+'</select></div>'
+   +'<div class="onx-f"><label>'+E(T('who'))+'</label><select id="ox-mode"><option value="class"'+(d.mode==='class'?' selected':'')+'>'+E(T('whoC'))+'</option><option value="students"'+(d.mode==='students'?' selected':'')+'>'+E(T('whoS'))+'</option></select></div>'
+   +'<div class="onx-f"><label>'+E(T('type'))+'</label><select id="ox-type"><option value="practice"'+(d.type==='practice'?' selected':'')+'>'+E(T('tP'))+'</option><option value="real"'+(d.type==='real'?' selected':'')+'>'+E(T('tR'))+'</option></select></div>'
+   +'<div class="onx-f"><label>'+E(T('date'))+'</label><input type="date" id="ox-date" value="'+E(d.date)+'"></div>'
+   +'<div class="onx-f"><label>'+E(T('time'))+'</label><input type="time" id="ox-time" value="'+E(d.time)+'"></div>'
+   +'<div class="onx-f"><label>'+E(T('dur'))+'</label><input type="number" min="1" id="ox-dur" value="'+d.dur+'"></div>'
+   +'<div class="onx-f"><label>'+E(T('max'))+'</label><input type="number" min="1" id="ox-max" value="'+d.max+'"></div>'
+   +'<div class="onx-f"><label>'+E(T('scale'))+'</label><select id="ox-scale">'+[['10',T('s10')],['5',T('s5')],['12',T('s12')],['pct',T('sP')]].map(x=>'<option value="'+x[0]+'"'+(d.scale===x[0]?' selected':'')+'>'+E(x[1])+'</option>').join('')+'</select></div></div>'
+   +'<div id="ox-stu"></div>'
+   +'<div class="onx-f"><label>'+E(T('instr'))+'</label><textarea id="ox-instr">'+E(d.instr)+'</textarea></div>'
+   +'<label class="onx-opt" id="ox-sa-w"><input type="checkbox" id="ox-sa"'+(d.showAns?' checked':'')+'> <span>'+E(T('showAns'))+'</span></label>'
+   +'<h3 style="margin:6px 0 0">'+E(T('qs'))+' (<span id="ox-qc">'+d.qs.length+'</span>)</h3><div id="ox-qs" class="onx-form"></div>'
+   +'<div><button class="btn bg2" id="ox-addq">'+E(T('addQ'))+'</button></div>'
+   +'<div class="onx-sticky"><button class="btn bg2" id="ox-cancel">'+E(T('cancel'))+'</button><button class="btn bg2" id="ox-draft">'+E(d.id?T('saveBtn'):T('draft'))+'</button>'
+   +(d.id?'':'<button class="btn bp2" id="ox-create">'+E(T('create'))+'</button>')+'<button class="btn bp2" id="ox-pub">'+E(T('publish'))+'</button>'
+   +(d.id&&d.status==='published'?'<button class="btn bd2" id="ox-close">'+E(T('close'))+'</button>':'')+'</div></div>';
+  const bind=(id,k,num)=>{const el=$(id);el.oninput=el.onchange=()=>{d[k]=num?(+el.value||0):el.value;};};
+  bind('ox-title','title');bind('ox-subject','subject');bind('ox-date','date');bind('ox-time','time');bind('ox-dur','dur',1);bind('ox-max','max',1);bind('ox-scale','scale');bind('ox-instr','instr');
+  $('ox-cls').onchange=function(){d.cls=this.value;d.students=[];stuBox();};
+  $('ox-mode').onchange=function(){d.mode=this.value;stuBox();};
+  $('ox-type').onchange=function(){d.type=this.value;$('ox-sa-w').style.display=d.type==='practice'?'':'none';};
+  $('ox-sa').onchange=function(){d.showAns=this.checked;};
+  $('ox-sa-w').style.display=d.type==='practice'?'':'none';
+  $('ox-back').onclick=$('ox-cancel').onclick=()=>{A.view='list';renderAdm();};
+  $('ox-addq').onclick=()=>{d.qs.push(newQ());qBox();$('ox-qs').lastElementChild&&$('ox-qs').lastElementChild.scrollIntoView({behavior:'auto',block:'center'});};
+  $('ox-draft').onclick=()=>save('draft');
+  if($('ox-create'))$('ox-create').onclick=()=>save('draft');
+  $('ox-pub').onclick=()=>save('published');
+  if($('ox-close'))$('ox-close').onclick=()=>{if(confirm(T('confClose')))save('closed');};
+  stuBox();qBox();
+}
+function stuBox(){
+  const d=A.d,w=$('ox-stu');if(!w)return;
+  if(d.mode!=='students'){w.innerHTML='';return;}
+  const ls=stuOf(d.cls);
+  w.innerHTML='<div class="onx-f"><label>'+E(T('pos'))+' ('+d.students.length+')</label></div><label class="onx-opt"><input type="checkbox" id="ox-all"><span>'+E(T('pickAll'))+'</span></label>'
+   +'<div class="onx-g2" style="margin-top:6px">'+ls.map(s=>'<label class="onx-opt"><input type="checkbox" class="ox-s" value="'+E(s.k)+'"'+(d.students.includes(s.k)?' checked':'')+'><span>'+E(s.n)+'</span></label>').join('')+'</div>';
+  const sync=()=>{d.students=[...w.querySelectorAll('.ox-s:checked')].map(x=>x.value);};
+  w.querySelectorAll('.ox-s').forEach(x=>x.onchange=sync);
+  $('ox-all').onchange=function(){w.querySelectorAll('.ox-s').forEach(x=>x.checked=this.checked);sync();};
+}
+function qBox(){
+  const d=A.d,w=$('ox-qs');if(!w)return;
+  $('ox-qc').textContent=d.qs.length;
+  w.innerHTML=d.qs.map((q,i)=>'<div class="onx-q" data-i="'+i+'"><div class="onx-qh"><span class="onx-qn">'+E(T('qn'))+' '+(i+1)+'</span><span class="onx-acts">'
+    +'<button class="btn bg2" data-a="up"'+(i===0?' disabled':'')+'>↑</button><button class="btn bg2" data-a="dn"'+(i===d.qs.length-1?' disabled':'')+'>↓</button><button class="btn bd2" data-a="rm">'+E(T('del'))+'</button></span></div>'
+    +'<div class="onx-f"><label>'+E(T('qText'))+'</label><textarea data-f="t">'+E(q.t)+'</textarea></div>'
+    +'<div class="onx-g2"><div class="onx-f"><label>'+E(T('qType'))+'</label><select data-f="k"><option value="single"'+(q.k==='single'?' selected':'')+'>'+E(T('qS'))+'</option><option value="multi"'+(q.k==='multi'?' selected':'')+'>'+E(T('qM'))+'</option><option value="text"'+(q.k==='text'?' selected':'')+'>'+E(T('qT'))+'</option></select></div>'
+    +'<div class="onx-f"><label>'+E(T('qPts'))+'</label><input type="number" min="0" step="0.5" data-f="p" value="'+q.p+'"></div></div>'
+    +(q.k==='text'?'':'<div class="onx-f"><label>'+E(T('opts'))+'</label>'+q.o.map((o,j)=>'<div class="onx-opt" style="margin-bottom:6px"><input type="'+(q.k==='single'?'radio':'checkbox')+'" name="c'+q.id+'" data-c="'+j+'"'+(q.c.includes(j)?' checked':'')+'><input type="text" data-o="'+j+'" value="'+E(o)+'"><button class="btn bd2" data-a="ro" data-j="'+j+'">×</button></div>').join('')+'<button class="btn bg2" data-a="ao">'+E(T('addOpt'))+'</button></div>')
+    +'</div>').join('');
+  w.querySelectorAll('.onx-q').forEach(el=>{
+    const i=+el.dataset.i,q=d.qs[i];
+    el.querySelector('[data-f=t]').oninput=function(){q.t=this.value;};
+    el.querySelector('[data-f=p]').oninput=function(){q.p=+this.value||0;};
+    el.querySelector('[data-f=k]').onchange=function(){q.k=this.value;if(q.k==='single'&&q.c.length>1)q.c=[q.c[0]];if(q.k!=='text'&&q.o.length<2)q.o=['',''];qBox();};
+    el.querySelectorAll('[data-o]').forEach(x=>x.oninput=function(){q.o[+x.dataset.o]=this.value;});
+    el.querySelectorAll('[data-c]').forEach(x=>x.onchange=function(){const j=+x.dataset.c;if(q.k==='single')q.c=[j];else q.c=x.checked?[...new Set([...q.c,j])]:q.c.filter(v=>v!==j);});
+    el.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{
+      const a=x.dataset.a;
+      if(a==='up'&&i>0){[d.qs[i-1],d.qs[i]]=[d.qs[i],d.qs[i-1]];}
+      else if(a==='dn'&&i<d.qs.length-1){[d.qs[i+1],d.qs[i]]=[d.qs[i],d.qs[i+1]];}
+      else if(a==='rm'){if(!confirm(T('confDel')))return;d.qs.splice(i,1);}
+      else if(a==='ao'){q.o.push('');}
+      else if(a==='ro'){const j=+x.dataset.j;q.o.splice(j,1);q.c=q.c.filter(v=>v!==j).map(v=>v>j?v-1:v);}
+      qBox();
+    });
+  });
+}
+async function save(status){
+  const d=A.d;
+  if(!d.title.trim()||!d.subject.trim()||!d.cls){alert(T('needName'));return;}
+  if(d.mode==='students'&&!d.students.length){alert(T('needStu'));return;}
+  if(!d.date||!d.time){alert(T('needDt'));return;}
+  if(status!=='draft'){
+    if(!d.qs.length){alert(T('needQ'));return;}
+    for(let i=0;i<d.qs.length;i++){const q=d.qs[i];if(q.k!=='text'){const o=q.o.map(x=>x.trim());if(o.length<2||o.some(x=>!x)||!q.c.length){alert(T('needOpts',i+1));return;}}if(!q.t.trim()){alert(T('needOpts',i+1));return;}}
+  }
+  const id=d.id||('x'+uid());
+  const start=new Date(d.date+'T'+d.time).getTime();
+  if(!(start>0)){alert(T('needDt'));return;}
+  const prev=EX[id]||{};
+  const meta={id,title:d.title.trim(),subject:d.subject.trim(),cls:d.cls,mode:d.mode,students:d.mode==='students'?d.students.slice():[],type:d.type,start,dur:Math.max(1,+d.dur||1),max:Math.max(1,+d.max||1),scale:d.scale,showAns:d.type==='practice'&&!!d.showAns,status:status==='closed'?'closed':(status==='published'?'published':(d.status==='published'||d.status==='closed'?d.status:'draft')),force:!!prev.force,pub:!!prev.pub,nq:d.qs.length,created:prev.created||Date.now()};
+  const qs=d.qs.map(q=>{const o={id:q.id,t:q.t.trim(),k:q.k,p:+q.p||0};if(q.k!=='text'){o.o=q.o.map(x=>x.trim());if(d.type==='practice')o.c=q.c.slice().sort((a,b)=>a-b);}return o;});
+  const keys={};d.qs.forEach(q=>{if(q.k!=='text')keys[q.id]=q.c.slice().sort((a,b)=>a-b);});
+  try{
+    await col().doc('onx_ex_'+id).set(clone({id,instr:d.instr,qs}));
+    if(d.type==='real')await col().doc('onx_key_'+id).set(clone({k:keys}));
+    else{try{await col().doc('onx_key_'+id).delete();}catch(e){}}
+    await mutIdx(it=>{it[id]=meta;});
+  }catch(e){alert(T('errSave')+' '+(e&&e.message||''));return;}
+  A.view='list';renderAdm();
+}
+
+/* ---- արդյունքներ (ադմին) ---- */
+async function loadAtts(id){
+  const a='onx_at_'+id+'_',z=a+'';
+  const s=await col().where(firebase.firestore.FieldPath.documentId(),'>=',a).where(firebase.firestore.FieldPath.documentId(),'<=',z).get();
+  const out=[];s.forEach(x=>{const v=x.data();if(v&&v.stu&&!/_p$/.test(x.id))out.push(v);});return out;
+}
+function scoreAtt(ex,key,att,max){
+  let earned=0,total=0,pend=false;
+  (ex.qs||[]).forEach(q=>{
+    total+=q.p||0;
+    const ans=(att.ans||{})[q.id];
+    if(q.k==='text'){
+      const has=typeof ans==='string'&&ans.trim();
+      const mp=att.manual&&att.manual[q.id];
+      if(has){if(mp===undefined)pend=true;else earned+=Math.min(q.p||0,Math.max(0,+mp||0));}
+    }else{
+      const k=(key&&key.k&&key.k[q.id])||[];
+      if(setOf(ans)===setOf(k)&&k.length)earned+=q.p||0;
+    }
+  });
+  const score=total>0?Math.round(earned/total*max*100)/100:0;
+  return {score,pend};
+}
+function expired(e,att){return att.st==='in'&&Date.now()>(att.endsAt||0)+5000;}
+async function renderRes(b){
+  const id=A.id,m=EX[id];if(!m){A.view='list';return renderAdm();}
+  b.innerHTML='<button class="btn bg2" id="ox-back">'+E(T('back'))+'</button><div class="onx-empty">…</div>';
+  $('ox-back').onclick=()=>{A.view='list';renderAdm();};
+  let ex,key,atts,res;
+  try{[ex,key,atts,res]=await Promise.all([getDoc('onx_ex_'+id),m.type==='real'?getDoc('onx_key_'+id):Promise.resolve(null),loadAtts(id),getDoc('onx_res_'+id)]);}catch(e){b.innerHTML='<button class="btn bg2" id="ox-back">'+E(T('back'))+'</button><div class="onx-empty">'+E(T('loadErr'))+'</div>';$('ox-back').onclick=()=>{A.view='list';renderAdm();};return;}
+  if(m.type==='practice'){key={k:{}};(ex.qs||[]).forEach(q=>{if(q.c)key.k[q.id]=q.c;});}
+  const R=(res&&res.items)||{};
+  atts.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const rows=atts.map(a=>{
+    const r=R[a.stu];const exp=expired(m,a);
+    const done=a.st==='done'||a.st==='auto'||exp;
+    let chk=T('cNone');
+    if(done){chk=r?(r.pend?T('cPend'):(r.manualDone?T('cDone'):T('cAuto'))):T('cPend');}
+    const hasText=(ex.qs||[]).some(q=>q.k==='text'&&typeof (a.ans||{})[q.id]==='string'&&a.ans[q.id].trim());
+    return '<tr><td>'+E(a.name)+'</td><td>'+E(m.title)+'</td><td>'+(r?r.score:'—')+'</td><td>'+m.max+'</td><td>'+(r?E(r.grade):'—')+'</td><td>'+(a.submittedAt?E(fmtDT(a.submittedAt)):(exp?E(fmtDT(a.endsAt)):'—'))+'</td><td>'+E(done?chk:T('stIn'))+'</td><td>'+(a.res?'<span class="onx-chip g">'+E(T('pYes'))+'</span>':'<span class="onx-chip">'+E(T('pNo'))+'</span>')+'</td><td>'+(done&&hasText?'<button class="btn bg2" data-a="man" data-s="'+E(a.stu)+'">'+E(T('manual'))+'</button>':'')+'</td></tr>';
+  }).join('');
+  b.innerHTML='<div class="onx-bar"><div class="onx-acts"><button class="btn bg2" id="ox-back">'+E(T('back'))+'</button><b>'+E(m.title)+'</b>'+typeChip(m)+'</div><div class="onx-acts"><button class="btn bg2" id="ox-chk">'+E(T('checkAll'))+'</button><button class="btn bp2" id="ox-pubr">'+E(T('pubRes'))+'</button></div></div>'
+   +'<div class="onx-wrap">'+(atts.length?'<table class="onx-tbl"><thead><tr><th>'+E(T('stu'))+'</th><th>'+E(T('exam'))+'</th><th>'+E(T('got'))+'</th><th>'+E(T('maxS'))+'</th><th>'+E(T('grade'))+'</th><th>'+E(T('sub2'))+'</th><th>'+E(T('chk'))+'</th><th>'+E(T('pubS'))+'</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="onx-empty">'+E(T('noAtt'))+'</div>')+'</div>';
+  $('ox-back').onclick=()=>{A.view='list';renderAdm();};
+  async function checkAll(){
+    const items={...R};
+    for(const a of atts){
+      let att=a;
+      if(expired(m,a)&&a.st==='in'){att={...a,st:'auto',submittedAt:a.endsAt};try{await col().doc('onx_at_'+id+'_'+a.stu).set({st:'auto',submittedAt:a.endsAt},{merge:true});}catch(e){}}
+      if(att.st!=='done'&&att.st!=='auto')continue;
+      const {score,pend}=scoreAtt(ex,key,att,m.max);
+      const prevR=items[a.stu]||{};
+      items[a.stu]={score,max:m.max,grade:gradeOf(score,m.max,m.scale),pend,manualDone:!!(att.manual&&Object.keys(att.manual).length)&&!pend,at:Date.now()};
+    }
+    await col().doc('onx_res_'+id).set(clone({items}));
+    return items;
+  }
+  $('ox-chk').onclick=async()=>{try{await checkAll();}catch(e){alert(T('errSave'));return;}renderRes($('aonx-body'));};
+  $('ox-pubr').onclick=async()=>{
+    try{
+      const items=await checkAll();let n=0,skip=0;
+      for(const a of atts){
+        const r=items[a.stu];if(!r||(a.st!=='done'&&a.st!=='auto'&&!expired(m,a)))continue;
+        if(r.pend){skip++;continue;}
+        await col().doc('onx_at_'+id+'_'+a.stu).set({res:{score:r.score,max:r.max,grade:r.grade,at:Date.now()}},{merge:true});n++;
+      }
+      await mutIdx(it=>{if(it[id])it[id].pub=true;});
+      alert(T('pubN',n)+(skip?'\n'+T('pubSkip',skip):''));
+    }catch(e){alert(T('errSave')+' '+(e&&e.message||''));return;}
+    renderRes($('aonx-body'));
+  };
+  b.querySelectorAll('[data-a=man]').forEach(x=>x.onclick=()=>{
+    const a=atts.find(z=>z.stu===x.dataset.s);
+    const tq=(ex.qs||[]).filter(q=>q.k==='text');
+    const mo=modal('<h3>'+E(a.name)+' — '+E(T('textAns'))+'</h3>'+tq.map(q=>'<div class="onx-rv"><b>'+E(q.t)+'</b><div style="white-space:pre-wrap;margin:8px 0">'+E((a.ans||{})[q.id]||T('noAns'))+'</div><div class="onx-opt"><span>'+E(T('qPts'))+' (0–'+q.p+'):</span><input type="number" min="0" max="'+q.p+'" step="0.5" data-q="'+q.id+'" value="'+((a.manual&&a.manual[q.id])!==undefined?a.manual[q.id]:'')+'" style="width:90px;padding:6px 8px;border:1px solid var(--bdr);border-radius:8px"></div></div>').join('')+'<div class="onx-acts" style="justify-content:flex-end"><button class="btn bg2" id="ox-mc">'+E(T('cancel'))+'</button><button class="btn bp2" id="ox-ms">'+E(T('saveBtn'))+'</button></div>');
+    mo.querySelector('#ox-mc').onclick=()=>mo.remove();
+    mo.querySelector('#ox-ms').onclick=async()=>{
+      const man={...(a.manual||{})};
+      mo.querySelectorAll('[data-q]').forEach(i=>{if(i.value!=='')man[i.dataset.q]=Math.min(+i.max,Math.max(0,+i.value||0));});
+      try{await col().doc('onx_at_'+id+'_'+a.stu).set({manual:man},{merge:true});}catch(e){alert(T('errSave'));return;}
+      mo.remove();
+      try{await checkAllFresh();}catch(e){}
+      renderRes($('aonx-body'));
+    };
+  });
+  async function checkAllFresh(){const fresh=await loadAtts(id);atts.length=0;fresh.forEach(f=>atts.push(f));await checkAll();}
+}
+
+/* ================= ԱՇԱԿԵՐՏ ================= */
+const S={list:[],att:{},run:null};
+function visible(e){
+  if(!e||(e.status!=='published'&&e.status!=='closed'))return false;
+  if(e.mode==='students')return (e.students||[]).includes(me());
+  return e.cls===CU.class;
+}
+function stuStatus(e,att){
+  const now=Date.now();
+  if(att&&att.res)return {k:'res',c:'g',l:T('stRes')};
+  if(att&&(att.st==='done'||att.st==='auto'))return {k:'done',c:'o',l:T('stDone')};
+  if(att&&att.st==='in'){return now>(att.endsAt||0)?{k:'done',c:'o',l:T('stDone')}:{k:'in',c:'b',l:T('stIn')};}
+  if(e.status==='closed')return {k:'done',c:'o',l:T('stDone')};
+  if(e.type==='practice'){return {k:'av',c:'g',l:T('stAv')};}
+  if(!e.force&&now<e.start)return {k:'up',c:'',l:T('stUp')};
+  if(now>examEnd(e)&&!e.force)return {k:'done',c:'o',l:T('stDone')};
+  return {k:'av',c:'g',l:T('stAv')};
+}
+async function openStu(){
+  const b=$('sonx-body');if(!b||!isStu())return;
+  b.innerHTML='<div class="onx-empty">…</div>';
+  try{await loadIdx();}catch(e){b.innerHTML='<div class="onx-empty">'+E(T('loadErr'))+'</div>';return;}
+  S.list=Object.values(EX).filter(visible).sort((a,b)=>(b.start||0)-(a.start||0));
+  S.att={};
+  await Promise.all(S.list.map(async e=>{try{S.att[e.id]=await getDoc('onx_at_'+e.id+'_'+me()+(e.type==='practice'?'_p':''));}catch(x){}}));
+  renderStu();
+}
+function renderStu(){
+  const b=$('sonx-body');if(!b)return;
+  b.innerHTML=S.list.length?'<div class="onx-grid">'+S.list.map((e,i)=>{
+    const att=S.att[e.id],st=stuStatus(e,att);
+    let btn='';
+    if(st.k==='av')btn='<button class="btn bp2" data-s="'+e.id+'">'+E(e.type==='practice'?T('startP'):T('start'))+'</button>';
+    else if(st.k==='in')btn='<button class="btn bp2" data-s="'+e.id+'">'+E(T('resume'))+'</button>';
+    else if(e.type==='practice'&&att&&att.st==='done')btn='<button class="btn bg2" data-s="'+e.id+'">'+E(T('startP'))+'</button>';
+    const rs=att&&att.res?'<div class="m">'+E(T('score'))+': <b>'+att.res.score+' / '+att.res.max+'</b> · '+E(T('grade'))+': <b>'+E(att.res.grade)+'</b></div>':'';
+    return '<div class="onx-card" style="--onx-c:'+COL[i%COL.length]+'"><h4>'+E(e.title)+'</h4><div class="m">'+E(T('subject'))+': <b>'+E(e.subject)+'</b></div>'
+     +'<div class="m">'+E(T('testDate'))+': <b>'+E(fmtDT(e.start))+'</b></div><div class="m">'+E(T('duration'))+': <b>'+e.dur+' '+E(T('min'))+'</b></div>'+rs
+     +'<div class="onx-row">'+typeChip(e)+'<span class="onx-chip '+st.c+'">'+E(st.l)+'</span></div>'+(btn?'<div class="onx-row">'+btn+'</div>':'')+'</div>';
+  }).join('')+'</div>':'<div class="onx-empty">'+E(T('empty'))+'</div>';
+  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>startRun(x.dataset.s));
+}
+const lsKey=id=>'onx_'+id+'_'+(CU&&CU.username);
+async function startRun(id){
+  const e=EX[id];if(!e||!visible(e))return;
+  const practice=e.type==='practice';
+  const aid='onx_at_'+id+'_'+me()+(practice?'_p':'');
+  if(e.status==='closed'&&!practice){alert(T('closedNote'));return;}
+  if(!practice){
+    if(!e.force&&Date.now()<e.start){alert(T('notYet'));return;}
+    if(!e.force&&Date.now()>examEnd(e)){
+      const ex0=S.att[id];if(!(ex0&&ex0.st==='in')){alert(T('over'));return;}
+    }
+  }
+  let ex;
+  try{ex=await getDoc('onx_ex_'+id);}catch(err){alert(T('loadErr'));return;}
+  if(!ex||!(ex.qs||[]).length){alert(T('loadErr'));return;}
+  let att;
+  try{
+    att=await fsdb.runTransaction(async tx=>{
+      const ref=col().doc(aid);const s=await tx.get(ref);
+      if(s.exists){const v=s.data();if(!(practice&&(v.st==='done'||v.st==='auto')))return v;}
+      const now=Date.now();
+      const lim=practice?now+e.dur*60000:Math.min(now+e.dur*60000,e.force?now+e.dur*60000:examEnd(e));
+      const nv={ex:id,stu:me(),name:CU.name,cls:CU.class||e.cls,startedAt:now,endsAt:lim,st:'in',ans:{},ts:now,p:practice?1:0};
+      tx.set(ref,nv);return nv;
+    });
+  }catch(err){alert(T('errSave')+' '+(err&&err.message||''));return;}
+  if(att.st==='done'||att.st==='auto'){alert(T('dup'));return openStu();}
+  // տեղային պահուստ՝ ավելի թարմ պատասխաններ
+  let ans=att.ans||{};
+  try{const l=JSON.parse(localStorage.getItem(lsKey(id))||'null');if(l&&l.ts>(att.ts||0)&&l.st===att.startedAt)ans=l.ans||ans;}catch(x){}
+  S.run={e,ex,aid,att,ans,i:0,practice,filter:false,submitting:false,t:null,sv:null,dirty:false};
+  drawRun();
+}
+function qDone(q,a){const v=a[q.id];return q.k==='text'?(typeof v==='string'&&!!v.trim()):(Array.isArray(v)&&v.length>0);}
+function drawRun(){
+  const R=S.run;if(!R)return;
+  let w=$('onx-run');
+  if(!w){w=document.createElement('div');w.id='onx-run';w.className='onx-run';document.body.appendChild(w);document.body.style.overflow='hidden';}
+  const qs=R.ex.qs,q=qs[R.i],done=qs.filter(x=>qDone(x,R.ans)).length;
+  const L='ABCDEFGHIJKLMNOP';
+  const a=R.ans[q.id];
+  w.innerHTML='<div class="onx-top"><div><div class="k">'+E(T('type'))+'</div><div class="v">'+E(R.practice?T('tP'):T('tR'))+'</div></div><div><div class="k">'+E(T('subject'))+'</div><div class="v">'+E(R.e.subject)+'</div></div>'
+   +'<div class="onx-prog"><div class="k">'+E(T('answered'))+' ('+done+'/'+qs.length+')</div><div class="onx-pb"><i style="width:'+Math.round(done/qs.length*100)+'%"></i></div></div>'
+   +'<button class="btn bp2" id="onx-fin">'+E(R.practice?T('finishP'):T('finish'))+'</button></div>'
+   +'<div class="onx-main"><div class="onx-qb"><span class="onx-chip">'+E(T('qn'))+' '+(R.i+1)+' / '+qs.length+'</span>'
+   +(R.e.instr&&R.i===0?'':'')
+   +'<div class="onx-qt">'+E(q.t)+'</div>'
+   +(q.k==='text'?'<textarea id="onx-ta" style="width:100%;box-sizing:border-box;min-height:160px;padding:12px;border:1px solid var(--bdr,#dde);border-radius:10px;background:var(--surf2,#f7f8fc);color:var(--txt,#111);font:inherit;font-size:15px">'+E(typeof a==='string'?a:'')+'</textarea>'
+     :q.o.map((o,j)=>'<button class="onx-ch'+(Array.isArray(a)&&a.includes(j)?' on':'')+'" data-j="'+j+'"><b>'+L[j]+'</b><span>'+E(o)+'</span></button>').join('')+(q.k==='multi'?'<div class="onx-sv">'+E(T('qM'))+'</div>':''))
+   +'<div class="onx-pager"><button class="btn bg2" id="onx-f"'+(R.i===0?' disabled':'')+'>'+E(T('first'))+'</button><button class="btn bg2" id="onx-p"'+(R.i===0?' disabled':'')+'>'+E(T('prev'))+'</button><span class="onx-chip b" style="align-self:center">'+(R.i+1)+' / '+qs.length+'</span><button class="btn bg2" id="onx-n"'+(R.i===qs.length-1?' disabled':'')+'>'+E(T('next'))+'</button><button class="btn bg2" id="onx-l"'+(R.i===qs.length-1?' disabled':'')+'>'+E(T('last'))+'</button></div>'
+   +(R.e.instr?'<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">'+E(T('instr'))+'</summary><div style="white-space:pre-wrap;margin-top:6px;color:var(--txt2)">'+E(R.e.instr||'')+'</div></details>':'')+'</div>'
+   +'<div class="onx-side"><div><div class="k" style="text-align:center;font-size:12px;color:var(--txt3)">'+E(T('left'))+'</div><div class="onx-timer" id="onx-tm">--:--</div><div class="onx-sv" id="onx-sv" style="text-align:center">'+E(T('saved'))+'</div></div>'
+   +'<div><div class="onx-nav">'+qs.map((x,j)=>'<button class="onx-nb'+(qDone(x,R.ans)?' ans':'')+(j===R.i?' cur':'')+'" data-n="'+j+'">'+(j+1)+'</button>').join('')+'</div>'
+   +'<div style="margin-top:10px"><button class="btn bg2" id="onx-un" style="width:100%">'+E(T('viewUn'))+'</button></div></div></div></div>';
+  const go=n=>{R.i=Math.max(0,Math.min(qs.length-1,n));drawRun();};
+  $('onx-f').onclick=()=>go(0);$('onx-p').onclick=()=>go(R.i-1);$('onx-n').onclick=()=>go(R.i+1);$('onx-l').onclick=()=>go(qs.length-1);
+  w.querySelectorAll('.onx-nb').forEach(x=>x.onclick=()=>go(+x.dataset.n));
+  $('onx-un').onclick=()=>{const j=qs.findIndex((x,k)=>k>R.i&&!qDone(x,R.ans));const j2=j>=0?j:qs.findIndex(x=>!qDone(x,R.ans));if(j2>=0)go(j2);};
+  w.querySelectorAll('.onx-ch').forEach(x=>x.onclick=()=>{
+    const j=+x.dataset.j;
+    if(q.k==='single')R.ans[q.id]=[j];
+    else{const cur=Array.isArray(R.ans[q.id])?R.ans[q.id].slice():[];R.ans[q.id]=cur.includes(j)?cur.filter(v=>v!==j):[...cur,j].sort((p,r)=>p-r);}
+    changed();drawRun();
+  });
+  const ta=$('onx-ta');if(ta)ta.oninput=()=>{R.ans[q.id]=ta.value;changed(true);};
+  $('onx-fin').onclick=()=>confirmFinish();
+  tick();
+}
+function changed(noRedraw){
+  const R=S.run;R.dirty=true;
+  try{localStorage.setItem(lsKey(R.e.id),JSON.stringify({ans:R.ans,ts:Date.now(),st:R.att.startedAt}));}catch(e){}
+  const sv=$('onx-sv');if(sv)sv.textContent=T('saving');
+  clearTimeout(R.sv);R.sv=setTimeout(flush,700);
+  if(noRedraw){const d=R.ex.qs.filter(x=>qDone(x,R.ans)).length;const nb=document.querySelectorAll('.onx-nb');nb.forEach((n,j)=>n.classList.toggle('ans',qDone(R.ex.qs[j],R.ans)));const pb=document.querySelector('.onx-pb i');if(pb)pb.style.width=Math.round(d/R.ex.qs.length*100)+'%';}
+}
+async function flush(){
+  const R=S.run;if(!R||!R.dirty||R.finished)return true;
+  try{await col().doc(R.aid).set({ans:clone(R.ans),ts:Date.now()},{merge:true});R.dirty=false;const sv=$('onx-sv');if(sv)sv.textContent=T('saved');return true;}
+  catch(e){const sv=$('onx-sv');if(sv)sv.textContent=T('offline');return false;}
+}
+window.addEventListener('online',()=>{if(S.run&&S.run.dirty)flush();});
+function tick(){
+  const R=S.run;if(!R)return;
+  clearInterval(R.t);
+  const upd=()=>{
+    const left=Math.max(0,R.att.endsAt-Date.now());const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+    const el=$('onx-tm');if(el){el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');el.classList.toggle('low',left<60000);}
+    if(left<=0){clearInterval(R.t);finalize('auto');}
+  };
+  upd();R.t=setInterval(upd,1000);
+}
+function confirmFinish(){
+  const R=S.run;if(!R||R.submitting)return;
+  const un=R.ex.qs.filter(x=>!qDone(x,R.ans)).length;
+  const mo=modal('<h3>'+E(R.practice?T('finishP'):T('finish'))+'</h3><p>'+E(un?T('confUn',un):T('conf'))+'</p><div class="onx-acts" style="justify-content:flex-end"><button class="btn bg2" id="onx-cn">'+E(T('cancel'))+'</button><button class="btn bp2" id="onx-ok">'+E(R.practice?T('finishP'):T('finish'))+'</button></div>');
+  mo.querySelector('#onx-cn').onclick=()=>mo.remove();
+  mo.querySelector('#onx-ok').onclick=()=>{mo.remove();finalize('done');};
+}
+async function finalize(kind){
+  const R=S.run;if(!R||R.submitting)return;
+  R.submitting=true;clearInterval(R.t);clearTimeout(R.sv);
+  let r=null;
+  try{
+    const out=await fsdb.runTransaction(async tx=>{
+      const ref=col().doc(R.aid);const s=await tx.get(ref);const v=s.exists?s.data():null;
+      if(v&&(v.st==='done'||v.st==='auto')&&!R.practice)return {dup:true,v};
+      const upd={ans:clone(R.ans),st:kind==='auto'?'auto':'done',submittedAt:Date.now(),ts:Date.now()};
+      if(R.practice){const g=gradePractice(R);upd.res={score:g.score,max:R.e.max,grade:gradeOf(g.score,R.e.max,R.e.scale),at:Date.now()};r=g;}
+      tx.set(ref,upd,{merge:true});return {dup:false};
+    });
+    R.finished=true;
+    try{localStorage.removeItem(lsKey(R.e.id));}catch(e){}
+    showEnd(kind,out.dup,r);
+  }catch(e){
+    R.submitting=false;alert(T('errSave')+' '+(e&&e.message||''));if(kind==='auto')tick();
+  }
+}
+function gradePractice(R){
+  let earned=0,total=0;const det=[];
+  R.ex.qs.forEach(q=>{
+    total+=q.p||0;const a=R.ans[q.id];let ok=null;
+    if(q.k!=='text'&&q.c){ok=setOf(a)===setOf(q.c)&&q.c.length>0;if(ok)earned+=q.p||0;}
+    det.push({q,a,ok});
+  });
+  return {score:total>0?Math.round(earned/total*R.e.max*100)/100:0,det};
+}
+function showEnd(kind,dup,g){
+  const R=S.run,w=$('onx-run');
+  let h='<div class="onx-top" style="justify-content:center"><div class="v">'+E(R.e.title)+'</div></div><div class="onx-qb" style="max-width:760px;margin:0 auto"><p style="font-size:17px;font-weight:600">'+E(R.practice?T('doneP'):T('done'))+'</p>'+(kind==='auto'?'<p>'+E(T('timeUp'))+'</p>':'')+(dup?'<p>'+E(T('dup'))+'</p>':'');
+  if(R.practice&&g){
+    h+='<p style="font-size:16px">'+E(T('score'))+': <b>'+g.score+' / '+R.e.max+'</b> · '+E(T('grade'))+': <b>'+E(gradeOf(g.score,R.e.max,R.e.scale))+'</b></p><p class="onx-sv">'+E(T('practiceNote'))+'</p>';
+    if(R.e.showAns){
+      h+=g.det.map((d,i)=>'<div class="onx-rv"><b>'+(i+1)+'. '+E(d.q.t)+'</b><div class="'+(d.ok===true?'onx-ok':d.ok===false?'onx-bad':'')+'" style="margin-top:6px">'+E(T('yours'))+': '+E(d.q.k==='text'?(d.a||T('noAns')):((d.a||[]).map(j=>d.q.o[j]).join(', ')||T('noAns')))+'</div>'
+        +(d.q.k!=='text'&&d.q.c?'<div>'+E(T('correct'))+': <b>'+E(d.q.c.map(j=>d.q.o[j]).join(', '))+'</b></div>':'')+'</div>').join('');
+    }
+  }
+  h+='<div class="onx-pager"><button class="btn bp2" id="onx-x">OK</button></div></div>';
+  w.innerHTML=h;
+  $('onx-x').onclick=()=>{w.remove();document.body.style.overflow='';S.run=null;openStu();};
+}
+window.addEventListener('beforeunload',()=>{try{if(S.run&&S.run.dirty)localStorage.setItem(lsKey(S.run.e.id),JSON.stringify({ans:S.run.ans,ts:Date.now(),st:S.run.att.startedAt}));}catch(e){}});
+
+window.onxOpen=function(kind){if(kind==='adm')return openAdm();if(kind==='stu')return openStu();};
+})();
+</script>
+
 </body>
 </html>
 

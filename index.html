@@ -17821,43 +17821,70 @@ function showEnd(kind,dup,g){
 }
 window.addEventListener('beforeunload',()=>{try{if(S.run&&S.run.dirty)localStorage.setItem(lsKey(S.run.e.id),JSON.stringify({ans:S.run.ans,ts:Date.now(),st:S.run.att.startedAt}));}catch(e){}});
 
-/* ===== PDF/տեքստից թեստի ճանաչում ===== */
+/* ===== PDF/տեքստից թեստի ճանաչում (v2) ===== */
 function parseTest(raw){
-  const t=String(raw||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/ {2,}/g,' ');
+  const t=String(raw||'').replace(/\r/g,'').replace(/[ ​\t]+/g,' ').replace(/ {2,}/g,' ');
   const flat=t.replace(/\n/g,' ');
   const num=s=>+String(s).replace(/\s+/g,'');
+  const AL='Ա-Ֆա-և';
   const out={qs:[],info:{}};
-  let m=flat.match(/[«"]\s*([^»"]{2,40}?)\s*[»"]\s*առարկայի/);if(m)out.info.subject=m[1].trim();
+  const sent=s=>{s=s.trim();return s&&s===s.toUpperCase()&&s!==s.toLowerCase()?s.charAt(0)+s.slice(1).toLowerCase():s;};
+  let m=flat.match(/[«"]\s*([^»"]{2,40}?)\s*[»"]\s*առարկայի/iu);if(m)out.info.subject=sent(m[1]);
+  if(!out.info.subject){for(const ln of t.split('\n')){const mm=ln.trim().match(/^([Ա-Ֆ][Ա-Ֆ ]{2,30}?)\s*\(\s*(?:[IVX]+|\d+)\s*դասարան\s*\)/u);if(mm){out.info.subject=sent(mm[1]);break;}}}
+  if(!out.info.subject){const stop=/ԹԵՍՏ|ՔՆՆՈՒԹՅՈՒՆ|ԸՆԴՈՒՆԵԼՈՒԹՅԱՆ|ՀԱՄԱԼՍԱՐԱՆ|ԴՊՐՈՑ|ՈՒՍՈՒՑՄԱՆ/;for(const ln of t.split('\n').slice(0,40)){const s=ln.trim();if(/^[Ա-Ֆ]{4,20}$/.test(s)&&!stop.test(s)){out.info.subject=sent(s);break;}}}
   m=flat.match(/(\d{1,3})\s*րոպե/);if(m)out.info.dur=+m[1];
-  m=flat.match(/առավելագույն[^.]{0,60}?(\d[\d ]{0,3})\s*միավոր/i);if(m)out.info.max=num(m[1]);
-  m=flat.match(/(\d[\d ]{0,2}\d?)\s*առաջադրանքից\s*:/);if(m)out.info.n=num(m[1]);
+  m=flat.match(/(?:առավելագույն|ընդամենը)[^.]{0,60}?(\d[\d ]{0,3})\s*միավոր/iu);if(m)out.info.max=num(m[1]);
+  m=flat.match(/(\d[\d ]{0,2}\d?)\s*առաջադրանքից/);if(m)out.info.n=num(m[1]);
   const ranges=[];const re=/(\d[\d ]{0,2}\d?)\s*[–\-]\s*(\d[\d ]{0,2}\d?)\s*-?\s*ը?\s*առաջադրանքից[^.:]{0,80}?(\d+)\s*միավոր/g;
   let r;while((r=re.exec(flat))){ranges.push([num(r[1]),num(r[2]),+r[3]]);}
-  m=t.match(/Հարգելի[\s\S]*?Մաղթում ենք հաջողություն\w*/);
-  if(m)out.info.instr=m[0].replace(/\n+/g,'\n').replace(/([^\n.:;])\n(?=[^\n])/g,'$1 ').trim();
+  let defP=null;m=flat.match(/գնահատվում\s+է\s*(\d+)\s*միավոր/);if(m)defP=+m[1];
+  m=t.match(/Հարգելի[\s\S]*?(?:Մաղթում\s+ենք\s+հաջողություն|Մաղթումենք\s+հաջողություն)/iu);
+  if(m)out.info.instr=m[0].replace(/\n+/g,'\n').replace(/([^\n.:;])\n(?=[^\n])/g,'$1 ').replace(/\s+/g,' ').trim();
   const lines=t.split('\n').map(l=>l.trim());
-  let exp=1,cur=null,skip=false,prefix='';const blocks=[];
-  for(const ln of lines){
+  let exp=1,cur=null,skip=false,grp=null;const blocks=[];const groups=[];
+  const isOpt=l=>/^(?:[1-6]|[ԱԲԳԴԵԶ]|[A-Fa-f])\s?[).]/.test(l);
+  const clean=l=>l.replace(/[_…]{4,}\s*$/,'').replace(/^[_.\-–\s]{4,}$/,'');
+  for(let li=0;li<lines.length;li++){
+    const ln=lines[li];
     if(!ln)continue;
-    if(/^ՄԱՍ(\s|$)/.test(ln)){skip=true;cur=null;continue;}
-    const sh=ln.match(/^\(\s*\d+\s*[-–]\s*\d+\s*\)\s*(.*)$/);
-    if(sh){prefix=sh[1];skip=false;cur=null;continue;}
-    const qm=ln.match(/^(\d{1,3})\s?\.\s*(.*)$/);
-    if(qm&&+qm[1]===exp){cur={n:exp,txt:((prefix?prefix+' ':'')+qm[2])};prefix='';blocks.push(cur);exp++;skip=false;continue;}
-    if(skip||!cur)continue;
+    if(/^ՄԱՍ(\s|$)/.test(ln)){skip=true;cur=null;grp=null;continue;}
+    const sh=ln.match(/^\(\s*(\d+)\s*[-–]\s*(\d+)\s*\)\s*(.*)$/);
+    if(sh){grp={a:+sh[1],b:+sh[2],txt:sh[3],done:/[.:։]\s*$/.test(sh[3])};groups.push(grp);skip=false;cur=null;continue;}
+    let qn=null,rest='',lone=false;
+    let mm=ln.match(/^ԱՌԱՋԱԴՐԱՆՔ\s*(\d{1,3})\s*[.․:)]?\s*(.*)$/iu);
+    if(mm){qn=+mm[1];rest=mm[2];}
+    if(qn===null){mm=ln.match(/^(\d{1,3})\s?[.․]\s*(.*)$/);if(mm){qn=+mm[1];rest=mm[2];}}
+    if(qn===null){mm=ln.match(/^(\d{1,3})\s+(\S.*)$/);if(mm&&/^[^\d\s–\-—.,;:)\]_]/.test(mm[2])){qn=+mm[1];rest=mm[2];}}
+    if(qn===null){mm=ln.match(/^(\d{1,3})$/);if(mm&&+mm[1]===exp&&(blocks.length>0||exp===1)&&!(()=>{let c=0;for(let j=li+1;j<lines.length&&c<8;j++){if(!lines[j])continue;c++;const x=lines[j].match(/^(?:ԱՌԱՋԱԴՐԱՆՔ\s*)?(\d{1,3})\s*[.․]?\s+\S/iu);if(x&&+x[1]===exp)return true;}return false;})()){qn=+mm[1];rest='';lone=true;}}
+    if(qn!==null&&qn===exp){
+      let pre='';
+      if(lone&&cur){
+        // համարը առանձին տողում է․ նախորդ ոչ-տարբերակային տողերը պատկանում են այս հարցին
+        const tl=cur.txt.split('\n');const mv=[];
+        for(let k=tl.length-1;k>0;k--){if(isOpt(tl[k]))break;mv.unshift(tl[k]);if(k-1>=0&&isOpt(tl[k-1]))break;}
+        // տող է տեղափոխվում միայն եթե դրանից առաջ սկսվում է տարբերակ
+        const lastOpt=(()=>{for(let k=tl.length-1;k>=0;k--)if(isOpt(tl[k]))return k;return -1;})();
+        if(lastOpt>=0&&tl.length-1-lastOpt>=1&&tl.length-1-lastOpt<=2){const cut=tl.slice(lastOpt+1);cur.txt=tl.slice(0,lastOpt+1).join('\n');pre=cut.join('\n')+'\n';}
+      }
+      cur={n:exp,txt:(rest?rest:'')+(pre?'\n'+pre:'')};blocks.push(cur);exp++;skip=false;
+      if(grp&&qn>grp.b)grp=null;
+      continue;
+    }
+    if(skip)continue;
+    if(grp&&!cur){if(!grp.done){grp.txt+=(grp.txt?' ':'')+ln;if(/[.:։]\s*$/.test(ln))grp.done=true;}continue;}
+        if(!cur)continue;
     if(/^[\d\s]{1,10}$/.test(ln))continue;
     if(/^Թեստ\s*\d/.test(ln))continue;
     if(/^Պատ\.?\s*՝?\s*[-_.–\s]*$/.test(ln))continue;
-    if(/^[_.\-–\s]{4,}$/.test(ln))continue;
-    cur.txt+='\n'+ln;
+    const c=clean(ln);if(!c)continue;
+    cur.txt+='\n'+c;
   }
-  const styles=[['1','2','3','4','5','6'],['Ա','Բ','Գ','Դ','Ե','Զ'],['A','B','C','D','E','F'],['a','b','c','d','e','f']];
+  const styles=[['1','2','3','4','5','6','7','8'],['Ա','Բ','Գ','Դ','Ե','Զ'],['A','B','C','D','E','F'],['a','b','c','d','e','f']];
+  const multiRx=/Հաստատեք\s+կամ\s+ժխտեք|բոլոր\s+ճիշտ|մի\s+քանի\s+ճիշտ|ընտրեք\s+բոլոր/iu;
   for(const b of blocks){
-    const txt=b.txt;let best=null;
+    const txt=b.txt.replace(/^\n+/,'');let best=null;
     for(const st of styles){
-      const pos=[];
-      const find=(lab,from)=>{const rx=new RegExp('(^|[\\s(])'+lab+'\\s?[).]\\s*','g');rx.lastIndex=from;let x,last=-1,lm=0;while((x=rx.exec(txt))){return {i:x.index+x[1].length,e:rx.lastIndex};}return null;};
-      // ընտրում ենք ամենավերջին «1)», որից հետո հաջորդում են 2), 3)…
+      const find=(lab,from)=>{const rx=new RegExp('(^|[\\s(])'+lab+'\\s?[).]\\s*','g');rx.lastIndex=from;const x=rx.exec(txt);return x?{i:x.index+x[1].length,e:rx.lastIndex}:null;};
       const rx1=new RegExp('(^|[\\s(])'+st[0]+'\\s?[).]\\s*','g');let x,cands=[];
       while((x=rx1.exec(txt)))cands.push({i:x.index+x[1].length,e:rx1.lastIndex});
       for(let ci=cands.length-1;ci>=0;ci--){
@@ -17869,21 +17896,29 @@ function parseTest(raw){
     }
     const q={t:'',k:'text',o:[],c:[],p:1};
     if(best){
-      q.t=txt.slice(0,best.seq[0].i).trim();
-      q.k='single';
+      q.t=txt.slice(0,best.seq[0].i).trim().replace(/\s*\n\s*/g,' ');
+      q.k=best.seq.length>=2&&multiRx.test(txt.slice(0,best.seq[0].i))?'multi':'single';
       best.seq.forEach((s,i)=>{const end=i+1<best.seq.length?best.seq[i+1].i:txt.length;q.o.push(txt.slice(s.e,end).replace(/\s+/g,' ').trim());});
-    }else q.t=txt.trim();
-    q.t=q.t.replace(/\n+/g,' ').replace(/\s{2,}/g,' ').trim();
-    for(const rg of ranges){if(b.n>=rg[0]&&b.n<=rg[1])q.p=rg[2];}
+    }else q.t=txt.trim().replace(/[ ]*\n[ ]*/g,'\n').replace(/\n{2,}/g,'\n');
+    // խմբային նախաբան
+    for(const g of groups){if(b.n>=g.a&&b.n<=g.b&&g.txt&&!/պետք\s+է|կատարման\s+համար|հատկացվում|ներկայացնել/iu.test(g.txt)){q.t=g.txt.trim()+(q.k==='text'?'\n':' ')+q.t;}}
+    let p=null;for(const rg of ranges){if(b.n>=rg[0]&&b.n<=rg[1])p=rg[2];}
+    q.p=p!==null?p:(defP!==null?defP:1);
     out.qs.push(q);
   }
+  if(!ranges.length&&defP===null&&out.info.max&&out.qs.length){const each=Math.round(out.info.max/out.qs.length*100)/100;out.qs.forEach(q=>q.p=each);}
   return out;
 }
 
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});}
 async function pdfText(file){
-  if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');}
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const V='3.11.174';
+  const SRC=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+V+'/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@'+V+'/build/pdf.min.js'];
+  const WRK=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+V+'/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@'+V+'/build/pdf.worker.min.js'];
+  if(!window.pdfjsLib){let err=null;for(const u of SRC){try{await loadScript(u);if(window.pdfjsLib)break;}catch(e){err=e;}}if(!window.pdfjsLib)throw new Error('pdf.js not loaded');}
+  let wsrc=null;
+  for(const u of WRK){try{const r=await fetch(u);if(!r.ok)continue;wsrc=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}));break;}catch(e){}}
+  pdfjsLib.GlobalWorkerOptions.workerSrc=wsrc||WRK[0];
   const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
   let out='';
   for(let i=1;i<=doc.numPages;i++){
@@ -17922,7 +17957,7 @@ function bindImport(){
     try{
       const txt=/\.pdf$/i.test(file.name)||file.type==='application/pdf'?await pdfText(file):await file.text();
       applyParsed(parseTest(txt));
-    }catch(e){st.textContent=T('impFail');}
+    }catch(e){st.textContent=T('impFail')+' ('+(e&&e.message||e)+')';console.error(e);}
   };
   $('ox-pastebtn').onclick=()=>{const w=$('ox-paste');w.style.display=w.style.display==='none'?'':'none';};
   $('ox-pgo').onclick=()=>applyParsed(parseTest($('ox-ptxt').value));

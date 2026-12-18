@@ -5069,7 +5069,6 @@ function buildTP(){
   const cm=n.getFullYear()+'-'+pad(n.getMonth()+1);
   return'<div class="pg" id="tp">'
     +'<div class="pt">📋 Thematic Plan</div><div class="ps">Annual lesson plan by class and subject</div>'
-    +(typeof TPI!=='undefined'?TPI.cardHtml():'')
     +'<div class="sr" style="flex-wrap:wrap">'
     +'<label>Class:</label><select id="tpcl" onchange="onTPClassChange()">'+cls.map(c=>'<option value="'+c+'">'+c+'</option>').join('')+'</select>'
     +'<label>Subject:</label><select id="tpsj" onchange="rfTP()">'+sjs.map(s=>'<option value="'+s+'">'+s+'</option>').join('')+'</select>'
@@ -5088,7 +5087,6 @@ function onTPClassChange(){
 }
 function rfTP(){
   const cls=$('tpcl')?.value||'',sj=$('tpsj')?.value||'',mv=$('tpmo')?.value||'';
-  try{TPI.refreshCard(cls,sj);}catch(e){}
   const el=$('tpc');if(!el||!cls||!sj||!mv)return;
   const wks=getWeeks(mv);
   const DK={1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri'};
@@ -5102,9 +5100,7 @@ function rfTP(){
       const ws=wkStart(day);
       const wsched=scWk(cls,ws);
       const sched=(wsched&&wsched[dk])||(Array.isArray(SC[cls]&&SC[cls][dk])?SC[cls][dk]:[])||[];
-      const _n=sched.filter(l=>matchSubj(l.sub,sj)).length;
-      if(_n>=1)lessDays.push(d2s(day));
-      if(_n>=2)lessDays.push(d2s(day)+'-L2');
+      if(sched.some(l=>matchSubj(l.sub,sj)))lessDays.push(d2s(day));
     });
   });
   const tp=(window._tp=window._tp||{});
@@ -5116,8 +5112,8 @@ function rfTP(){
   el.innerHTML='<div class="cd"><div style="overflow-x:auto"><table>'
     +'<thead><tr><th>Date</th><th>Topic</th><th>Goal</th><th>Homework</th></tr></thead><tbody>'
     +lessDays.map((ds,i)=>{
-      const dt=new Date(ds.slice(0,10));
-      const lbl=DN[dt.getDay()-1]+' '+dt.getDate()+' '+MN[dt.getMonth()]+(/-L2$/.test(ds)?' (2)':'');
+      const dt=new Date(ds);
+      const lbl=DN[dt.getDay()-1]+' '+dt.getDate()+' '+MN[dt.getMonth()];
       const ent=saved[ds]||{};
       return'<tr><td style="font-size:12px;color:var(--txt2);white-space:nowrap">'+lbl+'</td>'
         +'<td><input id="tpt'+i+'" value="'+esc2(ent.topic||'')+'" data-ds="'+ds+'" style="width:100%;padding:5px 8px;background:transparent;border:1px solid var(--bdr);border-radius:6px;color:var(--txt);font-size:12px;font-family:inherit;outline:none" placeholder="Topic..."></td>'
@@ -16749,7 +16745,7 @@ hy:{nav:'Թեմատիկ պլաններ',title:'Իմ թեմատիկ պլաննե�
  fNew:'Նոր թեմատիկ պլան',fEdit:'Խմբագրել թեմատիկ պլանը',fCls:'Դասարան',fPdf:'Թեմատիկ պլանի PDF ֆայլ',fSubj:'Առարկա',fAuth:'Դասագրքի հեղինակներ',fBook:'Դասագիրք',fTitle:'Թեմատիկ պլանի անվանումը',
  choose:'— Ընտրել —',pick:'Ընտրել PDF ֆայլ',replace:'Փոխարինել PDF-ը',noPick:'Ֆայլ ընտրված չէ',curFile:'Ընթացիկ ֆայլ',newFile:'Նոր ֆայլ',keepHint:'Եթե նոր ֆայլ չընտրեք, կմնա ընթացիկը։',
  save:'Պահպանել',cancel:'Չեղարկել',saving:'Պահպանվում է…',upl:'Ֆայլը վերբեռնվում է՝ ',
- vCls:'Ընտրեք դասարանը։',vPdf:'Վերբեռնեք թեմատիկ պլանի PDF ֆայլը։',vPdfT:'Ընտրեք PDF ֆայլ (.pdf)։',vPdfBig:'PDF ֆայլը չպետք է գերազանցի 20 ՄԲ-ը։',vPdfBigFs:'Firebase Storage-ը հասանելի չէ, իսկ պահուստային պահպանումը թույլ է տալիս մինչև 6 ՄԲ ֆայլ։',
+ vCls:'Ընտրեք դասարանը։',vPdf:'Վերբեռնեք թեմատիկ պլանի PDF ֆայլը։',vPdfT:'Ընտրեք PDF, Word (.docx) կամ Excel (.xlsx) ֆայլ։',vPdfBig:'PDF ֆայլը չպետք է գերազանցի 20 ՄԲ-ը։',vPdfBigFs:'Firebase Storage-ը հասանելի չէ, իսկ պահուստային պահպանումը թույլ է տալիս մինչև 6 ՄԲ ֆայլ։',
  vSubj:'Ընտրեք առարկան։',vAuth:'Նշեք դասագրքի հեղինակներին։',vBook:'Նշեք դասագրքի անվանումը։',vTitle:'Նշեք թեմատիկ պլանի անվանումը։',
  saved:'Թեմատիկ պլանը պահպանվեց',deleted:'Թեմատիկ պլանը ջնջվեց',err:'Սխալ՝ ',
  cT:'Ջնջե՞լ թեմատիկ պլանը',cM:'Թեմատիկ պլանը և դրա PDF ֆայլը կջնջվեն։ Այս գործողությունը հնարավոր չէ չեղարկել։',
@@ -16786,6 +16782,7 @@ ru:{nav:'Тематические планы',title:'Мои тематическ
 const lang=()=>{let l='hy';try{if(L[_lang])l=_lang;}catch(e){}return l;};
 const P=k=>(L[lang()][k]||L.hy[k]||k);
 window.thpLbl=P;
+window.thpPlans=()=>loadAll(false);
 // ուսուցչի «Թեմատիկ պլան»-ի բոլոր մուտքերը (մենյու, արագ գործողություններ, որոնում) բացում են նոր էջը
 const _thpSp=window.showPg;
 if(typeof _thpSp==='function'&&!_thpSp.__thp){
@@ -16877,7 +16874,7 @@ function upStorage(file,path,onp){
     const fin=(f,v)=>{if(done)return;done=true;clearInterval(iv);f(v);};
     try{
       const ref=firebase.storage().ref(path);
-      t=ref.put(file,{contentType:'application/pdf'});
+      t=ref.put(file,{contentType:file.type||'application/pdf'});
       iv=setInterval(()=>{if(Date.now()-last>STALL){try{t.cancel();}catch(e){}fin(no,{code:'stalled'});}},2000);
       t.on('state_changed',sn=>{last=Date.now();if(onp)onp(sn.totalBytes?sn.bytesTransferred/sn.totalBytes:0);},e=>fin(no,e),async()=>{try{fin(ok,{url:await ref.getDownloadURL()});}catch(e){fin(no,e);}});
     }catch(e){fin(no,e);}
@@ -16892,7 +16889,7 @@ async function upFs(file,planId,onp){
   return id;
 }
 async function uploadFile(file,owner,planId,onp,setMsg){
-  const meta={name:file.name||'plan.pdf',size:file.size,type:'application/pdf',ts:Date.now()};
+  const meta={name:file.name||'plan.pdf',size:file.size,type:file.type||'application/pdf',ts:Date.now()};
   let why='';
   if(stOk()&&file.size<=MAX_ST){
     try{
@@ -16928,7 +16925,7 @@ async function fsUrl(f){
   if(ps.some(x=>!x.exists||!x.data().data))throw new Error('missing');
   const du=ps.map(x=>x.data().data).join('');const bin=atob(du.slice(du.indexOf(',')+1)),a=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
-  return FSURL[f.fsId]=URL.createObjectURL(new Blob([a],{type:'application/pdf'}));
+  return FSURL[f.fsId]=URL.createObjectURL(new Blob([a],{type:f.type||'application/pdf'}));
 }
 async function openFile(p){
   const f=p&&p.file;if(!f){toast(P('noFile'),true);return;}
@@ -16936,6 +16933,11 @@ async function openFile(p){
   const w=window.open('','_blank');          // սինխրոն՝ որ բրաուզերը չարգելափակի
   try{const u=await fsUrl(f);if(w)w.location.href=u;else window.location.href=u;}
   catch(e){if(w)w.close();toast(P('openErr'),true);}
+}
+async function isPlanFile(file){
+  if(!file)return false;
+  if(/\.(docx|xlsx|xls)$/i.test(file.name||''))return true;
+  return isPdf(file);
 }
 async function isPdf(file){
   if(!file)return false;
@@ -17007,14 +17009,14 @@ function paintList(kind){
    +rows.map(p=>'<tr data-id="'+E(p.id)+'"><td class="thp-n" data-l="'+E(P('cName'))+'"><a data-a="open" tabindex="0" role="link" title="'+E(P('open'))+'">'+IC.file+'<span>'+E(p.title)+'</span></a></td>'
      +'<td data-l="'+E(P('cCls'))+'"><span class="thp-b">'+E(p.cls)+'</span></td><td data-l="'+E(P('cSubj'))+'">'+E(p.subject)+'</td><td data-l="'+E(P('cAuth'))+'">'+E(p.authors)+'</td><td data-l="'+E(P('cBook'))+'">'+E(p.textbook)+'</td>'
      +(adm?'<td data-l="'+E(P('cTch'))+'">'+E(ownerName(p.owner))+'</td>':'')
-     +'<td class="thp-ac"><div class="thp-act"><button class="thp-ib" data-a="open" title="'+E(P('open'))+'" aria-label="'+E(P('open'))+'">'+IC.ext+'</button><button class="thp-ib" data-a="edit" title="'+E(P('edit'))+'" aria-label="'+E(P('edit'))+'">'+IC.edit+'</button><button class="thp-ib del" data-a="del" title="'+E(P('del'))+'" aria-label="'+E(P('del'))+'">'+IC.del+'</button></div></td></tr>').join('')
+     +'<td class="thp-ac"><div class="thp-act"><button class="thp-ib" data-a="open" title="'+E(P('open'))+'" aria-label="'+E(P('open'))+'">'+IC.ext+'</button>'+(p.plan?'<button class="thp-ib" data-a="struct" title="Թեմաներ" aria-label="Թեմաներ">📚</button>':'')+'<button class="thp-ib" data-a="edit" title="'+E(P('edit'))+'" aria-label="'+E(P('edit'))+'">'+IC.edit+'</button><button class="thp-ib del" data-a="del" title="'+E(P('del'))+'" aria-label="'+E(P('del'))+'">'+IC.del+'</button></div></td></tr>').join('')
    +'</tbody></table></div>'
    +'<div class="thp-ft"><div class="thp-ps">'+E(P('show'))+' <select id="thp-ps-'+kind+'">'+[10,25,50].map(n=>'<option'+(n===s.ps?' selected':'')+'>'+n+'</option>').join('')+'</select> <span>'+E(P('rows').replace('{a}',a+1).replace('{b}',Math.min(a+s.ps,f.length)).replace('{n}',f.length))+'</span></div>'
    +(pages>1?'<div class="thp-pg" id="thp-pg-'+kind+'"></div>':'')+'</div>';
   box.querySelectorAll('tr[data-id]').forEach(tr=>{
     const p=s.list.find(x=>x.id===tr.dataset.id);
     tr.querySelectorAll('[data-a]').forEach(el=>{
-      const run=()=>{const ac=el.dataset.a;if(ac==='open')openFile(p);else if(ac==='edit')form(kind,p.id);else del(kind,p.id);};
+      const run=()=>{const ac=el.dataset.a;if(ac==='open')openFile(p);else if(ac==='edit')form(kind,p.id);else if(ac==='struct')TPI.view(p);else del(kind,p.id);};
       el.onclick=run;if(el.tagName==='A')el.onkeydown=e=>{if(e.key==='Enter')run();};
     });
   });
@@ -17054,8 +17056,8 @@ function form(kind,id){
   const m=document.createElement('div');m.className='mw';m.id='thp-modal';m.style.zIndex=250;
   m.innerHTML='<div class="md thp-f" style="max-width:560px;margin-bottom:30px" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="font-size:18px;font-weight:700;margin:0">'+E(cur?P('fEdit'):P('fNew'))+'</h3><button type="button" id="thp-x" aria-label="'+E(P('x'))+'" style="background:none;border:1px solid var(--bdr);border-radius:8px;padding:4px 11px;cursor:pointer;color:var(--txt2);font-size:16px">×</button></div>'
    +'<label>'+E(P('fCls'))+' <i>*</i></label><select id="thp-c">'+opt(cl,cur&&cur.cls)+'</select><div class="thp-fe" id="thp-ec"></div>'
-   +'<label>'+E(P('fPdf'))+' <i>*</i></label><div class="thp-file"><div class="nm" id="thp-fn"></div><button type="button" class="btn bg2" id="thp-pb">'+E(cur&&cur.file?P('replace'):P('pick'))+'</button><input type="file" id="thp-f" accept="application/pdf,.pdf"></div>'
-   +'<div class="thp-prog" id="thp-pr"><i></i></div><div class="thp-ml" id="thp-ml"></div><div class="thp-fe" id="thp-ef"></div>'
+   +'<label>'+E(P('fPdf'))+' <i>*</i></label><div class="thp-file"><div class="nm" id="thp-fn"></div><button type="button" class="btn bg2" id="thp-pb">'+E(cur&&cur.file?P('replace'):P('pick'))+'</button><input type="file" id="thp-f" accept="application/pdf,.pdf,.docx,.xlsx,.xls"></div>'
+   +'<div class="thp-prog" id="thp-pr"><i></i></div><div class="thp-ml" id="thp-ml"></div><div class="thp-fe" id="thp-ef"></div><div id="thp-rec"></div>'
    +'<label>'+E(P('fSubj'))+' <i>*</i></label><select id="thp-s">'+opt(sb,cur&&cur.subject)+'</select><div class="thp-fe" id="thp-es"></div>'
    +'<label>'+E(P('fAuth'))+' <i>*</i></label><input type="text" id="thp-a" maxlength="300" value="'+E(cur&&cur.authors)+'" autocomplete="off"><div class="thp-fe" id="thp-ea"></div>'
    +'<label>'+E(P('fBook'))+' <i>*</i></label><input type="text" id="thp-b" maxlength="300" value="'+E(cur&&cur.textbook)+'" autocomplete="off"><div class="thp-fe" id="thp-eb"></div>'
@@ -17063,7 +17065,7 @@ function form(kind,id){
    +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button type="button" class="btn bg2" id="thp-cx">'+E(P('cancel'))+'</button><button type="button" class="btn bp2" id="thp-sv">'+E(P('save'))+'</button></div></div>';
   document.body.appendChild(m);
   const q=x=>m.querySelector(x);
-  let busy=false,file=null;
+  let busy=false,file=null,recP=null;
   const close=()=>{if(busy)return;m.remove();document.removeEventListener('keydown',esc);};
   const esc=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',esc);
   q('#thp-x').onclick=close;q('#thp-cx').onclick=close;
@@ -17078,9 +17080,17 @@ function form(kind,id){
   q('#thp-f').onchange=async function(){
     const f=this.files&&this.files[0];q('#thp-ef').textContent='';
     if(!f)return;
-    if(!await isPdf(f)){file=null;this.value='';q('#thp-ef').textContent=P('vPdfT');fn();return;}
+    if(!await isPlanFile(f)){file=null;recP=null;q('#thp-rec').innerHTML='';this.value='';q('#thp-ef').textContent=P('vPdfT');fn();return;}
     if(f.size>MAX_ST){file=null;this.value='';q('#thp-ef').textContent=P('vPdfBig');fn();return;}
     file=f;fn();
+    recP=null;const rb=q('#thp-rec');rb.innerHTML='';
+    if(window.TPI){const mine=f;recP=TPI.attach(rb,f).then(h=>{
+      if(file!==mine||!h||!h.hint)return h;
+      const hn=h.hint;
+      if(!q('#thp-c').value&&hn.grade){const c=cl.find(x=>new RegExp('^0*'+hn.grade+'(?!\\d)').test(String(x)));if(c)q('#thp-c').value=c;}
+      if(!q('#thp-s').value&&hn.subject&&window.TPParse){const s=sb.find(x=>TPParse.sameSubject(x,hn.subject));if(s)q('#thp-s').value=s;}
+      if(!q('#thp-t').value.trim()&&hn.title)q('#thp-t').value=hn.title;
+      return h;}).catch(()=>null);}
   };
   const set=(id,msg,bad)=>{q('#thp-e'+id).textContent=msg||'';};
   async function submit(){
@@ -17099,7 +17109,9 @@ function form(kind,id){
     busy=true;const sv=q('#thp-sv');sv.disabled=true;q('#thp-cx').disabled=true;q('#thp-x').disabled=true;sv.textContent=P('saving');
     const pr=q('#thp-pr'),ml=q('#thp-ml');
     let nf=null;const pid=cur?cur.id:uid();
+    let recPlan=null;
     try{
+      if(file&&recP){try{const h=await recP;recPlan=h&&h.get?h.get():null;}catch(e){recPlan=null;}}
       if(file){
         pr.style.display='block';ml.style.display='block';ml.textContent=P('upl')+'0%';
         nf=await uploadFile(file,owner,pid,x=>{const n=Math.round(x*100);pr.firstChild.style.width=n+'%';ml.textContent=P('upl')+n+'%';},()=>{pr.firstChild.style.width='0%';});
@@ -17110,7 +17122,7 @@ function form(kind,id){
         if(cur&&!old)return{abort:'gone'};
         if(old&&old.owner!==owner)return{abort:'noAcc'};
         oldFile=(old&&old.file)||null;
-        items[pid]={id:pid,owner:owner,ownerName:ownerName(owner),cls:v.cls,subject:v.subject,authors:v.authors,textbook:v.textbook,title:v.title,file:nf||oldFile||null,created:(old&&old.created)||Date.now(),updated:Date.now(),updatedBy:me()};
+        items[pid]={id:pid,owner:owner,ownerName:ownerName(owner),cls:v.cls,subject:v.subject,authors:v.authors,textbook:v.textbook,title:v.title,file:nf||oldFile||null,plan:(file?recPlan:((old&&old.plan)||null)),created:(old&&old.created)||Date.now(),updated:Date.now(),updatedBy:me()};
         return{};
       });
       if(r.abort){if(nf)await delFile(nf,pid);throw new Error(P(r.abort));}
@@ -18216,9 +18228,9 @@ root.TPParse={clean,nkey,classify,pdfRows,gridRows,tableToGrid,textRows,buildPla
 if(typeof module!=='undefined'&&module.exports)module.exports=root.TPParse;
 })(typeof window!=='undefined'?window:globalThis);
 
-/* ===== TPI — թեմատիկ պլանի ֆայլի ներբեռնում, EMIS լրացում, մատյանի «Թեմա → Դաս» ընտրիչ =====
+/* ===== TPI — թեմատիկ պլանի ֆայլի ճանաչում («Թեմատիկ պլաններ» էջի վերբեռնման ձևում) և մատյանի «Թեմա → Դաս» ընտրիչ =====
    Առանց AI. PDF՝ pdf.js, Word՝ mammoth, Excel՝ SheetJS (բեռնվում են միայն անհրաժեշտության դեպքում)։
-   Տվյալները պահվում են գոյություն ունեցող բազայում՝ window._tp[user]['@plans'][id] և _tp[user][դասարան][առարկա]['@plan']=id */
+   Ճանաչված կառուցվածքը (Թեմա → Դասեր → Տնային) պահվում է նույն թեմատիկ պլանի գրառման մեջ՝ item.plan։ */
 (function(){
 'use strict';
 const P=window.TPParse;
@@ -18260,34 +18272,7 @@ function overlay(html,closable){
 }
 const Q=(o,sel)=>o.querySelector(sel);
 
-/* ---------- պլանի պահոց ---------- */
-function userRoot(create){
-  const u=window.CU&&CU.username;if(!u)return null;
-  if(!window._tp){if(!create)return null;window._tp={};}
-  if(!_tp[u]){if(!create)return null;_tp[u]={};}
-  return _tp[u];
-}
-function planOf(cls,sj){
-  if(!window.CU||!window._tp)return null;
-  const users=[CU.username].concat(CU.role==='admin'?Object.keys(_tp):[]);
-  for(const u of users){
-    const r=_tp[u];if(!r||typeof r!=='object'||!r[cls])continue;
-    for(const s of Object.keys(r[cls])){
-      if(s.charAt(0)==='@')continue;
-      if(!(s===sj||matchSubj(s,sj)))continue;
-      const id=r[cls][s]&&r[cls][s]['@plan'];const p=id&&r['@plans']&&r['@plans'][id];
-      if(p&&p.topics)return {plan:p,id:id,user:u,subject:s};
-    }
-  }
-  return null;
-}
-function gcPlans(r){
-  const used={};
-  Object.keys(r).forEach(c=>{if(c.charAt(0)==='@')return;const m=r[c];if(!m||typeof m!=='object')return;Object.keys(m).forEach(s=>{const id=m[s]&&m[s]['@plan'];if(id)used[id]=1;});});
-  Object.keys(r['@plans']||{}).forEach(id=>{if(!used[id])delete r['@plans'][id];});
-}
 function flat(plan){const out=[];plan.topics.forEach((t,ti)=>t.lessons.forEach((l,li)=>out.push({t:t,ti:ti,l:l,li:li})));return out;}
-function newId(){return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
 /* Արդեն գրանցված (օգտագործված) դասերը. entries՝ [{ds,topic,theme?}] ըստ ամսաթվի -> {lessonIndex:[ds,..]} */
 function usedMap(plan,entries){
   const f=flat(plan),used={},taken={};
@@ -18369,215 +18354,80 @@ async function readAny(file){
   throw new Error('Չաջակցվող ֆայլ։ Օգտագործեք PDF, Word (.docx) կամ Excel (.xlsx)։');
 }
 
-/* ---------- Թեմատիկ պլանի էջ. ներբեռնման քարտ ---------- */
-function cardHtml(){
-  return '<div class="cd" id="tpi-card" style="margin-bottom:14px"><div style="padding:14px 16px">'
-   +'<div style="font-weight:700;margin-bottom:4px">📥 Թեմատիկ պլանի ֆայլ</div>'
-   +'<div style="font-size:12px;color:var(--txt2);margin-bottom:10px;line-height:1.5">Ներբեռնեք PDF, Word կամ Excel ֆայլը. համակարգը ինքնաբերաբար կճանաչի թեմաները, դասերը, տնային առաջադրանքները, շաբաթների և դասաժամերի քանակը։</div>'
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
-   +'<label class="btn bp2" style="cursor:pointer;margin:0">📎 Ընտրել ֆայլ<input type="file" id="tpi-file" accept=".pdf,.docx,.xlsx,.xls,.csv,.txt" style="display:none" onchange="TPI.onFile(this)"></label>'
-   +'<button class="btn bg2" id="tpi-fillbtn" onclick="TPI.fill()" style="display:none">📋 Լրացնել թեմատիկ պլանը</button>'
-   +'<span id="tpi-info" style="font-size:12px;color:var(--txt2)"></span></div></div></div>';
-}
-function refreshCard(cls,sj){
-  const info=g$('tpi-info'),fb=g$('tpi-fillbtn');if(!info)return;
-  cls=cls||(g$('tpcl')&&g$('tpcl').value)||'';sj=sj||(g$('tpsj')&&g$('tpsj').value)||'';
-  const f=cls&&sj?planOf(cls,sj):null;
-  if(f){const n=flat(f.plan).length;info.textContent='Պահպանված պլան՝ '+f.plan.topics.length+' թեմա, '+n+' դաս'+(f.plan.weeks?' · '+f.plan.weeks+' շաբաթ':'');if(fb)fb.style.display='';}
-  else{info.textContent=cls?'Այս դասարանի/առարկայի համար պլան դեռ չկա։':'';if(fb)fb.style.display='none';}
-}
-
-/* ---------- Ֆայլի ճանաչում + նախադիտում ---------- */
-async function onFile(inp){
-  const file=inp.files&&inp.files[0];inp.value='';if(!file)return;
-  sLoad('Ֆայլը ճանաչվում է…');
-  let parsed;
-  try{parsed=await readAny(file);}catch(e){hLoad();alert('❌ '+(e&&e.message||e));return;}
-  hLoad();
-  const plan=P.buildPlan(parsed.rows,{meta:parsed.meta});
-  if(!plan.total){alert('Ֆայլում դասեր չհայտնաբերվեցին։ Ստուգեք, որ աղյուսակն ունի «Թեմա», «Դաս/ենթաթեմա», «Տնային առաջադրանք» սյունակները։');return;}
-  openPreview(file,plan,parsed.meta);
-}
-function myClasses(){return window.CU&&CU.role==='admin'?Object.keys((window.DB&&DB.classes)||{}):((window.CU&&CU.classes)||[]);}
-function mySubjects(){
-  if(CU.role==='admin'){const s={};Object.keys(DB.users||{}).forEach(k=>{const u=DB.users[k];if(u&&u.role==='teacher')String(u.subject||'').split('&').forEach(x=>{x=x.trim();if(x)s[x]=1;});});return Object.keys(s);}
-  return subjs();
-}
-function openPreview(file,plan,meta){
-  const nm=P.parseName(file.name);
-  const subjHint=P.subjectFromTitle(meta)||nm.subject;
-  const subs=mySubjects();
-  let subj=subs.find(s=>P.sameSubject(s,subjHint))||subs.find(s=>P.sameSubject(s,nm.subject))||subs[0]||'';
-  const hpw0=plan.hoursPerWeek||Math.max(1,Math.round((nm.hours||plan.total)/AVG_WEEKS));
-  const warns=[];
-  if(nm.hours&&nm.hours!==plan.total)warns.push('Ֆայլի անվան մեջ նշված է '+nm.hours+' ժամ, իսկ ճանաչվեց '+plan.total+' դաս։ Ստուգեք ցանկը։');
-  if(!plan.weekNumbersInFile)warns.push('Ֆայլում շաբաթի/դասաժամի թվեր չկան (կամ չեն ընթերցվում)՝ շաբաթները հաշվարկվում են դասերի քանակից և «շաբաթական դասաժամ»-ից։');
-  if(subjHint&&subs.length&&!subs.some(s=>P.sameSubject(s,subjHint)))warns.push('Ֆայլի առարկան («'+E(subjHint)+'») չի համընկնում ձեր առարկաների հետ. ընտրեք ճիշտը։');
-  const clsHtml=()=>{
-    const sj=Q(o,'#tpi-sj')?Q(o,'#tpi-sj').value:subj;
-    return myClasses().map(c=>{
-      const teaches=CU.role==='admin'||subjsForClass(c).some(s=>P.sameSubject(s,sj));
-      const gm=nm.grade&&new RegExp('^0*'+nm.grade+'(?!\\d)').test(String(c).trim());
-      return '<label><input type="checkbox" class="tpi-c" value="'+E(c)+'"'+((teaches&&gm)?' checked':'')+(teaches?'':' disabled')+'>'+E(c)+'</label>';
-    }).join('')||'<span style="font-size:12px;color:var(--txt3)">Դասարաններ չկան</span>';
-  };
-  const o=overlay('<div class="tpi-hd"><h3>📥 Ճանաչված թեմատիկ պլան</h3><button class="tpi-x">×</button></div><div class="tpi-bd" id="tpi-bd"></div><div class="tpi-ft" id="tpi-ft"></div>',false);
-  const th=plan.topics.map((t,i)=>'<details class="tpi-det"><summary>'+(i+1)+'. '+E(t.name)+' <small style="font-weight:400;color:var(--txt3)">— '+t.lessons.length+' դաս</small></summary><ol start="'+t.lessons[0].n+'">'
-    +t.lessons.map(l=>'<li>'+E(l.name)+(l.hw?'<small>🏠 '+E(l.hw)+'</small>':'<small>🏠 —</small>')+'</li>').join('')+'</ol></details>').join('');
-  Q(o,'#tpi-bd').innerHTML='<div style="font-size:12.5px;color:var(--txt2);margin-bottom:6px">📄 '+E(file.name)+'</div>'
-   +'<div class="tpi-ok">✓ Ճանաչվեց՝ <b>'+plan.topics.length+'</b> թեմա, <b>'+plan.total+'</b> դաս (դասաժամ)</div>'
-   +warns.map(w=>'<div class="tpi-warn">⚠ '+w+'</div>').join('')
-   +'<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><label class="tpi-lb">Առարկա</label><select class="tpi-in" id="tpi-sj">'+subs.map(s=>'<option'+(s===subj?' selected':'')+'>'+E(s)+'</option>').join('')+'</select></div>'
-   +'<div style="width:170px"><label class="tpi-lb">Շաբաթական դասաժամ</label><input class="tpi-in" id="tpi-hpw" type="number" min="1" max="12" value="'+hpw0+'"></div>'
-   +'<div style="width:170px"><label class="tpi-lb">Ուսումնական շաբաթ</label><div class="tpi-in" id="tpi-wk" style="background:transparent">—</div></div></div>'
-   +'<label class="tpi-lb">Դասարան(ներ), որոնց կիրառել</label><div class="tpi-cls" id="tpi-cls"></div>'
-   +'<label class="tpi-lb">Եթե պլանն արդեն կա</label><div style="font-size:13px;line-height:1.7"><label style="display:block;cursor:pointer"><input type="radio" name="tpi-mode" value="merge" checked> Ավելացնել միայն նոր թեմաները/դասերը (եղածը չի փոխվում)</label>'
-   +'<label style="display:block;cursor:pointer"><input type="radio" name="tpi-mode" value="replace"> Փոխարինել ամբողջ պլանը (թույլատրում եմ)</label></div>'
-   +'<label class="tpi-lb">Թեմաներ → դասեր → տնային առաջադրանք</label>'+th+'<div id="tpi-res"></div>';
-  const upd=()=>{const h=Math.max(1,parseInt(Q(o,'#tpi-hpw').value,10)||1);Q(o,'#tpi-wk').textContent=Math.ceil(plan.total/h)+' շաբաթ ('+plan.total+' դաս ÷ '+h+')';};
-  const rc=()=>{Q(o,'#tpi-cls').innerHTML=clsHtml();};
-  Q(o,'#tpi-hpw').oninput=upd;Q(o,'#tpi-sj').onchange=rc;upd();rc();
-  Q(o,'#tpi-ft').innerHTML='<button class="btn bp2" id="tpi-save">💾 Պահպանել պլանը</button><button class="btn bg2" id="tpi-cancel">Փակել</button>';
-  Q(o,'#tpi-cancel').onclick=o.close;
-  Q(o,'#tpi-save').onclick=async()=>{
-    const res=Q(o,'#tpi-res'),sj=Q(o,'#tpi-sj').value;
-    const classes=[...o.querySelectorAll('.tpi-c:checked')].map(i=>i.value);
-    if(!sj){res.innerHTML='<div class="tpi-err">Ընտրեք առարկան։</div>';return;}
-    if(!classes.length){res.innerHTML='<div class="tpi-err">Նշեք առնվազն մեկ դասարան։</div>';return;}
-    const mode=(o.querySelector('input[name=tpi-mode]:checked')||{}).value||'merge';
-    const hpw=Math.max(1,parseInt(Q(o,'#tpi-hpw').value,10)||1);
-    const r=await storePlan(plan,classes,sj,mode,hpw,file.name);
-    if(r.cancel)return;
-    res.innerHTML=r.ok?'<div class="tpi-ok">✅ Պլանը պահպանվեց և ստուգվեց ('+r.msg+')։</div>':'<div class="tpi-err">❌ '+E(r.msg)+'</div>';
-    if(r.ok){
-      Q(o,'#tpi-save').style.display='none';
-      Q(o,'#tpi-ft').insertAdjacentHTML('afterbegin','<button class="btn bp2" id="tpi-go">📋 Լրացնել թեմատիկ պլանը (EMIS)</button>');
-      Q(o,'#tpi-go').onclick=()=>{o.close();syncSelects(classes[0],sj);openFill(classes[0],sj);};
-      refreshCard(classes[0],sj);
-    }
-  };
-}
-function syncSelects(cls,sj){
-  try{const c=g$('tpcl');if(c&&c.value!==cls){c.value=cls;if(typeof onTPClassChange==='function')onTPClassChange();}
-    const s=g$('tpsj');if(s&&sj)s.value=sj;if(typeof rfTP==='function')rfTP();}catch(e){}
-}
-function mergePlan(base,add){
-  const out=JSON.parse(JSON.stringify(base));let addedT=0,addedL=0;
-  add.topics.forEach(t=>{
-    const ex=out.topics.find(x=>nk(x.name)===nk(t.name));
-    if(!ex){out.topics.push(JSON.parse(JSON.stringify(t)));addedT++;addedL+=t.lessons.length;return;}
-    t.lessons.forEach(l=>{if(!ex.lessons.some(y=>nk(y.name)===nk(l.name)&&nk(y.hw)===nk(l.hw))){ex.lessons.push(JSON.parse(JSON.stringify(l)));addedL++;}});
-  });
-  return {plan:out,addedT:addedT,addedL:addedL};
-}
+/* ---------- ճանաչում (առանց պահպանման) ---------- */
 function finalize(plan,hpw,srcName){
   let n=0;plan.topics.forEach(t=>t.lessons.forEach(l=>{n++;l.n=n;}));
-  plan.total=n;plan.weekNumbersInFile=false;
+  plan.total=n;
   P.assignWeeks(plan,hpw);
   plan.src=srcName;plan.at=new Date().toISOString().slice(0,10);
   plan.topics.forEach(t=>t.lessons.forEach(l=>{delete l.w;delete l.h;}));
+  delete plan.weekNumbersInFile;delete plan.warnings;
   return plan;
 }
-async function storePlan(plan,classes,sj,mode,hpw,srcName){
-  const r=userRoot(true);if(!r)return {ok:false,msg:'Օգտատերը չի որոշվել։'};
-  r['@plans']=r['@plans']||{};
-  const groups={};                    // նույն հին պլանն ունեցող դասարանները կիսում են մեկ նոր պլան
-  classes.forEach(c=>{const cur=r[c]&&r[c][sj]&&r[c][sj]['@plan']||'';(groups[cur]=groups[cur]||[]).push(c);});
-  const hasOld=Object.keys(groups).some(k=>k&&r['@plans'][k]);
-  if(mode==='replace'&&hasOld&&!confirm('Փոխարինե՞լ արդեն պահպանված պլանը։ Հին պլանը կջնջվի։'))return {cancel:true};
-  const made=[];let summary='';
-  Object.keys(groups).forEach(oldId=>{
-    const old=oldId&&r['@plans'][oldId];
-    let np,note;
-    if(old&&mode==='merge'){const m=mergePlan(old,plan);np=finalize(m.plan,hpw,srcName);note='նոր թեմա՝ '+m.addedT+', նոր դաս՝ '+m.addedL;}
-    else{np=finalize(JSON.parse(JSON.stringify(plan)),hpw,srcName);note=np.topics.length+' թեմա, '+np.total+' դաս';}
-    const id=newId();r['@plans'][id]=np;
-    groups[oldId].forEach(c=>{if(!r[c])r[c]={};if(!r[c][sj])r[c][sj]={};r[c][sj]['@plan']=id;});
-    made.push({id:id,np:np,classes:groups[oldId]});summary=note;
-  });
-  gcPlans(r);
-  const res=await saveAndVerify(g=>{
-    const rr=g.thematic&&g.thematic[CU.username];if(!rr||!rr['@plans'])return false;
-    return made.every(m=>{const p=rr['@plans'][m.id];return p&&p.total===m.np.total&&m.classes.every(c=>rr[c]&&rr[c][sj]&&rr[c][sj]['@plan']===m.id);});
-  });
-  if(!res.ok)return res;
-  return {ok:true,msg:summary+' · '+classes.join(', ')};
+async function recognize(file){
+  const parsed=await readAny(file);
+  const plan=P.buildPlan(parsed.rows,{meta:parsed.meta});
+  if(!plan.total)throw new Error('Ֆայլում դասեր չհայտնաբերվեցին. ստուգեք, որ աղյուսակն ունի «Թեմա», «Դաս/ենթաթեմա», «Տնային առաջադրանք» սյունակները');
+  const nm=P.parseName(file.name);
+  const subjHint=P.subjectFromTitle(parsed.meta)||nm.subject;
+  const hpw0=plan.hoursPerWeek||Math.max(1,Math.round((nm.hours||plan.total)/AVG_WEEKS));
+  const warns=[];
+  if(nm.hours&&nm.hours!==plan.total)warns.push('Ֆայլի անվան մեջ նշված է '+nm.hours+' ժամ, իսկ ճանաչվեց '+plan.total+' դաս. ստուգեք ցանկը։');
+  if(!plan.weekNumbersInFile)warns.push('Ֆայլում շաբաթի/դասաժամի թվեր չկան (կամ չեն ընթերցվում)՝ շաբաթները հաշվարկվում են դասերի քանակից և «շաբաթական դասաժամ»-ից։');
+  return {plan:plan,nm:nm,subjHint:subjHint,hpw0:hpw0,warns:warns};
+}
+function themesHtml(plan,showWeek){
+  return plan.topics.map((t,i)=>'<details class="tpi-det"><summary>'+(i+1)+'. '+E(t.name)+' <small style="font-weight:400;color:var(--txt3)">— '+t.lessons.length+' դաս</small></summary><ol start="'+t.lessons[0].n+'">'
+    +t.lessons.map(l=>'<li>'+E(l.name)+'<small>'+(showWeek&&l.week?'շաբ. '+l.week+' · ժամ '+l.hour+' · ':'')+'🏠 '+(l.hw?E(l.hw):'—')+'</small></li>').join('')+'</ol></details>').join('');
+}
+/* Վերբեռնման ձևի մեջ. ֆայլ ընտրելիս ճանաչում է և ցույց տալիս արդյունքը։ Վերադարձնում է {get(),hint} */
+async function attach(box,file){
+  box.innerHTML='<div class="tpi-warn" style="background:var(--surf2);border-color:var(--bdr)">⏳ Ֆայլը ճանաչվում է…</div>';
+  let rec;
+  try{rec=await recognize(file);}
+  catch(e){box.innerHTML='<div class="tpi-warn">⚠ Թեմաների ճանաչումը չհաջողվեց՝ '+E(e&&e.message||e)+'։ Ֆայլը կպահպանվի առանց թեմաների ցանկի։</div>';return {get:()=>null,hint:null};}
+  const plan=rec.plan;
+  box.innerHTML='<div class="tpi-ok">✓ Ճանաչվեց՝ <b>'+plan.topics.length+'</b> թեմա, <b>'+plan.total+'</b> դաս</div>'
+    +rec.warns.map(w=>'<div class="tpi-warn">⚠ '+w+'</div>').join('')
+    +'<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><div style="width:170px"><label class="tpi-lb">Շաբաթական դասաժամ</label><input class="tpi-in" id="tpi-hpw" type="number" min="1" max="12" value="'+rec.hpw0+'"></div>'
+    +'<div style="flex:1;min-width:160px;font-size:13px;padding-bottom:9px" id="tpi-wk"></div></div>'
+    +'<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--acc)">Թեմաներ → դասեր → տնային առաջադրանք</summary><div style="max-height:230px;overflow:auto;margin-top:6px">'+themesHtml(plan,false)+'</div></details>';
+  const hin=box.querySelector('#tpi-hpw'),wk=box.querySelector('#tpi-wk');
+  const hp=()=>Math.max(1,parseInt(hin.value,10)||1);
+  const upd=()=>{wk.textContent='Ուսումնական շաբաթ՝ '+Math.ceil(plan.total/hp())+' ('+plan.total+' դաս ÷ '+hp()+')';};
+  hin.oninput=upd;upd();
+  const base=String(file.name||'').replace(/\.[^.]+$/,'').replace(/_+/g,' ').replace(/\s*\(\d+\)\s*$/,'').replace(/\s+/g,' ').trim();
+  return {get:()=>finalize(JSON.parse(JSON.stringify(plan)),hp(),file.name),hint:{grade:rec.nm.grade,subject:rec.subjHint,title:base}};
+}
+/* Ցանկից՝ պահպանված պլանի կառուցվածքի դիտում */
+function view(item){
+  const pl=item&&item.plan;
+  if(!pl||!pl.topics){alert('Այս պլանի համար թեմաների ցանկ չկա։ Սեղմեք «Խմբագրել» և նորից ընտրեք ֆայլը (PDF, Word կամ Excel)։');return;}
+  const o=overlay('<div class="tpi-hd"><h3>📚 '+E(item.title||'Թեմատիկ պլան')+'</h3><button class="tpi-x">×</button></div><div class="tpi-bd"></div><div class="tpi-ft"><button class="btn bg2" id="tpi-cl">Փակել</button></div>',true);
+  Q(o,'.tpi-bd').innerHTML='<div class="tpi-ok">'+E(item.cls||'')+' · '+E(item.subject||'')+' — <b>'+pl.topics.length+'</b> թեմա, <b>'+pl.total+'</b> դաս, <b>'+(pl.weeks||'?')+'</b> շաբաթ ('+(pl.hoursPerWeek||'?')+' դասաժամ/շաբաթ)</div>'+themesHtml(pl,true);
+  Q(o,'#tpi-cl').onclick=o.close;
 }
 
-/* ---------- EMIS թեմատիկ պլանի լրացում ---------- */
-function slotsFor(cls,sj){
-  const DK={1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri'},out=[];
-  getMonths(curAY()).forEach(m=>{
-    getWeeks(m.v).forEach(wk=>wk.days.forEach(day=>{
-      const dk=DK[day.getDay()];if(!dk)return;
-      const w=scWk(cls,wkStart(day));
-      const sched=(w&&w[dk])||(Array.isArray(SC[cls]&&SC[cls][dk])?SC[cls][dk]:[])||[];
-      const n=sched.filter(l=>matchSubj(l.sub,sj)).length;
-      const ds=d2s(day);
-      if(n>=1)out.push(ds);if(n>=2)out.push(ds+'-L2');
-    }));
-  });
-  return out;
-}
-function tpEntries(cls,sj){
-  const r=window._tp&&_tp[CU.username];return (r&&r[cls]&&r[cls][sj])||{};
-}
-function planAssign(f,saved,slots,startDs,startNo,overwrite){
-  const lessons=flat(f.plan);
-  const ent=Object.keys(saved).filter(k=>k.charAt(0)!=='@'&&saved[k]&&cl(saved[k].topic)).map(k=>({ds:k,topic:saved[k].topic,theme:String(saved[k].goal||'').replace(/^Թեմա՝\s*/,'')}));
-  const matched=overwrite?{}:usedMap(f.plan,ent);
-  const skip={};Object.keys(matched).forEach(i=>{skip[i]=1;});
-  const out=[];let li=Math.max(0,(startNo||1)-1),kept=0;
-  for(const ds of slots){
-    if(startDs&&ds.slice(0,10)<startDs)continue;
-    const ex=saved[ds];
-    if(!overwrite&&ex&&cl(ex.topic)){kept++;continue;}
-    while(li<lessons.length&&skip[li])li++;
-    if(li>=lessons.length)break;
-    out.push({ds:ds,item:lessons[li]});li++;
-  }
-  return {out:out,kept:kept,left:Math.max(0,lessons.length-li),total:lessons.length};
-}
-function openFill(cls,sj){
-  cls=cls||(g$('tpcl')&&g$('tpcl').value);sj=sj||(g$('tpsj')&&g$('tpsj').value);
-  const f=planOf(cls,sj);if(!f){alert('Այս դասարանի և առարկայի համար թեմատիկ պլան չկա։ Նախ ներբեռնեք ֆայլը։');return;}
-  const slots=slotsFor(cls,sj);
-  if(!slots.length){alert('Այս դասարանի/առարկայի համար դասացուցակում դասեր չկան։ Նախ լրացրեք դասացուցակը (Admin → Schedule)։');return;}
-  const first=slots[0].slice(0,10);
-  const o=overlay('<div class="tpi-hd"><h3>📋 Թեմատիկ պլանի լրացում (EMIS)</h3><button class="tpi-x">×</button></div><div class="tpi-bd" id="tpi-bd"></div><div class="tpi-ft" id="tpi-ft"></div>',false);
-  Q(o,'#tpi-bd').innerHTML='<div style="font-size:13px;color:var(--txt2)">'+E(cls)+' · '+E(sj)+' · '+f.plan.topics.length+' թեմա, '+f.plan.total+' դաս</div>'
-   +'<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><label class="tpi-lb">Սկսել ամսաթվից</label><input class="tpi-in" type="date" id="tpf-d" value="'+first+'"></div>'
-   +'<div style="width:170px"><label class="tpi-lb">Սկսել դաս №</label><input class="tpi-in" type="number" min="1" id="tpf-n" value="1"></div></div>'
-   +'<label style="display:block;margin-top:12px;font-size:13px;cursor:pointer"><input type="checkbox" id="tpf-ow"> Թույլատրում եմ վերագրել արդեն լրացված ամսաթվերը</label>'
-   +'<div id="tpf-pv" style="margin-top:10px"></div><div id="tpi-res"></div>';
-  const calc=()=>planAssign(f,tpEntries(cls,sj),slots,Q(o,'#tpf-d').value,parseInt(Q(o,'#tpf-n').value,10)||1,Q(o,'#tpf-ow').checked);
-  const pv=()=>{
-    const r=calc(),a=r.out;
-    Q(o,'#tpf-pv').innerHTML=a.length?'<div class="tpi-ok">Կլրացվի՝ <b>'+a.length+'</b> դաս ('+dm(a[0].ds)+' → '+dm(a[a.length-1].ds)+')'+(r.kept?' · արդեն լրացված՝ '+r.kept+' ամսաթիվ կմնա անփոփոխ':'')+(r.left?' · պլանում կմնան չտեղավորված՝ '+r.left+' դաս':'')+'</div>'
-      +'<div style="font-size:12px;color:var(--txt2);line-height:1.6">'+a.slice(0,4).map(x=>dm(x.ds)+' — '+E(x.item.l.name)).join('<br>')+(a.length>4?'<br>…':'')+'</div>'
-      :'<div class="tpi-warn">Լրացնելու ազատ ամսաթիվ կամ դաս չկա։</div>';
-    Q(o,'#tpf-go').disabled=!a.length;
-  };
-  Q(o,'#tpi-ft').innerHTML='<button class="btn bp2" id="tpf-go">✓ Լրացնել և պահպանել</button><button class="btn bg2" id="tpi-cancel">Փակել</button>';
-  Q(o,'#tpi-cancel').onclick=o.close;
-  ['#tpf-d','#tpf-n','#tpf-ow'].forEach(s=>{Q(o,s).onchange=pv;Q(o,s).oninput=pv;});pv();
-  Q(o,'#tpf-go').onclick=async()=>{
-    const r=calc();if(!r.out.length)return;
-    const root=userRoot(true);if(!root[cls])root[cls]={};if(!root[cls][sj])root[cls][sj]={};
-    const map=root[cls][sj];
-    r.out.forEach(x=>{const ex=map[x.ds]||{};
-      map[x.ds]={topic:x.item.l.name,goal:(cl(ex.goal)&&!Q(o,'#tpf-ow').checked)?ex.goal:('Թեմա՝ '+x.item.t.name),homework:(cl(ex.homework)&&!Q(o,'#tpf-ow').checked)?ex.homework:(x.item.l.hw||'')};});
-    const res=await saveAndVerify(g=>{const m=g.thematic&&g.thematic[CU.username]&&g.thematic[CU.username][cls]&&g.thematic[CU.username][cls][sj];return !!m&&r.out.every(x=>m[x.ds]&&m[x.ds].topic===x.item.l.name);});
-    Q(o,'#tpi-res').innerHTML=res.ok?'<div class="tpi-ok">✅ Լրացվեց և ստուգվեց՝ '+r.out.length+' դաս։</div>':'<div class="tpi-err">❌ '+E(res.msg)+'</div>';
-    if(res.ok){try{if(typeof rfTP==='function')rfTP();}catch(e){}Q(o,'#tpf-go').style.display='none';}
-  };
+/* ---------- պլանի որոնում՝ «Թեմատիկ պլաններ» էջի տվյալներից ---------- */
+async function getPlan(cls,sj){
+  if(typeof window.thpPlans!=='function')return {plan:null,any:0};
+  const list=await window.thpPlans();
+  const c=(list||[]).filter(p=>p&&p.cls===cls&&(p.subject===sj||matchSubj(p.subject,sj)));
+  const w=c.filter(p=>p.plan&&p.plan.topics&&p.plan.topics.length).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+  return {plan:w?w.plan:null,any:c.length};
 }
 
 /* ---------- Մատյան. «Դասի թեմա» -> Թեմա -> Դաս -> (թեմա + տնային) ---------- */
-function pick(opt){
+async function pick(opt){
   const cls=opt.cls,sj=opt.sj,ds=opt.ds;
-  const f=planOf(cls,sj);
-  if(!f){alert('Այս դասարանի և առարկայի համար թեմատիկ պլան չկա։ Այն կարող եք ներբեռնել «Թեմատիկ պլան» էջից։');return;}
+  sLoad('Բեռնվում է…');
+  let f;try{f=await getPlan(cls,sj);}catch(e){hLoad();alert('Թեմատիկ պլանները չհաջողվեց բեռնել։');return;}
+  hLoad();
+  if(!f.plan){
+    alert(f.any?'Այս դասարանի և առարկայի թեմատիկ պլանը կա, բայց թեմաների ցանկ ճանաչված չէ։ «Թեմատիկ պլաններ» էջում սեղմեք «Խմբագրել» և նորից ընտրեք ֆայլը (PDF, Word կամ Excel)։'
+      :'Այս դասարանի և առարկայի համար թեմատիկ պլան չկա։ Վերբեռնեք այն «Թեմատիկ պլաններ» էջում։');
+    return;
+  }
   const plan=f.plan,all=flat(plan);
   const li=(LI[cls]&&LI[cls][sj])||{};
   const entries=Object.keys(li).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&li[d]&&cl(li[d].topic)).map(d=>({ds:d,topic:li[d].topic}));
@@ -18635,7 +18485,7 @@ function pick(opt){
   themes();
 }
 
-window.TPI={has:(c,s)=>!!planOf(c,s),plan:planOf,pick:pick,fill:()=>openFill(),openFill:openFill,onFile:onFile,cardHtml:cardHtml,refreshCard:refreshCard,_slots:slotsFor,_assign:planAssign,_usedMap:usedMap};
+window.TPI={has:()=>{try{return !!CU&&CU.role==='teacher';}catch(e){return false;}},attach:attach,view:view,pick:pick,recognize:recognize,_usedMap:usedMap,_getPlan:getPlan};
 })();
 
 </script>

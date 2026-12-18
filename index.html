@@ -3813,6 +3813,9 @@ function openTopicPopup(cls,ds,sj){
     if(!LI[cls])LI[cls]={};if(!LI[cls][sj])LI[cls][sj]={};if(!LI[cls][sj][ds])LI[cls][sj][ds]={};
     LI[cls][sj][ds].topic=val;
   });
+  if(window.TPI&&TPI.has(cls,sj)){const ta=document.getElementById('gr-popup-input');if(ta){
+    ta.insertAdjacentHTML('beforebegin','<div style="margin-bottom:8px"><button class="btn bg2" type="button" id="gr-pl-btn" style="font-size:12px">📚 Ընտրել պլանից</button></div>');
+    document.getElementById('gr-pl-btn').onclick=()=>TPI.pick({cls,sj,ds,onSaved:()=>{const m=ta.closest('.mw');if(m)m.remove();rfGrMonthGrid();}});}}
 }
 function openHwPopup(cls,ds,sj){
   const li=(LI[cls]&&LI[cls][sj]&&LI[cls][sj][ds])||{};
@@ -5066,6 +5069,7 @@ function buildTP(){
   const cm=n.getFullYear()+'-'+pad(n.getMonth()+1);
   return'<div class="pg" id="tp">'
     +'<div class="pt">📋 Thematic Plan</div><div class="ps">Annual lesson plan by class and subject</div>'
+    +(typeof TPI!=='undefined'?TPI.cardHtml():'')
     +'<div class="sr" style="flex-wrap:wrap">'
     +'<label>Class:</label><select id="tpcl" onchange="onTPClassChange()">'+cls.map(c=>'<option value="'+c+'">'+c+'</option>').join('')+'</select>'
     +'<label>Subject:</label><select id="tpsj" onchange="rfTP()">'+sjs.map(s=>'<option value="'+s+'">'+s+'</option>').join('')+'</select>'
@@ -5084,6 +5088,7 @@ function onTPClassChange(){
 }
 function rfTP(){
   const cls=$('tpcl')?.value||'',sj=$('tpsj')?.value||'',mv=$('tpmo')?.value||'';
+  try{TPI.refreshCard(cls,sj);}catch(e){}
   const el=$('tpc');if(!el||!cls||!sj||!mv)return;
   const wks=getWeeks(mv);
   const DK={1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri'};
@@ -5097,7 +5102,9 @@ function rfTP(){
       const ws=wkStart(day);
       const wsched=scWk(cls,ws);
       const sched=(wsched&&wsched[dk])||(Array.isArray(SC[cls]&&SC[cls][dk])?SC[cls][dk]:[])||[];
-      if(sched.some(l=>matchSubj(l.sub,sj)))lessDays.push(d2s(day));
+      const _n=sched.filter(l=>matchSubj(l.sub,sj)).length;
+      if(_n>=1)lessDays.push(d2s(day));
+      if(_n>=2)lessDays.push(d2s(day)+'-L2');
     });
   });
   const tp=(window._tp=window._tp||{});
@@ -5109,8 +5116,8 @@ function rfTP(){
   el.innerHTML='<div class="cd"><div style="overflow-x:auto"><table>'
     +'<thead><tr><th>Date</th><th>Topic</th><th>Goal</th><th>Homework</th></tr></thead><tbody>'
     +lessDays.map((ds,i)=>{
-      const dt=new Date(ds);
-      const lbl=DN[dt.getDay()-1]+' '+dt.getDate()+' '+MN[dt.getMonth()];
+      const dt=new Date(ds.slice(0,10));
+      const lbl=DN[dt.getDay()-1]+' '+dt.getDate()+' '+MN[dt.getMonth()]+(/-L2$/.test(ds)?' (2)':'');
       const ent=saved[ds]||{};
       return'<tr><td style="font-size:12px;color:var(--txt2);white-space:nowrap">'+lbl+'</td>'
         +'<td><input id="tpt'+i+'" value="'+esc2(ent.topic||'')+'" data-ds="'+ds+'" style="width:100%;padding:5px 8px;background:transparent;border:1px solid var(--bdr);border-radius:6px;color:var(--txt);font-size:12px;font-family:inherit;outline:none" placeholder="Topic..."></td>'
@@ -16495,9 +16502,20 @@ async function afAdmin(){
 function txtCard(id,title,val,key){
   const c=$(id);if(!c)return;
   const show=()=>{c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h4>'+E(title)+'</h4><button class="tt-lk" id="'+id+'-e">'+E(P('edit'))+'</button></div><div class="tt-tx">'+(val?E(val):'<span style="color:var(--txt3)">'+E(P('empty'))+'</span>')+'</div>';
-    $(id+'-e').onclick=edit;};
+    $(id+'-e').onclick=edit;
+    if(key==='topic'&&window.TPI&&TPI.has(PN.cls,PN.sj)){
+      const pk=()=>TPI.pick({cls:PN.cls,sj:PN.sj,ds:PN.ds,onSaved:()=>paintPn()});
+      const eb=$(id+'-e'),w=document.createElement('span');eb.parentNode.insertBefore(w,eb);
+      const pb=document.createElement('button');pb.className='tt-lk';pb.style.marginRight='12px';pb.textContent='📚 Պլանից';pb.onclick=pk;
+      w.appendChild(pb);w.appendChild(eb);
+      const tx=c.querySelector('.tt-tx');if(tx){tx.style.cursor='pointer';tx.onclick=pk;}
+    }};
   const edit=()=>{c.innerHTML='<h4>'+E(title)+'</h4><textarea class="tt-ed" id="'+id+'-t">'+E(val||'')+'</textarea><div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end"><button class="tt-btn" id="'+id+'-c">'+E(P('cancel'))+'</button><button class="tt-btn" id="'+id+'-s" style="background:var(--acc);color:#fff;border-color:var(--acc)">'+E(P('save'))+'</button></div>';
     $(id+'-c').onclick=show;
+    if(key==='topic'&&window.TPI&&TPI.has(PN.cls,PN.sj)){
+      const ta=$(id+'-t');ta.insertAdjacentHTML('beforebegin','<div style="margin:0 0 8px"><button class="tt-btn" id="'+id+'-p">📚 Ընտրել պլանից</button></div>');
+      $(id+'-p').onclick=()=>TPI.pick({cls:PN.cls,sj:PN.sj,ds:PN.ds,onSaved:()=>paintPn()});
+    }
     $(id+'-s').onclick=async()=>{
       const v=$(id+'-t').value.trim();
       if(!LI[PN.cls])LI[PN.cls]={};if(!LI[PN.cls][PN.sj])LI[PN.cls][PN.sj]={};if(!LI[PN.cls][PN.sj][PN.ds])LI[PN.cls][PN.sj][PN.ds]={};
@@ -17967,6 +17985,660 @@ window.onxOpen=function(kind){if(kind==='adm')return openAdm();if(kind==='stu')r
 })();
 </script>
 
+<script id="md-tpimp-js">
+/* ===== TPParse — թեմատիկ պլանի ֆայլերի ծրագրային ճանաչում (առանց AI) =====
+   Մուտք՝ PDF (տեքստի դիրքերով), Word/Excel (աղյուսակի ցանցով) կամ պարզ տեքստ։
+   Ելք՝ Թեմա → Դասեր → Տնային առաջադրանք + շաբաթների/դասաժամերի քանակ։ */
+(function(root){
+'use strict';
+const clean=s=>String(s==null?'':s).replace(/\u0000/g,'').replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/\s+/g,' ').trim();
+const lc=s=>clean(s).toLowerCase();
+const nkey=s=>lc(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+
+/* ---------- սյունակների վերնագրեր ---------- */
+const HK=[
+ ['hours',/^(դասաժ|ժամ\b|hours?\b|час)/i],
+ ['week',/^(շաբ|week|нед)/i],
+ ['page',/^(էջ|page|стр)/i],
+ ['hw',/^(տնային|homework|домаш|д\/з)/i],
+ ['lesson',/(ենթաթեմա|^դաս(ի)?(\s|\/|$)|^lesson|^урок)/i],
+ ['theme',/^(թեմա(ներ)?|theme|section|раздел|բաժին)$/i]
+];
+function classify(t){t=clean(t).replace(/[:.։]+$/,'');if(!t||t.length>42)return null;for(const[k,re]of HK)if(re.test(t))return k;return null;}
+
+/* ---------- PDF՝ աղյուսակի վերականգնում տեքստի դիրքերից ---------- */
+function groupLines(items,tol){
+  const arr=items.slice().sort((a,b)=>b.y-a.y||a.x-b.x);const lines=[];
+  arr.forEach(it=>{const L=lines[lines.length-1];if(L&&Math.abs(L.y-it.y)<=tol)L.items.push(it);else lines.push({y:it.y,items:[it]});});
+  return lines;
+}
+function findHeader(items){
+  const cand=items.filter(i=>!i.marker).map(i=>({it:i,k:classify(i.t)})).filter(o=>o.k);
+  let best=null;
+  cand.forEach(o=>{
+    const band=cand.filter(p=>Math.abs(p.it.y-o.it.y)<=6);
+    const keys=new Set(band.map(p=>p.k));
+    if(keys.size>=3&&(!best||keys.size>best.keys.size||(keys.size===best.keys.size&&o.it.y>best.y)))best={y:o.it.y,keys,band};
+  });
+  if(!best)return null;
+  const hs=best.band.map(p=>p.it);
+  const fs=Math.max(...hs.map(i=>i.h||7));
+  const x0=Math.min(...hs.map(i=>i.x)),x1=Math.max(...hs.map(i=>i.x+i.w));
+  let bottom=Math.min(...hs.map(i=>i.y)),top=Math.max(...hs.map(i=>i.y));
+  for(let n=0;n<4;n++){                       // վերնագրի փաթաթված մասերը («Շաբա/թ», «Դասաժ/ամ»)
+    const nx=items.filter(i=>!i.marker&&i.y<bottom-0.5&&i.y>=bottom-fs*1.5&&i.t.length<=8&&i.x>=x0-3&&i.x<=x1+3);
+    if(!nx.length)break;bottom=Math.max(...nx.map(i=>i.y));
+  }
+  // սյունակների կենտրոններ՝ ըստ բանալիների
+  const by={};
+  hs.forEach(i=>{const k=classify(i.t);(by[k]=by[k]||[]).push(i.x+i.w/2);});
+  const cols=Object.keys(by).map(k=>({key:k,cx:by[k].reduce((a,b)=>a+b,0)/by[k].length})).sort((a,b)=>a.cx-b.cx);
+  return {top,bottom,cols};
+}
+function clusterX(xs,tol){
+  xs=xs.slice().sort((a,b)=>a-b);const out=[];
+  xs.forEach(x=>{const c=out[out.length-1];if(c&&x-c.max<=tol){c.v.push(x);c.max=x;}else out.push({v:[x],max:x});});
+  return out.map(c=>({x:c.v.reduce((a,b)=>a+b,0)/c.v.length,n:c.v.length}));
+}
+function colStarts(body,cols){
+  const cl=clusterX(body.map(i=>i.x),1.6);
+  return cols.map((c,i)=>{
+    const lo=i?cols[i-1].cx:-1e9,hi=c.cx;
+    const cand=cl.filter(k=>k.x>lo+0.5&&k.x<=hi+0.5);
+    if(!cand.length)return {key:c.key,x:null};
+    let b=cand[0];cand.forEach(k=>{if(k.n>b.n)b=k;});
+    return {key:c.key,x:b.x};
+  }).filter(c=>c.x!==null);
+}
+function pdfRows(pages){
+  const rows=[],meta=[];let prev=null;
+  pages.forEach((pg,pi)=>{
+    const H=pg.h||595;
+    const items=(pg.items||[]).map(o=>{const raw=String(o.s==null?'':o.s);const t=clean(raw);return {t,x:o.x,y:o.y,w:o.w||0,h:o.h||0,marker:!t&&raw.indexOf('\u0000')>=0};}).filter(i=>i.t||i.marker);
+    let hdr=findHeader(items),starts,bottom;
+    if(hdr){bottom=hdr.bottom;}
+    else if(prev){bottom=H*0.955;}
+    else return;
+    const body=items.filter(i=>i.y<bottom-1&&i.y>H*0.045);
+    if(hdr){
+      starts=colStarts(body,hdr.cols);
+      if(starts.length<2&&prev)starts=prev;
+      if(pi===0||!prev){items.filter(i=>!i.marker&&i.y>hdr.top+2).forEach(i=>meta.push(i));}
+    }else starts=prev;
+    if(!starts||starts.length<2)return;
+    prev=starts;
+    const ord=starts.slice().sort((a,b)=>a.x-b.x);
+    const colOf=x=>{let c=ord[0];ord.forEach(s=>{if(x>=s.x-2)c=s;});return c.key;};
+    body.forEach(i=>{i.col=colOf(i.x);});
+    const lines=groupLines(body,1.2);
+    if(!lines.length)return;
+    lines.forEach((L,li)=>L.items.forEach(i=>{i.li=li;}));
+    // տողերի սահմաններ. նախ՝ «շաբաթ/դասաժամ» սյունակի նշաններով, ապա՝ ուղղահայաց բացվածքով
+    const gaps=[];for(let i=1;i<lines.length;i++)gaps.push(lines[i-1].y-lines[i].y);
+    const g0=gaps.length?Math.min(...gaps.filter(g=>g>2)):9;
+    const base=gaps.filter(g=>g>2&&g<=g0*1.2).sort((a,b)=>a-b);
+    const unit=base.length?base[Math.floor(base.length/2)]:g0;
+    const forced=lines.map(L=>L.items.some(i=>i.col==='week'||i.col==='hours'));
+    const rowOfLine=[];let r=-1;
+    lines.forEach((L,li)=>{
+      const newRow=li===0||forced[li]||(lines[li-1].y-L.y)>unit*1.3;
+      if(newRow)r++;rowOfLine.push(r);
+    });
+    const R=[];for(let i=0;i<=r;i++)R.push({});
+    lines.forEach((L,li)=>{L.items.forEach(i=>{if(!i.t)return;const c=R[rowOfLine[li]];(c[i.col]=c[i.col]||[]).push(i);});});
+    R.forEach(c=>{
+      const o={};
+      Object.keys(c).forEach(k=>{o[k]=clean(c[k].sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>i.t).join(' '));});
+      o.pageNo=pi+1;rows.push(o);
+    });
+  });
+  return {rows,meta:meta.sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>i.t).join(' ')};
+}
+
+/* ---------- Word / Excel՝ աղյուսակի ցանց ---------- */
+function detectHeader(grid){
+  for(let r=0;r<Math.min(grid.length,25);r++){
+    const map={};const row=grid[r]||[];
+    row.forEach((c,ci)=>{const k=classify(c);if(k&&map[k]===undefined)map[k]=ci;});
+    const ks=Object.keys(map);
+    if(ks.length>=3&&(map.lesson!==undefined||map.theme!==undefined))return {r,map};
+  }
+  return null;
+}
+function gridRows(grid){
+  const rows=[];const h=detectHeader(grid);if(!h)return null;
+  const m=h.map;
+  for(let r=h.r+1;r<grid.length;r++){
+    const row=(grid[r]||[]).map(clean);
+    const hk=row.map(classify).filter(Boolean);if(hk.length>=3)continue;          // կրկնվող վերնագիր
+    const o={};Object.keys(m).forEach(k=>{o[k]=row[m[k]]||'';});
+    o.pageNo=0;rows.push(o);
+  }
+  return rows;
+}
+/* HTML աղյուսակը -> ցանց (rowspan-ը կրկնօրինակվում է, colspan-ը՝ ոչ) */
+function tableToGrid(tbl){
+  const grid=[],span=[];
+  const trs=[...tbl.querySelectorAll('tr')];
+  trs.forEach((tr,ri)=>{
+    grid[ri]=grid[ri]||[];let ci=0;
+    [...tr.children].filter(c=>/^(td|th)$/i.test(c.tagName)).forEach(td=>{
+      while(span[ri]&&span[ri][ci]!==undefined){grid[ri][ci]=span[ri][ci];ci++;}
+      const txt=clean(td.textContent),rs=+td.getAttribute('rowspan')||1,cs=+td.getAttribute('colspan')||1;
+      grid[ri][ci]=txt;
+      for(let k=1;k<cs;k++)grid[ri][ci+k]='';
+      for(let k=1;k<rs;k++){span[ri+k]=span[ri+k]||[];for(let j=0;j<cs;j++)span[ri+k][ci+j]=j===0?txt:'';}
+      ci+=cs;
+    });
+    while(span[ri]&&span[ri][ci]!==undefined){grid[ri][ci]=span[ri][ci];ci++;}
+  });
+  return grid;
+}
+
+/* ---------- պարզ տեքստ (ռեզերվ) ---------- */
+function textRows(text){
+  const lines=String(text||'').split(/\r?\n/).map(clean).filter(Boolean);
+  const rows=[];let theme='';let last=null;
+  const rxTheme=/^(թեմա\s*\d*\s*[.:)\-–—]?\s*)(.+)$/i,rxLes=/^(\d{1,3})\s*[.)]\s*(.+)$/,rxHw=/^(տնային(\s+առաջադրանք)?|տնայինը)\s*[:\-–—՝։]\s*(.*)$/i;
+  lines.forEach(l=>{
+    let m;
+    if((m=l.match(rxHw))){if(last)last.hw=clean((last.hw?last.hw+' ':'')+m[3]);return;}
+    if((m=l.match(rxTheme))){theme=m[2];last=null;return;}
+    if((m=l.match(rxLes))){last={theme,lesson:m[2],hw:'',pageNo:0};rows.push(last);return;}
+    if(last&&last.hw!==undefined&&/^[\u0531-\u058f]/.test(l)&&last.hwOpen){last.hw=clean(last.hw+' '+l);}
+  });
+  return rows;
+}
+
+/* ---------- տողեր -> պլան ---------- */
+function prettyTheme(s){
+  s=clean(s);
+  const t=s.replace(/^թեմա\s*\d*\s*[.:)\-–—]?\s*(?=\S)/i,'');          // «ԹԵՄԱ » նախածանցը հանվում է, գրությունը՝ բնօրինակ
+  return t||s;
+}
+function toInt(s){const m=String(s||'').match(/\d+/);return m?parseInt(m[0],10):0;}
+function buildPlan(rows,opts){
+  opts=opts||{};
+  const topics=[];let cur=null,lastKey='';const warn=[];
+  const hasLessonCol=rows.some(r=>clean(r.lesson));
+  rows.forEach(r0=>{
+    const r=Object.assign({},r0);
+    if(!hasLessonCol&&clean(r.theme)){r.lesson=r.theme;r.theme='';}                 // միայն «Թեմա» սյունակ՝ յուրաքանչյուր տող դաս է
+    const th=clean(r.theme),ls=clean(r.lesson),hw=clean(r.hw);
+    if(!th&&!ls&&!hw)return;
+    if(th){
+      const k=nkey(th);
+      if(k&&k!==lastKey){cur=topics.find(t=>t.key===k)||null;if(!cur){cur={key:k,name:prettyTheme(th),lessons:[]};topics.push(cur);}lastKey=k;}
+    }
+    if(!ls){if(hw&&cur&&cur.lessons.length){const L=cur.lessons[cur.lessons.length-1];L.hw=clean(L.hw+' '+hw);}return;}
+    if(!cur){cur={key:'',name:opts.defaultTheme||'Ընդհանուր',lessons:[]};topics.push(cur);lastKey='';}
+    cur.lessons.push({name:ls,hw:hw,page:clean(r.page||''),w:toInt(r.week),h:toInt(r.hours)});
+  });
+  let n=0;const weekCnt={};
+  topics.forEach(t=>t.lessons.forEach(l=>{n++;l.n=n;if(l.w)weekCnt[l.w]=(weekCnt[l.w]||0)+1;}));
+  const total=n;
+  // շաբաթական դասաժամ՝ ֆայլի «շաբաթ» սյունակից (եթե թվեր կան)
+  let hpw=0;const ws=Object.keys(weekCnt);
+  if(ws.length>=3){const freq={};ws.forEach(w=>{freq[weekCnt[w]]=(freq[weekCnt[w]]||0)+1;});hpw=+Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0];}
+  const meta=opts.meta||'';
+  let mm;
+  if(!hpw&&(mm=meta.match(/շաբաթական[^\d]{0,12}(\d{1,2})/i)))hpw=+mm[1];
+  const out={topics:topics.map(t=>({name:t.name,lessons:t.lessons})),total,hoursPerWeek:hpw||0,weekNumbersInFile:ws.length>=3,warnings:warn};
+  if(!total)warn.push('Դասեր չհայտնաբերվեցին։');
+  return out;
+}
+function assignWeeks(plan,hpw){
+  hpw=Math.max(1,parseInt(hpw,10)||1);let i=0;
+  plan.topics.forEach(t=>t.lessons.forEach(l=>{if(!plan.weekNumbersInFile||!l.w){l.week=Math.floor(i/hpw)+1;l.hour=(i%hpw)+1;}else{l.week=l.w;l.hour=l.h||((i%hpw)+1);}i++;}));
+  plan.hoursPerWeek=hpw;plan.weeks=Math.ceil(plan.total/hpw);
+  return plan;
+}
+
+/* ---------- ֆայլի անվան/վերնագրի հուշումներ ---------- */
+function parseName(fn){
+  const base=String(fn||'').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim();
+  const hm=base.match(/(\d{1,3})\s*ժամ/i);
+  const hours=hm?+hm[1]:0;
+  let grade=0;const re=/(?:^|\s)(\d{1,2})(?=\s|$|[-‑])/g;let m;
+  while((m=re.exec(base))){const v=+m[1];if(v>=1&&v<=12&&!(hm&&m.index+m[0].length>=hm.index&&m.index<=hm.index+hm[0].length)){grade=v;break;}}
+  const fd=base.search(/\d/);
+  let subject=clean(fd>0?base.slice(0,fd):base).replace(/\s*թեմատիկ.*$/i,'');
+  return {subject,grade,hours};
+}
+function subjectFromTitle(meta){
+  const t=clean(meta);if(!t)return '';
+  const m=t.match(/^(.+?)\s*[-–]?\s*(ՐԴ|ԻՆ|ԵՐԴ|ՈՐԴ)?\s*ԴԱՍԱՐԱՆ/i);
+  return m?clean(m[1]).replace(/\s*[-–]\s*$/,''):'';
+}
+function sameSubject(a,b){a=nkey(a);b=nkey(b);return !!a&&!!b&&(a===b||a.includes(b)||b.includes(a));}
+
+root.TPParse={clean,nkey,classify,pdfRows,gridRows,tableToGrid,textRows,buildPlan,assignWeeks,parseName,subjectFromTitle,sameSubject,detectHeader,prettyTheme};
+if(typeof module!=='undefined'&&module.exports)module.exports=root.TPParse;
+})(typeof window!=='undefined'?window:globalThis);
+
+/* ===== TPI — թեմատիկ պլանի ֆայլի ներբեռնում, EMIS լրացում, մատյանի «Թեմա → Դաս» ընտրիչ =====
+   Առանց AI. PDF՝ pdf.js, Word՝ mammoth, Excel՝ SheetJS (բեռնվում են միայն անհրաժեշտության դեպքում)։
+   Տվյալները պահվում են գոյություն ունեցող բազայում՝ window._tp[user]['@plans'][id] և _tp[user][դասարան][առարկա]['@plan']=id */
+(function(){
+'use strict';
+const P=window.TPParse;
+if(!P)return;
+const g$=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const nk=P.nkey,cl=P.clean;
+const dm=ds=>ds?ds.slice(8,10)+'.'+ds.slice(5,7)+'.'+ds.slice(0,4)+(/-L2$/.test(ds)?' (2)':''):'—';
+const AVG_WEEKS=34;
+
+/* ---------- ոճեր ---------- */
+(function(){
+  if(g$('tpi-css'))return;
+  const s=document.createElement('style');s.id='tpi-css';
+  s.textContent='.tpi-ov{position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:14px}'
+  +'.tpi-md{background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:16px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}'
+  +'.tpi-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 10px}.tpi-hd h3{margin:0;font-size:16px;font-weight:700}'
+  +'.tpi-x{border:1px solid var(--bdr);background:var(--surf);color:var(--txt2);border-radius:8px;padding:4px 11px;cursor:pointer;font-size:16px;font-family:inherit}'
+  +'.tpi-bd{padding:4px 18px 12px;overflow:auto;flex:1;min-height:60px}.tpi-ft{padding:12px 18px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--bdr)}'
+  +'.tpi-row{display:flex;width:100%;text-align:left;gap:10px;align-items:center;justify-content:space-between;padding:11px 13px;margin:0 0 7px;background:var(--surf2);border:1px solid var(--bdr);border-radius:11px;color:var(--txt);cursor:pointer;font:inherit;font-size:13.5px}'
+  +'.tpi-row:hover{border-color:var(--acc)}.tpi-row small{color:var(--txt3);font-size:11.5px;white-space:nowrap}.tpi-row.nx{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.tpi-row.dn{opacity:.62}'
+  +'.tpi-lb{display:block;font-size:11px;font-weight:600;color:var(--txt3);margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}'
+  +'.tpi-in{width:100%;box-sizing:border-box;padding:9px 11px;background:var(--surf2);border:1px solid var(--bdr);border-radius:9px;color:var(--txt);font:inherit;font-size:13.5px;outline:none}'
+  +'.tpi-warn{margin:8px 0;padding:9px 12px;border-radius:9px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.5);font-size:12.5px;line-height:1.45}'
+  +'.tpi-ok{margin:8px 0;padding:9px 12px;border-radius:9px;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.5);font-size:12.5px}'
+  +'.tpi-err{margin:8px 0;padding:9px 12px;border-radius:9px;background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.5);font-size:12.5px}'
+  +'.tpi-det{background:var(--surf2);border:1px solid var(--bdr);border-radius:10px;margin:0 0 7px;padding:0 12px}.tpi-det summary{cursor:pointer;padding:9px 0;font-size:13px;font-weight:600}'
+  +'.tpi-det ol{margin:0 0 10px;padding-left:20px;font-size:12.5px;line-height:1.5}.tpi-det li small{display:block;color:var(--txt3)}'
+  +'.tpi-cls{display:flex;gap:8px;flex-wrap:wrap}.tpi-cls label{display:flex;gap:5px;align-items:center;font-size:13px;padding:5px 10px;border:1px solid var(--bdr);border-radius:8px;cursor:pointer}';
+  document.head.appendChild(s);
+})();
+function overlay(html,closable){
+  const o=document.createElement('div');o.className='tpi-ov';o.innerHTML='<div class="tpi-md">'+html+'</div>';
+  document.body.appendChild(o);
+  const close=()=>{if(o.parentNode)o.parentNode.removeChild(o);};
+  const x=o.querySelector('.tpi-x');if(x)x.onclick=close;
+  if(closable)o.addEventListener('mousedown',e=>{if(e.target===o)close();});
+  o.close=close;return o;
+}
+const Q=(o,sel)=>o.querySelector(sel);
+
+/* ---------- պլանի պահոց ---------- */
+function userRoot(create){
+  const u=window.CU&&CU.username;if(!u)return null;
+  if(!window._tp){if(!create)return null;window._tp={};}
+  if(!_tp[u]){if(!create)return null;_tp[u]={};}
+  return _tp[u];
+}
+function planOf(cls,sj){
+  if(!window.CU||!window._tp)return null;
+  const users=[CU.username].concat(CU.role==='admin'?Object.keys(_tp):[]);
+  for(const u of users){
+    const r=_tp[u];if(!r||typeof r!=='object'||!r[cls])continue;
+    for(const s of Object.keys(r[cls])){
+      if(s.charAt(0)==='@')continue;
+      if(!(s===sj||matchSubj(s,sj)))continue;
+      const id=r[cls][s]&&r[cls][s]['@plan'];const p=id&&r['@plans']&&r['@plans'][id];
+      if(p&&p.topics)return {plan:p,id:id,user:u,subject:s};
+    }
+  }
+  return null;
+}
+function gcPlans(r){
+  const used={};
+  Object.keys(r).forEach(c=>{if(c.charAt(0)==='@')return;const m=r[c];if(!m||typeof m!=='object')return;Object.keys(m).forEach(s=>{const id=m[s]&&m[s]['@plan'];if(id)used[id]=1;});});
+  Object.keys(r['@plans']||{}).forEach(id=>{if(!used[id])delete r['@plans'][id];});
+}
+function flat(plan){const out=[];plan.topics.forEach((t,ti)=>t.lessons.forEach((l,li)=>out.push({t:t,ti:ti,l:l,li:li})));return out;}
+function newId(){return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
+/* Արդեն գրանցված (օգտագործված) դասերը. entries՝ [{ds,topic,theme?}] ըստ ամսաթվի -> {lessonIndex:[ds,..]} */
+function usedMap(plan,entries){
+  const f=flat(plan),used={},taken={};
+  entries.slice().sort((a,b)=>a.ds<b.ds?-1:1).forEach(e=>{
+    const k=nk(e.topic);if(!k)return;
+    const th=e.theme?nk(e.theme):'';
+    let idx=-1;
+    for(let i=0;i<f.length;i++){if(taken[i])continue;if(nk(f[i].l.name)!==k)continue;if(th&&nk(f[i].t.name)!==th)continue;idx=i;break;}
+    if(idx<0&&th){for(let i=0;i<f.length;i++){if(taken[i])continue;if(nk(f[i].l.name)===k){idx=i;break;}}}
+    if(idx>=0){taken[idx]=1;(used[idx]=used[idx]||[]).push(e.ds);}
+  });
+  return used;
+}
+/* ---------- պահպանում և ստուգում ---------- */
+async function saveAndVerify(check){
+  sLoad('Saving...');
+  try{await svGrades();}catch(e){hLoad();return {ok:false,msg:'Պահպանումը չհաջողվեց՝ '+(e&&e.message||e)};}
+  let res;
+  try{const g=await bGet(BG);res=check(g||{})?{ok:true}:{ok:false,msg:'Պահպանված տվյալները սերվերում չեն համընկնում սպասվածին։'};}
+  catch(e){res={ok:false,msg:'Տվյալները գրվեցին, բայց ստուգումը չհաջողվեց՝ '+(e&&e.message||e)};}
+  hLoad();if(res.ok)try{flash();}catch(e){}
+  return res;
+}
+
+/* ---------- ֆայլերի ընթերցիչներ ---------- */
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});}
+async function loadAny(urls,test){if(test())return;let err=null;for(const u of urls){try{await loadScript(u);if(test())return;}catch(e){err=e;}}throw err||new Error('Գրադարանը չբեռնվեց');}
+async function readPdf(file){
+  const V='3.11.174';
+  await loadAny(['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+V+'/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@'+V+'/build/pdf.min.js'],()=>!!window.pdfjsLib);
+  if(!window.__tpiWorker){
+    const WRK=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+V+'/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@'+V+'/build/pdf.worker.min.js'];
+    for(const u of WRK){try{const r=await fetch(u);if(!r.ok)continue;window.__tpiWorker=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}));break;}catch(e){}}
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc=window.__tpiWorker||('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+V+'/pdf.worker.min.js');
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const pages=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const pg=await doc.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+    pages.push({w:vp.width,h:vp.height,items:tc.items.filter(i=>i.str!=='').map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||0}))});
+  }
+  let r=P.pdfRows(pages),rows=r&&r.rows||[];
+  if(rows.length<2){      // ռեզերվ՝ սովորական տեքստային վերլուծություն
+    const txt=pages.map(pg=>{const L={};pg.items.forEach(i=>{const k=Math.round(i.y/3);(L[k]=L[k]||[]).push(i);});return Object.keys(L).sort((a,b)=>b-a).map(k=>L[k].sort((a,b)=>a.x-b.x).map(i=>cl(i.s)).join(' ')).join('\n');}).join('\n');
+    rows=P.textRows(txt);r={rows:rows,meta:r&&r.meta||''};
+  }
+  return {rows:rows,meta:r.meta||''};
+}
+async function readDocx(file){
+  await loadAny(['https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js','https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js'],()=>!!window.mammoth);
+  const ab=await file.arrayBuffer();
+  const res=await mammoth.convertToHtml({arrayBuffer:ab});
+  const doc=new DOMParser().parseFromString(res.value,'text/html');
+  let rows=[];
+  [...doc.querySelectorAll('table')].forEach(t=>{const g=P.gridRows(P.tableToGrid(t));if(g)rows=rows.concat(g);});
+  const meta=cl([...doc.querySelectorAll('p,h1,h2,h3')].filter(e=>!e.closest('table')).slice(0,8).map(e=>e.textContent).join(' '));
+  if(rows.length<2){const raw=await mammoth.extractRawText({arrayBuffer:ab});rows=P.textRows(raw.value);}
+  return {rows:rows,meta:meta};
+}
+async function readXlsx(file){
+  await loadAny(['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],()=>!!window.XLSX);
+  const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array'});
+  let best=[],meta='';
+  wb.SheetNames.forEach(n=>{
+    const ws=wb.Sheets[n];const g=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+    (ws['!merges']||[]).forEach(m=>{if(m.e.c===m.s.c&&m.e.r>m.s.r&&g[m.s.r]){const v=g[m.s.r][m.s.c];for(let r=m.s.r+1;r<=m.e.r;r++){g[r]=g[r]||[];g[r][m.s.c]=v;}}});
+    const rows=P.gridRows(g);
+    if(rows&&rows.length>best.length){best=rows;const h=P.detectHeader(g);meta=cl(g.slice(0,h?h.r:0).map(r=>r.join(' ')).join(' '));}
+  });
+  return {rows:best,meta:meta};
+}
+async function readAny(file){
+  const n=file.name.toLowerCase();
+  if(/\.pdf$/.test(n))return readPdf(file);
+  if(/\.docx$/.test(n))return readDocx(file);
+  if(/\.(xlsx|xls|csv)$/.test(n))return readXlsx(file);
+  if(/\.txt$/.test(n))return {rows:P.textRows(await file.text()),meta:''};
+  if(/\.doc$/.test(n))throw new Error('.doc ձևաչափը չի աջակցվում. պահպանեք Word-ում որպես .docx');
+  throw new Error('Չաջակցվող ֆայլ։ Օգտագործեք PDF, Word (.docx) կամ Excel (.xlsx)։');
+}
+
+/* ---------- Թեմատիկ պլանի էջ. ներբեռնման քարտ ---------- */
+function cardHtml(){
+  return '<div class="cd" id="tpi-card" style="margin-bottom:14px"><div style="padding:14px 16px">'
+   +'<div style="font-weight:700;margin-bottom:4px">📥 Թեմատիկ պլանի ֆայլ</div>'
+   +'<div style="font-size:12px;color:var(--txt2);margin-bottom:10px;line-height:1.5">Ներբեռնեք PDF, Word կամ Excel ֆայլը. համակարգը ինքնաբերաբար կճանաչի թեմաները, դասերը, տնային առաջադրանքները, շաբաթների և դասաժամերի քանակը։</div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+   +'<label class="btn bp2" style="cursor:pointer;margin:0">📎 Ընտրել ֆայլ<input type="file" id="tpi-file" accept=".pdf,.docx,.xlsx,.xls,.csv,.txt" style="display:none" onchange="TPI.onFile(this)"></label>'
+   +'<button class="btn bg2" id="tpi-fillbtn" onclick="TPI.fill()" style="display:none">📋 Լրացնել թեմատիկ պլանը</button>'
+   +'<span id="tpi-info" style="font-size:12px;color:var(--txt2)"></span></div></div></div>';
+}
+function refreshCard(cls,sj){
+  const info=g$('tpi-info'),fb=g$('tpi-fillbtn');if(!info)return;
+  cls=cls||(g$('tpcl')&&g$('tpcl').value)||'';sj=sj||(g$('tpsj')&&g$('tpsj').value)||'';
+  const f=cls&&sj?planOf(cls,sj):null;
+  if(f){const n=flat(f.plan).length;info.textContent='Պահպանված պլան՝ '+f.plan.topics.length+' թեմա, '+n+' դաս'+(f.plan.weeks?' · '+f.plan.weeks+' շաբաթ':'');if(fb)fb.style.display='';}
+  else{info.textContent=cls?'Այս դասարանի/առարկայի համար պլան դեռ չկա։':'';if(fb)fb.style.display='none';}
+}
+
+/* ---------- Ֆայլի ճանաչում + նախադիտում ---------- */
+async function onFile(inp){
+  const file=inp.files&&inp.files[0];inp.value='';if(!file)return;
+  sLoad('Ֆայլը ճանաչվում է…');
+  let parsed;
+  try{parsed=await readAny(file);}catch(e){hLoad();alert('❌ '+(e&&e.message||e));return;}
+  hLoad();
+  const plan=P.buildPlan(parsed.rows,{meta:parsed.meta});
+  if(!plan.total){alert('Ֆայլում դասեր չհայտնաբերվեցին։ Ստուգեք, որ աղյուսակն ունի «Թեմա», «Դաս/ենթաթեմա», «Տնային առաջադրանք» սյունակները։');return;}
+  openPreview(file,plan,parsed.meta);
+}
+function myClasses(){return window.CU&&CU.role==='admin'?Object.keys((window.DB&&DB.classes)||{}):((window.CU&&CU.classes)||[]);}
+function mySubjects(){
+  if(CU.role==='admin'){const s={};Object.keys(DB.users||{}).forEach(k=>{const u=DB.users[k];if(u&&u.role==='teacher')String(u.subject||'').split('&').forEach(x=>{x=x.trim();if(x)s[x]=1;});});return Object.keys(s);}
+  return subjs();
+}
+function openPreview(file,plan,meta){
+  const nm=P.parseName(file.name);
+  const subjHint=P.subjectFromTitle(meta)||nm.subject;
+  const subs=mySubjects();
+  let subj=subs.find(s=>P.sameSubject(s,subjHint))||subs.find(s=>P.sameSubject(s,nm.subject))||subs[0]||'';
+  const hpw0=plan.hoursPerWeek||Math.max(1,Math.round((nm.hours||plan.total)/AVG_WEEKS));
+  const warns=[];
+  if(nm.hours&&nm.hours!==plan.total)warns.push('Ֆայլի անվան մեջ նշված է '+nm.hours+' ժամ, իսկ ճանաչվեց '+plan.total+' դաս։ Ստուգեք ցանկը։');
+  if(!plan.weekNumbersInFile)warns.push('Ֆայլում շաբաթի/դասաժամի թվեր չկան (կամ չեն ընթերցվում)՝ շաբաթները հաշվարկվում են դասերի քանակից և «շաբաթական դասաժամ»-ից։');
+  if(subjHint&&subs.length&&!subs.some(s=>P.sameSubject(s,subjHint)))warns.push('Ֆայլի առարկան («'+E(subjHint)+'») չի համընկնում ձեր առարկաների հետ. ընտրեք ճիշտը։');
+  const clsHtml=()=>{
+    const sj=Q(o,'#tpi-sj')?Q(o,'#tpi-sj').value:subj;
+    return myClasses().map(c=>{
+      const teaches=CU.role==='admin'||subjsForClass(c).some(s=>P.sameSubject(s,sj));
+      const gm=nm.grade&&new RegExp('^0*'+nm.grade+'(?!\\d)').test(String(c).trim());
+      return '<label><input type="checkbox" class="tpi-c" value="'+E(c)+'"'+((teaches&&gm)?' checked':'')+(teaches?'':' disabled')+'>'+E(c)+'</label>';
+    }).join('')||'<span style="font-size:12px;color:var(--txt3)">Դասարաններ չկան</span>';
+  };
+  const o=overlay('<div class="tpi-hd"><h3>📥 Ճանաչված թեմատիկ պլան</h3><button class="tpi-x">×</button></div><div class="tpi-bd" id="tpi-bd"></div><div class="tpi-ft" id="tpi-ft"></div>',false);
+  const th=plan.topics.map((t,i)=>'<details class="tpi-det"><summary>'+(i+1)+'. '+E(t.name)+' <small style="font-weight:400;color:var(--txt3)">— '+t.lessons.length+' դաս</small></summary><ol start="'+t.lessons[0].n+'">'
+    +t.lessons.map(l=>'<li>'+E(l.name)+(l.hw?'<small>🏠 '+E(l.hw)+'</small>':'<small>🏠 —</small>')+'</li>').join('')+'</ol></details>').join('');
+  Q(o,'#tpi-bd').innerHTML='<div style="font-size:12.5px;color:var(--txt2);margin-bottom:6px">📄 '+E(file.name)+'</div>'
+   +'<div class="tpi-ok">✓ Ճանաչվեց՝ <b>'+plan.topics.length+'</b> թեմա, <b>'+plan.total+'</b> դաս (դասաժամ)</div>'
+   +warns.map(w=>'<div class="tpi-warn">⚠ '+w+'</div>').join('')
+   +'<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><label class="tpi-lb">Առարկա</label><select class="tpi-in" id="tpi-sj">'+subs.map(s=>'<option'+(s===subj?' selected':'')+'>'+E(s)+'</option>').join('')+'</select></div>'
+   +'<div style="width:170px"><label class="tpi-lb">Շաբաթական դասաժամ</label><input class="tpi-in" id="tpi-hpw" type="number" min="1" max="12" value="'+hpw0+'"></div>'
+   +'<div style="width:170px"><label class="tpi-lb">Ուսումնական շաբաթ</label><div class="tpi-in" id="tpi-wk" style="background:transparent">—</div></div></div>'
+   +'<label class="tpi-lb">Դասարան(ներ), որոնց կիրառել</label><div class="tpi-cls" id="tpi-cls"></div>'
+   +'<label class="tpi-lb">Եթե պլանն արդեն կա</label><div style="font-size:13px;line-height:1.7"><label style="display:block;cursor:pointer"><input type="radio" name="tpi-mode" value="merge" checked> Ավելացնել միայն նոր թեմաները/դասերը (եղածը չի փոխվում)</label>'
+   +'<label style="display:block;cursor:pointer"><input type="radio" name="tpi-mode" value="replace"> Փոխարինել ամբողջ պլանը (թույլատրում եմ)</label></div>'
+   +'<label class="tpi-lb">Թեմաներ → դասեր → տնային առաջադրանք</label>'+th+'<div id="tpi-res"></div>';
+  const upd=()=>{const h=Math.max(1,parseInt(Q(o,'#tpi-hpw').value,10)||1);Q(o,'#tpi-wk').textContent=Math.ceil(plan.total/h)+' շաբաթ ('+plan.total+' դաս ÷ '+h+')';};
+  const rc=()=>{Q(o,'#tpi-cls').innerHTML=clsHtml();};
+  Q(o,'#tpi-hpw').oninput=upd;Q(o,'#tpi-sj').onchange=rc;upd();rc();
+  Q(o,'#tpi-ft').innerHTML='<button class="btn bp2" id="tpi-save">💾 Պահպանել պլանը</button><button class="btn bg2" id="tpi-cancel">Փակել</button>';
+  Q(o,'#tpi-cancel').onclick=o.close;
+  Q(o,'#tpi-save').onclick=async()=>{
+    const res=Q(o,'#tpi-res'),sj=Q(o,'#tpi-sj').value;
+    const classes=[...o.querySelectorAll('.tpi-c:checked')].map(i=>i.value);
+    if(!sj){res.innerHTML='<div class="tpi-err">Ընտրեք առարկան։</div>';return;}
+    if(!classes.length){res.innerHTML='<div class="tpi-err">Նշեք առնվազն մեկ դասարան։</div>';return;}
+    const mode=(o.querySelector('input[name=tpi-mode]:checked')||{}).value||'merge';
+    const hpw=Math.max(1,parseInt(Q(o,'#tpi-hpw').value,10)||1);
+    const r=await storePlan(plan,classes,sj,mode,hpw,file.name);
+    if(r.cancel)return;
+    res.innerHTML=r.ok?'<div class="tpi-ok">✅ Պլանը պահպանվեց և ստուգվեց ('+r.msg+')։</div>':'<div class="tpi-err">❌ '+E(r.msg)+'</div>';
+    if(r.ok){
+      Q(o,'#tpi-save').style.display='none';
+      Q(o,'#tpi-ft').insertAdjacentHTML('afterbegin','<button class="btn bp2" id="tpi-go">📋 Լրացնել թեմատիկ պլանը (EMIS)</button>');
+      Q(o,'#tpi-go').onclick=()=>{o.close();syncSelects(classes[0],sj);openFill(classes[0],sj);};
+      refreshCard(classes[0],sj);
+    }
+  };
+}
+function syncSelects(cls,sj){
+  try{const c=g$('tpcl');if(c&&c.value!==cls){c.value=cls;if(typeof onTPClassChange==='function')onTPClassChange();}
+    const s=g$('tpsj');if(s&&sj)s.value=sj;if(typeof rfTP==='function')rfTP();}catch(e){}
+}
+function mergePlan(base,add){
+  const out=JSON.parse(JSON.stringify(base));let addedT=0,addedL=0;
+  add.topics.forEach(t=>{
+    const ex=out.topics.find(x=>nk(x.name)===nk(t.name));
+    if(!ex){out.topics.push(JSON.parse(JSON.stringify(t)));addedT++;addedL+=t.lessons.length;return;}
+    t.lessons.forEach(l=>{if(!ex.lessons.some(y=>nk(y.name)===nk(l.name)&&nk(y.hw)===nk(l.hw))){ex.lessons.push(JSON.parse(JSON.stringify(l)));addedL++;}});
+  });
+  return {plan:out,addedT:addedT,addedL:addedL};
+}
+function finalize(plan,hpw,srcName){
+  let n=0;plan.topics.forEach(t=>t.lessons.forEach(l=>{n++;l.n=n;}));
+  plan.total=n;plan.weekNumbersInFile=false;
+  P.assignWeeks(plan,hpw);
+  plan.src=srcName;plan.at=new Date().toISOString().slice(0,10);
+  plan.topics.forEach(t=>t.lessons.forEach(l=>{delete l.w;delete l.h;}));
+  return plan;
+}
+async function storePlan(plan,classes,sj,mode,hpw,srcName){
+  const r=userRoot(true);if(!r)return {ok:false,msg:'Օգտատերը չի որոշվել։'};
+  r['@plans']=r['@plans']||{};
+  const groups={};                    // նույն հին պլանն ունեցող դասարանները կիսում են մեկ նոր պլան
+  classes.forEach(c=>{const cur=r[c]&&r[c][sj]&&r[c][sj]['@plan']||'';(groups[cur]=groups[cur]||[]).push(c);});
+  const hasOld=Object.keys(groups).some(k=>k&&r['@plans'][k]);
+  if(mode==='replace'&&hasOld&&!confirm('Փոխարինե՞լ արդեն պահպանված պլանը։ Հին պլանը կջնջվի։'))return {cancel:true};
+  const made=[];let summary='';
+  Object.keys(groups).forEach(oldId=>{
+    const old=oldId&&r['@plans'][oldId];
+    let np,note;
+    if(old&&mode==='merge'){const m=mergePlan(old,plan);np=finalize(m.plan,hpw,srcName);note='նոր թեմա՝ '+m.addedT+', նոր դաս՝ '+m.addedL;}
+    else{np=finalize(JSON.parse(JSON.stringify(plan)),hpw,srcName);note=np.topics.length+' թեմա, '+np.total+' դաս';}
+    const id=newId();r['@plans'][id]=np;
+    groups[oldId].forEach(c=>{if(!r[c])r[c]={};if(!r[c][sj])r[c][sj]={};r[c][sj]['@plan']=id;});
+    made.push({id:id,np:np,classes:groups[oldId]});summary=note;
+  });
+  gcPlans(r);
+  const res=await saveAndVerify(g=>{
+    const rr=g.thematic&&g.thematic[CU.username];if(!rr||!rr['@plans'])return false;
+    return made.every(m=>{const p=rr['@plans'][m.id];return p&&p.total===m.np.total&&m.classes.every(c=>rr[c]&&rr[c][sj]&&rr[c][sj]['@plan']===m.id);});
+  });
+  if(!res.ok)return res;
+  return {ok:true,msg:summary+' · '+classes.join(', ')};
+}
+
+/* ---------- EMIS թեմատիկ պլանի լրացում ---------- */
+function slotsFor(cls,sj){
+  const DK={1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri'},out=[];
+  getMonths(curAY()).forEach(m=>{
+    getWeeks(m.v).forEach(wk=>wk.days.forEach(day=>{
+      const dk=DK[day.getDay()];if(!dk)return;
+      const w=scWk(cls,wkStart(day));
+      const sched=(w&&w[dk])||(Array.isArray(SC[cls]&&SC[cls][dk])?SC[cls][dk]:[])||[];
+      const n=sched.filter(l=>matchSubj(l.sub,sj)).length;
+      const ds=d2s(day);
+      if(n>=1)out.push(ds);if(n>=2)out.push(ds+'-L2');
+    }));
+  });
+  return out;
+}
+function tpEntries(cls,sj){
+  const r=window._tp&&_tp[CU.username];return (r&&r[cls]&&r[cls][sj])||{};
+}
+function planAssign(f,saved,slots,startDs,startNo,overwrite){
+  const lessons=flat(f.plan);
+  const ent=Object.keys(saved).filter(k=>k.charAt(0)!=='@'&&saved[k]&&cl(saved[k].topic)).map(k=>({ds:k,topic:saved[k].topic,theme:String(saved[k].goal||'').replace(/^Թեմա՝\s*/,'')}));
+  const matched=overwrite?{}:usedMap(f.plan,ent);
+  const skip={};Object.keys(matched).forEach(i=>{skip[i]=1;});
+  const out=[];let li=Math.max(0,(startNo||1)-1),kept=0;
+  for(const ds of slots){
+    if(startDs&&ds.slice(0,10)<startDs)continue;
+    const ex=saved[ds];
+    if(!overwrite&&ex&&cl(ex.topic)){kept++;continue;}
+    while(li<lessons.length&&skip[li])li++;
+    if(li>=lessons.length)break;
+    out.push({ds:ds,item:lessons[li]});li++;
+  }
+  return {out:out,kept:kept,left:Math.max(0,lessons.length-li),total:lessons.length};
+}
+function openFill(cls,sj){
+  cls=cls||(g$('tpcl')&&g$('tpcl').value);sj=sj||(g$('tpsj')&&g$('tpsj').value);
+  const f=planOf(cls,sj);if(!f){alert('Այս դասարանի և առարկայի համար թեմատիկ պլան չկա։ Նախ ներբեռնեք ֆայլը։');return;}
+  const slots=slotsFor(cls,sj);
+  if(!slots.length){alert('Այս դասարանի/առարկայի համար դասացուցակում դասեր չկան։ Նախ լրացրեք դասացուցակը (Admin → Schedule)։');return;}
+  const first=slots[0].slice(0,10);
+  const o=overlay('<div class="tpi-hd"><h3>📋 Թեմատիկ պլանի լրացում (EMIS)</h3><button class="tpi-x">×</button></div><div class="tpi-bd" id="tpi-bd"></div><div class="tpi-ft" id="tpi-ft"></div>',false);
+  Q(o,'#tpi-bd').innerHTML='<div style="font-size:13px;color:var(--txt2)">'+E(cls)+' · '+E(sj)+' · '+f.plan.topics.length+' թեմա, '+f.plan.total+' դաս</div>'
+   +'<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:170px"><label class="tpi-lb">Սկսել ամսաթվից</label><input class="tpi-in" type="date" id="tpf-d" value="'+first+'"></div>'
+   +'<div style="width:170px"><label class="tpi-lb">Սկսել դաս №</label><input class="tpi-in" type="number" min="1" id="tpf-n" value="1"></div></div>'
+   +'<label style="display:block;margin-top:12px;font-size:13px;cursor:pointer"><input type="checkbox" id="tpf-ow"> Թույլատրում եմ վերագրել արդեն լրացված ամսաթվերը</label>'
+   +'<div id="tpf-pv" style="margin-top:10px"></div><div id="tpi-res"></div>';
+  const calc=()=>planAssign(f,tpEntries(cls,sj),slots,Q(o,'#tpf-d').value,parseInt(Q(o,'#tpf-n').value,10)||1,Q(o,'#tpf-ow').checked);
+  const pv=()=>{
+    const r=calc(),a=r.out;
+    Q(o,'#tpf-pv').innerHTML=a.length?'<div class="tpi-ok">Կլրացվի՝ <b>'+a.length+'</b> դաս ('+dm(a[0].ds)+' → '+dm(a[a.length-1].ds)+')'+(r.kept?' · արդեն լրացված՝ '+r.kept+' ամսաթիվ կմնա անփոփոխ':'')+(r.left?' · պլանում կմնան չտեղավորված՝ '+r.left+' դաս':'')+'</div>'
+      +'<div style="font-size:12px;color:var(--txt2);line-height:1.6">'+a.slice(0,4).map(x=>dm(x.ds)+' — '+E(x.item.l.name)).join('<br>')+(a.length>4?'<br>…':'')+'</div>'
+      :'<div class="tpi-warn">Լրացնելու ազատ ամսաթիվ կամ դաս չկա։</div>';
+    Q(o,'#tpf-go').disabled=!a.length;
+  };
+  Q(o,'#tpi-ft').innerHTML='<button class="btn bp2" id="tpf-go">✓ Լրացնել և պահպանել</button><button class="btn bg2" id="tpi-cancel">Փակել</button>';
+  Q(o,'#tpi-cancel').onclick=o.close;
+  ['#tpf-d','#tpf-n','#tpf-ow'].forEach(s=>{Q(o,s).onchange=pv;Q(o,s).oninput=pv;});pv();
+  Q(o,'#tpf-go').onclick=async()=>{
+    const r=calc();if(!r.out.length)return;
+    const root=userRoot(true);if(!root[cls])root[cls]={};if(!root[cls][sj])root[cls][sj]={};
+    const map=root[cls][sj];
+    r.out.forEach(x=>{const ex=map[x.ds]||{};
+      map[x.ds]={topic:x.item.l.name,goal:(cl(ex.goal)&&!Q(o,'#tpf-ow').checked)?ex.goal:('Թեմա՝ '+x.item.t.name),homework:(cl(ex.homework)&&!Q(o,'#tpf-ow').checked)?ex.homework:(x.item.l.hw||'')};});
+    const res=await saveAndVerify(g=>{const m=g.thematic&&g.thematic[CU.username]&&g.thematic[CU.username][cls]&&g.thematic[CU.username][cls][sj];return !!m&&r.out.every(x=>m[x.ds]&&m[x.ds].topic===x.item.l.name);});
+    Q(o,'#tpi-res').innerHTML=res.ok?'<div class="tpi-ok">✅ Լրացվեց և ստուգվեց՝ '+r.out.length+' դաս։</div>':'<div class="tpi-err">❌ '+E(res.msg)+'</div>';
+    if(res.ok){try{if(typeof rfTP==='function')rfTP();}catch(e){}Q(o,'#tpf-go').style.display='none';}
+  };
+}
+
+/* ---------- Մատյան. «Դասի թեմա» -> Թեմա -> Դաս -> (թեմա + տնային) ---------- */
+function pick(opt){
+  const cls=opt.cls,sj=opt.sj,ds=opt.ds;
+  const f=planOf(cls,sj);
+  if(!f){alert('Այս դասարանի և առարկայի համար թեմատիկ պլան չկա։ Այն կարող եք ներբեռնել «Թեմատիկ պլան» էջից։');return;}
+  const plan=f.plan,all=flat(plan);
+  const li=(LI[cls]&&LI[cls][sj])||{};
+  const entries=Object.keys(li).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&li[d]&&cl(li[d].topic)).map(d=>({ds:d,topic:li[d].topic}));
+  const used=usedMap(plan,entries);
+  let nextIdx=all.findIndex((x,i)=>!used[i]);
+  const o=overlay('<div class="tpi-hd"><h3 id="tpk-t">📚 Թեմաներ</h3><button class="tpi-x">×</button></div><div class="tpi-bd" id="tpi-bd"></div><div class="tpi-ft" id="tpi-ft"></div>',true);
+  const body=Q(o,'#tpi-bd'),ft=Q(o,'#tpi-ft'),title=Q(o,'#tpk-t');
+  const foot=h=>{ft.innerHTML=h;};
+  function themes(){
+    title.textContent='📚 Թեմաներ · '+dm(ds);
+    body.innerHTML=(nextIdx>=0?'<button class="tpi-row nx" data-nx="1"><span>▶ Հաջորդ դասը՝ <b>'+E(all[nextIdx].l.name)+'</b></span><small>'+E(all[nextIdx].t.name.slice(0,28))+'</small></button>':'')
+      +plan.topics.map((t,i)=>{
+        const d=all.filter((x,k)=>x.ti===i&&used[k]).length;
+        return '<button class="tpi-row'+(d===t.lessons.length?' dn':'')+'" data-t="'+i+'"><span><b>'+(i+1)+'.</b> '+E(t.name)+'</span><small>'+t.lessons.length+' դաս'+(d?' · անցած՝ '+d:'')+'</small></button>';}).join('');
+    foot('<span style="font-size:12px;color:var(--txt3)">Ընտրեք թեման, ապա դասը</span>');
+    body.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>lessons(+b.dataset.t));
+    const nx=Q(body,'[data-nx]');if(nx)nx.onclick=()=>review(nextIdx);
+  }
+  function lessons(ti){
+    const t=plan.topics[ti];
+    title.textContent=(ti+1)+'. '+t.name;
+    body.innerHTML=t.lessons.map((l,k)=>{
+      const gi=all.findIndex(x=>x.ti===ti&&x.li===k),u=used[gi];
+      return '<button class="tpi-row'+(gi===nextIdx?' nx':'')+(u?' dn':'')+'" data-g="'+gi+'"><span><b>'+l.n+'.</b> '+E(l.name)+(l.hw?'<br><small style="white-space:normal">🏠 '+E(l.hw)+'</small>':'')+'</span><small>'+(u?'✓ '+u.map(dm).join(', '):(gi===nextIdx?'▶ հաջորդը':''))+'</small></button>';}).join('');
+    foot('<button class="btn bg2" id="tpk-b">← Թեմաներ</button>');
+    Q(o,'#tpk-b').onclick=themes;
+    body.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>review(+b.dataset.g));
+  }
+  function review(gi){
+    const x=all[gi],cur=(LI[cls]&&LI[cls][sj]&&LI[cls][sj][ds])||{};
+    title.textContent='✏️ '+dm(ds)+' · դաս '+x.l.n;
+    const chg=(cl(cur.topic)&&nk(cur.topic)!==nk(x.l.name))||(cl(cur.homework)&&cl(x.l.hw)&&nk(cur.homework)!==nk(x.l.hw));
+    body.innerHTML=(chg?'<div class="tpi-warn">⚠ Այս ամսաթվի համար արդեն գրանցված է՝ «'+E(cur.topic||'')+'»'+(cur.homework?' / տնային՝ «'+E(cur.homework)+'»':'')+'։ Պահպանելիս կհարցնենք՝ փոխարինե՞լ։</div>':'')
+      +(used[gi]&&used[gi].some(d=>d!==ds)?'<div class="tpi-warn">⚠ Այս դասը արդեն գրանցված է՝ '+used[gi].filter(d=>d!==ds).map(dm).join(', ')+'։</div>':'')
+      +'<div style="font-size:12px;color:var(--txt3)">Թեմա՝ '+E(x.t.name)+'</div>'
+      +'<label class="tpi-lb">Դասի թեմա</label><textarea class="tpi-in" id="tpk-topic" rows="2">'+E(x.l.name)+'</textarea>'
+      +'<label class="tpi-lb">Տնային առաջադրանք</label><textarea class="tpi-in" id="tpk-hw" rows="3">'+E(x.l.hw||'')+'</textarea><div id="tpi-res"></div>';
+    foot('<button class="btn bp2" id="tpk-s">💾 Պահպանել</button><button class="btn bg2" id="tpk-b">← Դասեր</button>');
+    Q(o,'#tpk-b').onclick=()=>lessons(x.ti);
+    Q(o,'#tpk-s').onclick=async()=>{
+      const tv=cl(Q(o,'#tpk-topic').value),hv=cl(Q(o,'#tpk-hw').value),res=Q(o,'#tpi-res');
+      if(!tv){res.innerHTML='<div class="tpi-err">Դասի թեման դատարկ է։</div>';return;}
+      const ex=(LI[cls]&&LI[cls][sj]&&LI[cls][sj][ds])||{};
+      const dif=(cl(ex.topic)&&nk(ex.topic)!==nk(tv))||(cl(ex.homework)&&hv&&nk(ex.homework)!==nk(hv));
+      if(dif&&!confirm('Այս ամսաթվի համար արդեն կան տվյալներ։ Փոխարինե՞լ։'))return;
+      const dup=(used[gi]||[]).filter(d=>d!==ds);
+      if(dup.length&&!confirm('Այս դասը արդեն գրանցված է՝ '+dup.map(dm).join(', ')+'։ Կրկնե՞լ։'))return;
+      if(!LI[cls])LI[cls]={};if(!LI[cls][sj])LI[cls][sj]={};if(!LI[cls][sj][ds])LI[cls][sj][ds]={};
+      LI[cls][sj][ds].topic=tv;if(hv)LI[cls][sj][ds].homework=hv;
+      const r=await saveAndVerify(g=>{const e=g.lessonInfo&&g.lessonInfo[cls]&&g.lessonInfo[cls][sj]&&g.lessonInfo[cls][sj][ds];return !!e&&e.topic===tv&&(!hv||e.homework===hv);});
+      res.innerHTML=r.ok?'<div class="tpi-ok">✅ Պահպանվեց և ստուգվեց՝ թեման և տնային առաջադրանքը։</div>':'<div class="tpi-err">❌ '+E(r.msg)+'</div>';
+      if(r.ok){setTimeout(()=>{o.close();if(opt.onSaved)opt.onSaved();},700);}
+    };
+  }
+  themes();
+}
+
+window.TPI={has:(c,s)=>!!planOf(c,s),plan:planOf,pick:pick,fill:()=>openFill(),openFill:openFill,onFile:onFile,cardHtml:cardHtml,refreshCard:refreshCard,_slots:slotsFor,_assign:planAssign,_usedMap:usedMap};
+})();
+
+</script>
 </body>
 </html>
 

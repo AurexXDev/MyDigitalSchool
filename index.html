@@ -18489,6 +18489,226 @@ window.TPI={has:()=>{try{return !!CU&&CU.role==='teacher';}catch(e){return false
 })();
 
 </script>
+<script id="md-ny-js">
+/* ===== 🎄 Ամանորյա թեմատիկա (md-ny) =====
+   Միայն դեկոր. գործող դիզայնն ու ֆունկցիաները չեն փոխվում։ Միացվում է ինքնաբերաբար դեկտեմբերի 1-ից հունվարի 14-ը,
+   կարելի է անջատել/միացնել 🎄 կոճակով (հիշվում է)։ Հարգում է «նվազեցված շարժում» (prefers-reduced-motion) կարգավորումը։ */
+(function(){
+'use strict';
+if(window.__mdNY)return;window.__mdNY=1;
+const LS='mdNY',D=document;
+const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const season=()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=14);};
+let pref=null;try{pref=localStorage.getItem(LS);}catch(e){}
+let on=pref==='on'?true:pref==='off'?false:(season()&&!rm);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const COL=['#ff3b4e','#ffc83d','#35d07f','#4cc3ff','#ff7bd5','#ffffff'];
+
+/* ---------- ոճեր ---------- */
+const css=D.createElement('style');css.id='md-ny-css';
+css.textContent=`
+#ny-snow,#ny-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ny-snow{z-index:9989}#ny-fx{z-index:9996}
+#ny-gl{position:fixed;left:0;right:0;top:0;height:46px;z-index:9990;pointer-events:none;overflow:hidden}
+#ny-gl svg{position:absolute;left:0;top:0;width:100%;height:46px}
+.ny-b{position:absolute;width:9px;height:14px;margin-left:-4.5px;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;animation:ny-tw 1.6s ease-in-out infinite}
+.ny-b::before{content:"";position:absolute;left:1.5px;top:-4px;width:6px;height:5px;background:#3b3b46;border-radius:1px}
+@keyframes ny-tw{0%,100%{opacity:1;filter:brightness(1.35)}50%{opacity:.32;filter:brightness(.8)}}
+.ny-hat{position:absolute;width:74%;height:auto;top:-36%;left:-16%;transform:rotate(-16deg);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+#ny-sl{position:fixed;top:64px;left:0;z-index:9991;pointer-events:none;font-size:34px;white-space:nowrap;will-change:transform;display:none;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+#ny-sl.go{display:block;animation:ny-fly 15s linear forwards}
+@keyframes ny-fly{0%{transform:translate(-260px,0)}25%{transform:translate(25vw,-12px)}50%{transform:translate(50vw,10px)}75%{transform:translate(75vw,-10px)}100%{transform:translate(calc(100vw + 40px),6px)}}
+#ny-box{margin:10px 0 2px}
+.ny-cd{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 10px 7px;border-radius:12px;background:linear-gradient(120deg,#c8102e 0%,#d8334a 40%,#1b8a4b 100%);color:#fff;cursor:pointer;user-select:none;box-shadow:0 4px 14px rgba(200,16,46,.35);position:relative;overflow:hidden;font-family:inherit}
+.ny-cd::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);animation:ny-sh 4.5s ease-in-out infinite}
+@keyframes ny-sh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.ny-cd small{font-size:10.5px;opacity:.92;letter-spacing:.02em}.ny-cd b{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ny-row{display:flex;gap:6px;margin-top:6px;justify-content:center}
+.ny-btn{flex:1;background:rgba(127,127,127,.18);border:1px solid rgba(127,127,127,.38);color:inherit;border-radius:8px;padding:4px 0;cursor:pointer;font-size:14px;font-family:inherit;line-height:1.2}
+.ny-btn:hover{background:rgba(127,127,127,.32)}.ny-btn.off{opacity:.55}
+#ny-toast{position:fixed;top:54px;left:50%;transform:translate(-50%,-14px);z-index:9997;background:linear-gradient(120deg,#c8102e,#1b8a4b);color:#fff;padding:11px 20px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:.45s;pointer-events:none;text-align:center;max-width:90vw}
+#ny-toast.show{opacity:1;transform:translate(-50%,0)}
+body.ny-on .ny-glow{text-shadow:0 0 10px rgba(255,200,61,.7)}
+@media(max-width:640px){#ny-gl{height:38px}#ny-sl{font-size:26px;top:54px}}
+@media(prefers-reduced-motion:reduce){.ny-b,.ny-cd::after{animation:none}#ny-sl.go{animation:none;display:none}}
+`;
+D.head.appendChild(css);
+
+/* ---------- ձյուն ---------- */
+let cv=null,cx=null,flakes=[],raf=0,wind=0,tw=0,W=0,H=0;
+let _dk=true,_dt=0;
+const dark=()=>{const n=Date.now();if(n-_dt>1500){_dt=n;try{let c=getComputedStyle(D.body).backgroundColor,m=c.match(/[\d.]+/g)||[];if(m.length>=3&&(m.length<4||+m[3]>0.05)){_dk=(0.299*m[0]+0.587*m[1]+0.114*m[2])<140;}else{_dk=D.documentElement.getAttribute('data-theme')!=='light';}}catch(e){}}return _dk;};
+function snowInit(){
+  cv=D.createElement('canvas');cv.id='ny-snow';D.body.appendChild(cv);cx=cv.getContext('2d');
+  const rs=()=>{const dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.max(40,Math.min(150,W/9))*(W<640?.6:1));
+    while(flakes.length<n)flakes.push(mk(true));flakes.length=n;};
+  window.addEventListener('resize',rs);cv._rs=rs;rs();
+  window.addEventListener('mousemove',cv._mm=e=>{tw=(e.clientX/W-.5)*3;},{passive:true});
+  loop();
+}
+function mk(init){const r=rnd(1,3.6);return{x:rnd(0,W),y:init?rnd(-H,H):-10,r:r,vy:.35+r*.3,vx:rnd(-.25,.25),ph:rnd(0,6.28),sw:rnd(.5,1.4)};}
+function loop(){
+  raf=requestAnimationFrame(loop);
+  if(D.hidden)return;
+  wind+=(tw-wind)*.04;cx.clearRect(0,0,W,H);
+  const dk=dark();cx.fillStyle='rgba(255,255,255,'+(dk?.92:.95)+')';cx.strokeStyle=dk?'rgba(255,255,255,.85)':'rgba(70,110,190,.95)';cx.lineWidth=dk?1:1.3;
+  for(const f of flakes){
+    f.ph+=.012*f.sw;f.x+=f.vx+Math.sin(f.ph)*.45+wind*f.r*.3;f.y+=f.vy;
+    if(f.y>H+8){Object.assign(f,mk(false));f.x=rnd(0,W);}
+    if(f.x>W+8)f.x=-8;else if(f.x<-8)f.x=W+8;
+    if(f.r>2.7){                                     // խոշոր փաթիլ՝ 6 ճառագայթով
+      cx.beginPath();for(let k=0;k<3;k++){const a=k*Math.PI/3+f.ph*.3,dx=Math.cos(a)*f.r*1.9,dy=Math.sin(a)*f.r*1.9;cx.moveTo(f.x-dx,f.y-dy);cx.lineTo(f.x+dx,f.y+dy);}cx.stroke();
+    }else{
+      cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();if(!dk){cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.stroke();}
+    }
+  }
+}
+function snowOff(){cancelAnimationFrame(raf);if(cv){window.removeEventListener('resize',cv._rs);window.removeEventListener('mousemove',cv._mm);cv.remove();}cv=null;flakes=[];}
+
+/* ---------- լապտերների ցանկ ---------- */
+let gl=null;
+function garland(){
+  if(gl)gl.remove();
+  gl=D.createElement('div');gl.id='ny-gl';
+  const w=innerWidth,seg=Math.max(90,Math.min(150,w/9)),n=Math.ceil(w/seg);
+  let d='M0 3',bulbs='';
+  for(let i=0;i<n;i++){
+    const x0=i*seg,x1=x0+seg,y0=3,yc=3+22,y1=3;
+    d+=' Q'+(x0+seg/2)+' '+yc+' '+x1+' '+y1;
+    [.17,.5,.83].forEach((t,k)=>{
+      const y=(1-t)*(1-t)*y0+2*(1-t)*t*yc+t*t*y1,x=x0+t*seg,c=COL[(i*3+k)%5];
+      bulbs+='<i class="ny-b" style="left:'+x.toFixed(1)+'px;top:'+(y+1.5).toFixed(1)+'px;background:'+c+';box-shadow:0 0 12px 3px '+c+';animation-delay:'+(((i*3+k)%7)*.23).toFixed(2)+'s;animation-duration:'+(1.2+((i+k)%4)*.35).toFixed(2)+'s"></i>';
+    });
+  }
+  gl.innerHTML='<svg viewBox="0 0 '+w+' 46" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="#2a2a33" stroke-width="2"/></svg>'+bulbs;
+  D.body.appendChild(gl);
+}
+let glRz=0;const glR=()=>{clearTimeout(glRz);glRz=setTimeout(()=>{if(on)garland();},180);};
+
+/* ---------- Ձմեռ պապի գլխարկ լոգոյի վրա ---------- */
+const HAT='<svg class="ny-hat" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><path d="M8 62C14 28 38 8 70 12c10 2 16 10 14 20-2 10 2 20 10 30z" fill="#d7263d"/><path d="M8 62c20 8 54 8 86 0v12c-32 9-66 9-86 0z" fill="#fff"/><circle cx="84" cy="14" r="10" fill="#fff"/><path d="M30 24c10-8 22-11 34-10" stroke="#ff6b7d" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/></svg>';
+function hat(add){
+  D.querySelectorAll('#sb .brand img').forEach(img=>{
+    const p=img.parentElement;if(!p)return;
+    const old=p.querySelector('.ny-hat');if(old)old.remove();
+    if(add){if(getComputedStyle(p).position==='static'){p.style.position='relative';p.dataset.nyPos='1';}p.insertAdjacentHTML('beforeend',HAT);}
+    else if(p.dataset.nyPos){p.style.position='';delete p.dataset.nyPos;}
+  });
+}
+
+/* ---------- Ֆեյերվերկ / կոնֆետի ---------- */
+let fx=null,fc=null,fp=[],fr=0,rockets=[],fxEnd=0,fxTimer=0;
+function fxStart(){
+  if(fx)return;
+  fx=D.createElement('canvas');fx.id='ny-fx';D.body.appendChild(fx);fc=fx.getContext('2d');
+  const dpr=Math.min(2,window.devicePixelRatio||1);fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;fc.setTransform(dpr,0,0,dpr,0,0);
+  const tick=()=>{
+    fr=requestAnimationFrame(tick);
+    fc.globalCompositeOperation='destination-out';fc.fillStyle='rgba(0,0,0,.22)';fc.fillRect(0,0,innerWidth,innerHeight);fc.globalCompositeOperation='lighter';
+    rockets=rockets.filter(r=>{r.y+=r.vy;r.vy+=.05;fc.fillStyle=r.c;fc.fillRect(r.x,r.y,2.5,7);if(r.vy>=-1.2){burst(r.x,r.y,r.c);return false;}return true;});
+    fp=fp.filter(p=>{p.vy+=p.g;p.vx*=p.fr;p.vy*=p.fr;p.x+=p.vx;p.y+=p.vy;p.l-=p.d;if(p.l<=0||p.y>innerHeight+20)return false;
+      fc.globalAlpha=Math.max(0,p.l);fc.fillStyle=p.c;if(p.sq){fc.save();fc.translate(p.x,p.y);fc.rotate(p.l*9);fc.fillRect(-3,-2,6,4);fc.restore();}else{fc.beginPath();fc.arc(p.x,p.y,p.s,0,6.283);fc.fill();}fc.globalAlpha=1;return true;});
+    if(!fp.length&&!rockets.length&&Date.now()>fxEnd){cancelAnimationFrame(fr);fx.remove();fx=null;}
+  };
+  tick();
+}
+function burst(x,y,c){const n=70;for(let i=0;i<n;i++){const a=Math.PI*2*i/n+rnd(-.05,.05),v=rnd(1.5,5.2);fp.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.045,fr:.985,l:1,d:rnd(.009,.016),c:rnd(0,1)<.3?'#fff':c,s:rnd(1.2,2.6)});}}
+function fireworks(sec){
+  if(rm&&pref!=='on')return;
+  fxEnd=Date.now()+sec*1000;fxStart();clearInterval(fxTimer);
+  const shoot=()=>{if(Date.now()>fxEnd){clearInterval(fxTimer);return;}rockets.push({x:rnd(innerWidth*.12,innerWidth*.88),y:innerHeight,vy:-rnd(8,11.5),c:COL[(Math.random()*5)|0]});};
+  shoot();fxTimer=setInterval(shoot,380);
+}
+function confetti(x,y){
+  fxEnd=Date.now()+2500;fxStart();
+  for(let i=0;i<150;i++){const a=rnd(-Math.PI,0),v=rnd(3,11);fp.push({x:x==null?rnd(0,innerWidth):x,y:y==null?-10:y,vx:y==null?rnd(-1.5,1.5):Math.cos(a)*v,vy:y==null?rnd(1,4):Math.sin(a)*v,g:.12,fr:.992,l:1,d:rnd(.004,.008),c:COL[(Math.random()*6)|0],sq:true,s:3});}
+}
+
+/* ---------- Երաժշտություն. «Jingle Bells» (հանրային սեփականություն, 1857) ---------- */
+let ac=null,playing=false;
+function jingle(){
+  if(playing)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{ac=ac||new AC();if(ac.state==='suspended')ac.resume();}catch(e){return;}
+  const F={C:261.63,D:293.66,E:329.63,F:349.23,G:392};
+  const S=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+  const q=.26;let t=ac.currentTime+.05;playing=true;
+  S.forEach(([n,d])=>{
+    const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=F[n];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+d*q*.95);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d*q);t+=d*q;
+  });
+  setTimeout(()=>{playing=false;},(t-ac.currentTime)*1000+100);
+}
+
+/* ---------- Հետհաշվարկ + կառավարում ---------- */
+let box=null,cdT=0,sleighT=0,fired=false;
+const pad=n=>String(n).padStart(2,'0');
+function target(){const d=new Date();return new Date(d.getMonth()===0&&d.getDate()<=14?d.getFullYear():d.getFullYear()+1,0,1);}
+function tickCd(){
+  const el=D.getElementById('ny-cd');if(!el)return;
+  const d=new Date(),post=d.getMonth()===0&&d.getDate()<=14;
+  if(post){el.innerHTML='<small>🎆 🥂 🎆</small><b>Շնորհավոր '+d.getFullYear()+' թվական!</b>';return;}
+  const ms=new Date(d.getFullYear()+1,0,1)-d,s=Math.max(0,Math.floor(ms/1000));
+  const dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60;
+  el.innerHTML='<small>🎄 Մինչև Նոր տարի՝</small><b>'+(dd?dd+' օր ':'')+pad(hh)+':'+pad(mm)+':'+pad(ss)+'</b>';
+  if(s<=0&&!fired){fired=true;fireworks(20);confetti();toast('🎆 Շնորհավոր Նոր տարի! 🎆');}
+}
+function mountBox(){
+  if(box&&box.isConnected)return;
+  const brand=D.querySelector('#sb .brand');if(!brand)return;
+  box=D.createElement('div');box.id='ny-box';
+  box.innerHTML='<div class="ny-cd" id="ny-cd" title="Սեղմեք՝ կոնֆետի համար"></div><div class="ny-row"><button class="ny-btn" id="ny-tg" title="Ամանորյա ռեժիմ"></button><button class="ny-btn" id="ny-jg" title="Ջինգլ Բելս">🔔</button><button class="ny-btn" id="ny-fw" title="Հրավառություն">🎆</button></div>';
+  brand.insertAdjacentElement('afterend',box);
+  D.getElementById('ny-cd').onclick=()=>{confetti();};
+  D.getElementById('ny-tg').onclick=()=>set(!on,true);
+  D.getElementById('ny-jg').onclick=()=>{jingle();confetti();};
+  D.getElementById('ny-fw').onclick=()=>fireworks(7);
+  syncBtn();tickCd();
+}
+function syncBtn(){const b=D.getElementById('ny-tg');if(b){b.textContent='🎄';b.classList.toggle('off',!on);b.title=on?'Անջատել ամանորյա ռեժիմը':'Միացնել ամանորյա ռեժիմը';}}
+let tt=0;
+function toast(msg){
+  let t=D.getElementById('ny-toast');if(!t){t=D.createElement('div');t.id='ny-toast';D.body.appendChild(t);}
+  t.textContent=msg;requestAnimationFrame(()=>t.classList.add('show'));clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4200);
+}
+function sleigh(){
+  let s=D.getElementById('ny-sl');if(!s){s=D.createElement('div');s.id='ny-sl';s.textContent='🦌🦌🛷🎅';D.body.appendChild(s);}
+  s.classList.remove('go');void s.offsetWidth;s.classList.add('go');
+}
+function set(v,save){
+  on=!!v;
+  if(save){pref=on?'on':'off';try{localStorage.setItem(LS,pref);}catch(e){}}
+  D.body.classList.toggle('ny-on',on);
+  if(on){
+    if(!cv&&!(rm&&pref!=='on'))snowInit();
+    garland();hat(true);
+    clearTimeout(sleighT);const nx=()=>{sleighT=setTimeout(()=>{if(on&&!D.hidden)sleigh();nx();},rnd(55,95)*1000);};setTimeout(()=>{if(on)sleigh();},7000);nx();
+    let seen=false;try{seen=sessionStorage.getItem('mdNYhi');sessionStorage.setItem('mdNYhi','1');}catch(e){}
+    if(save||!seen)toast('🎄 Շնորհավոր Ամանոր և Սուրբ Ծնունդ! ✨');
+    if(save)confetti();
+  }else{
+    snowOff();if(gl){gl.remove();gl=null;}hat(false);clearTimeout(sleighT);
+    const s=D.getElementById('ny-sl');if(s)s.remove();
+  }
+  syncBtn();
+}
+function init(){
+  mountBox();
+  setInterval(tickCd,1000);
+  window.addEventListener('resize',glR);
+  set(on,false);
+  // կողագոտին կարող է ավելի ուշ ցուցադրվել (մուտքից հետո) կամ վերակառուցվել
+  const mo=new MutationObserver(()=>{if(!box||!box.isConnected){mountBox();if(on)hat(true);}});
+  mo.observe(D.body,{childList:true,subtree:true});
+  document.addEventListener('visibilitychange',()=>{});
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init);else init();
+window.MDNY={set:v=>set(v,true),fireworks:fireworks,confetti:confetti,jingle:jingle};
+})();
+
+</script>
 </body>
 </html>
 

@@ -2024,11 +2024,12 @@ function trDOM(root){
 }
 // Translate any DOM change automatically (covers modals, notifications, etc.)
 let _trObserver=null;
+let _trQ=false;
 function startTrObserver(){
   if(_trObserver)return;
   _trObserver=new MutationObserver(muts=>{
-    if(!TR_LANGS[_lang]||_trBusy)return;
-    trDOM(document.body);
+    if(!TR_LANGS[_lang]||_trBusy||_trQ)return;
+    _trQ=true;requestAnimationFrame(()=>{_trQ=false;trDOM(document.body);});
   });
   _trObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']});
 }
@@ -2183,7 +2184,7 @@ async function loadAll(){
     PRJ=(pj&&pj.items&&typeof pj.items==='object')?pj.items:{};
     window._grBlock=false;
     let g2=g;
-    for(let t=0;!g2&&t<3;t++){await new Promise(r=>setTimeout(r,800*(t+1)));g2=await bGet(BG).catch(()=>null);}   // գնահատականների փաստաթղթի բեռնումը կրկնում ենք
+    for(let t=0;!g2&&t<3;t++){await new Promise(r=>setTimeout(r,350));g2=await bGet(BG).catch(()=>null);}   // գնահատականների փաստաթղթի բեռնումը կրկնում ենք
     if(!g2){window._grBlock=true;console.error('grades doc not loaded - writes blocked');}
     if(s&&s.users){DB=s;PE=s.pending||{};}
     if(g2){const g=g2;GR=g.grades||{};LI=g.lessonInfo||{};MSGS=g.messages||{};CALLS=g.calls||{};window._tp=g.thematic||{};}
@@ -15546,7 +15547,7 @@ function addLink(){
 addLink();
 const mo=new MutationObserver(()=>{const b=$('fp-link');if(!b)addLink();else if(b.textContent!==T('link'))b.textContent=T('link');});
 mo.observe(document.body,{childList:true,subtree:true});
-setInterval(()=>{const b=$('fp-link');if(b&&b.textContent!==T('link'))b.textContent=T('link');},1500);
+setInterval(()=>{if(document.hidden)return;const b=$('fp-link');if(b&&b.textContent!==T('link'))b.textContent=T('link');},3000);
 
 /* ---- admin: requests card on Home ---- */
 async function loadReq(){try{const s=await doc().get();return s.exists?(s.data().r||{}):{};}catch(e){return {};}}
@@ -15892,7 +15893,7 @@ const D={hy:'Էլեկտրոնային օրագիր, մատյան, դասացու
  fr:'Journal de classe, carnet de notes, emploi du temps et messagerie sur une seule plateforme simple.'};
 function put(){const b=document.querySelector('.lgx-brand .lgx-name');if(!b)return;let l='hy';try{if(D[_lang])l=_lang;}catch(e){}
  let p=document.querySelector('.lgx-brand .lgx-desc');if(!p){p=document.createElement('p');p.className='lgx-desc';b.after(p);}if(p.textContent!==D[l])p.textContent=D[l];}
-put();setInterval(put,1500);
+put();setInterval(()=>{if(!document.hidden)put();},3000);
 })();
 </script>
 <style id="md-prj-css">
@@ -16688,7 +16689,7 @@ window.showPg=function(p){const r=_sp.apply(this,arguments);try{mark(p);}catch(e
 // «Էլեկտրոնային մատյան» քարտից ուսուցիչը անմիջապես բացվում է «Իմ դասացուցակը» էջում
 const _mc=window.mdCard;
 if(typeof _mc==='function')window.mdCard=function(id){const r=_mc.apply(this,arguments);try{if(id==='journal'&&isT()){const go=window.__jrGo||'gr';window.__jrGo=null;setTimeout(()=>{try{showPg(go);}catch(e){}},350);}}catch(e){}return r;};
-setInterval(sync,700);
+setInterval(()=>{if(!document.hidden)sync();},1200);
 })();
 </script>
 <style id="md-thp-css">
@@ -17326,7 +17327,7 @@ function grid(){
   const ps=pg.querySelector('.ps')||pg.querySelector('.pt');
   if(ps&&ps.parentNode)ps.parentNode.insertBefore(g,ps.nextSibling);
 }
-setInterval(grid,600);
+setInterval(()=>{if(!document.hidden)grid();},1200);
 })();
 </script>
 <style id="md-onx-css">
@@ -18659,13 +18660,14 @@ const LS='mdNY',D=document;
 const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const season=()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=14);};
 let pref=null;try{pref=localStorage.getItem(LS);}catch(e){}
-let on=pref==='on'?true:pref==='off'?false:(season()&&!rm);
+let on=pref==='on';
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const COL=['#ff3b4e','#ffc83d','#35d07f','#4cc3ff','#ff7bd5','#ffffff'];
 
 /* ---------- ոճեր ---------- */
 const css=D.createElement('style');css.id='md-ny-css';
 css.textContent=`
+#ny-fb,#ny-tg{display:none!important}
 #ny-snow,#ny-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #ny-snow{z-index:9989}#ny-fx{z-index:9996}
 #ny-gl{position:fixed;left:0;right:0;top:0;height:26px;z-index:9990;pointer-events:none;overflow:hidden;opacity:.9}
@@ -19103,7 +19105,7 @@ function injectField(){
   w.innerHTML='<label for="lsch">Դպրոցի կոդ (թողեք դատարկ՝ հիմնական դպրոցի համար)</label><input id="lsch" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" value="'+E(CTX)+'">';
   (host||lp).insertAdjacentElement('afterend',w);
 }
-setInterval(injectField,800);
+{let _n=0;const _iv=setInterval(()=>{injectField();if(++_n>40||$('lsch'))clearInterval(_iv);},800);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('lsch')&&$('lp'))injectField();});}
 const _lg=window.login;
 let superFails=0;
 async function superLogin(p){
@@ -19115,20 +19117,24 @@ async function superLogin(p){
   openConsole();
 }
 async function hashedLogin(u,p){
-  const users=(typeof DB!=='undefined'&&DB&&DB.users)||{};
-  for(const k of Object.keys(users)){
-    const v=users[k];if(!v||!v.ph)continue;
-    const lk=k.replace(/_t$|_s$/,'').toLowerCase();
-    if(lk===u||(v.login&&String(v.login).toLowerCase()===u)){
-      let ok=false;try{ok=(await pbk(p,v.salt,v.it||210000))===v.ph;}catch(e){}
-      if(!ok){er('Wrong username or password');return true;}
-      const o={...v,username:k};delete o.ph;delete o.salt;delete o.it;
-      const lpe=$('lp');if(lpe)lpe.value='';
-      if(v.mustChange){mustChange(k,o);return true;}
-      CU=o;startApp();return true;
-    }
+  const find=us=>{for(const k of Object.keys(us||{})){const v=us[k];if(!v||!v.ph)continue;const lk=k.replace(/_t$|_s$/,'').toLowerCase();if(lk===u||(v.login&&String(v.login).toLowerCase()===u))return [k,v];}return null;};
+  let hit=find((typeof DB!=='undefined'&&DB&&DB.users)||{});
+  if(!hit){
+    let doc=null,err=null;
+    try{const sn=await RAW.collection(colOf(CID)).doc('school').get();doc=sn.exists?sn.data():null;}catch(e){err=e;}
+    if(err){er('Չհաջողվեց կարդալ դպրոցի տվյալները ('+(err.code||err.message||'սխալ')+')։ Ստուգեք ինտերնետը կամ Firestore Rules-ը։');return true;}
+    if(!doc||!doc.users){er('Դպրոցի տվյալները չեն գտնվել։ Super Admin-ում՝ «Խմբագրել» → սահմանեք ադմինի նոր գաղտնաբառ։');return true;}
+    hit=find(doc.users);
+    if(!hit){er('Մուտքանունը սխալ է այս դպրոցի համար։');return true;}
+    try{DB.users=doc.users;}catch(e){}
   }
-  return false;
+  const k=hit[0],v=hit[1];
+  let ok=false;try{ok=(await pbk(p,v.salt,v.it||210000))===v.ph;}catch(e){}
+  if(!ok){er('Գաղտնաբառը սխալ է։');return true;}
+  const o={...v,username:k};delete o.ph;delete o.salt;delete o.it;
+  const lpe=$('lp');if(lpe)lpe.value='';
+  if(v.mustChange){mustChange(k,o);return true;}
+  CU=o;startApp();return true;
 }
 function mustChange(k,o){
   const ov=overlay('<div class="mdsg-c"><h2>Փոխեք գաղտնաբառը</h2><p>Սա ձեր սկզբնական գաղտնաբառն է։ Շարունակելու համար սահմանեք նոր՝ առնվազն 8 նիշ, մեծատառ, փոքրատառ, թիվ և նշան։</p><input id="mds-p1" type="password" placeholder="Նոր գաղտնաբառ" style="width:100%;margin:6px 0;padding:11px;border:1px solid var(--bdr);border-radius:10px"><input id="mds-p2" type="password" placeholder="Կրկնեք" style="width:100%;margin:6px 0;padding:11px;border:1px solid var(--bdr);border-radius:10px"><div id="mds-pe" style="color:var(--red,#c00);min-height:18px;font-size:13px"></div><div class="mdsg-row"><button class="btn bp2" id="mds-ps">Պահպանել</button></div></div>');
@@ -19295,6 +19301,7 @@ function newSchool(){
       const c=RAW.collection(colOf(code));
       await c.doc('school').set({users:{admin:{role:'admin',name:an,login:login,ph:ph,salt:salt,it:210000,mustChange:true,created:Date.now()}},classes:{},pending:{},maintenance:false,maintMsg:'',academicYear:'',adminProfile:{},requests:{}});
       await Promise.all([c.doc('grades').set({grades:{},lessonInfo:{},thematic:{},messages:{},calls:{}}),c.doc('attendance').set({}),c.doc('broadcasts').set({items:[]}),c.doc('projects').set({items:{}})]);
+      const chk=await c.doc('school').get();if(!chk.exists||!(chk.data().users||{}).admin||!chk.data().users.admin.ph)throw new Error('Տվյալները չպահպանվեցին (ստուգեք Firestore Rules-ը)');
       await log(code,'school_create',name+' · ադմին՝ '+login);
     }catch(x){$('ns-ok').disabled=false;e.textContent=x&&x.message==='dup'?'Այս կոդով դպրոց արդեն գոյություն ունի։':'Չհաջողվեց ստեղծել՝ '+(x&&x.message||'');return;}
     m.remove();
@@ -19322,7 +19329,7 @@ function editSchool(id){
         await CEN().doc('registry').set({schools:{[id]:{name:n,adminName:$('es-a').value.trim(),adminLogin:lg,city:$('es-x').value.trim(),faceRequired:f}}},{merge:true});
         if(lg!==m0.adminLogin||$('es-a').value.trim()!==(m0.adminName||'')){await RAW.collection(colOf(id)).doc('school').set({users:{admin:{login:lg,name:$('es-a').value.trim()||'School Admin'}}},{merge:true});}
       }
-      if(!isM&&$('es-p').value){const np=$('es-p').value;const sl=mkSalt();const hh=await pbk(np,sl,210000);await RAW.collection(colOf(id)).doc('school').set({users:{admin:{ph:hh,salt:sl,it:210000,mustChange:false,pass:firebase.firestore.FieldValue.delete()}}},{merge:true});await log(id,'admin_pw_set',lg0);}
+      if(!isM&&$('es-p').value){const np=$('es-p').value;const sl=mkSalt();const hh=await pbk(np,sl,210000);await RAW.collection(colOf(id)).doc('school').set({users:{admin:{role:'admin',login:$('es-l').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g,''),name:$('es-a').value.trim()||'School Admin',ph:hh,salt:sl,it:210000,mustChange:false,pass:firebase.firestore.FieldValue.delete()}}},{merge:true});await log(id,'admin_pw_set',lg0);}
       await log(id,'school_edit',n);
     }catch(x){e.textContent='Չհաջողվեց պահպանել։';return;}
     m.remove();reload();};
@@ -19330,7 +19337,7 @@ function editSchool(id){
     if(!confirm('Գեներացնել նոր սկզբնական գաղտնաբառ դպրոցի ադմինի համար։ Հինը կդադարի աշխատել։'))return;
     const pw=genPw(),salt=mkSalt();
     try{const ph=await pbk(pw,salt,210000);const lg='admin';
-      await RAW.collection(colOf(id)).doc('school').set({users:{[lg]:{ph:ph,salt:salt,it:210000,mustChange:true,pass:firebase.firestore.FieldValue.delete()}}},{merge:true});
+      await RAW.collection(colOf(id)).doc('school').set({users:{[lg]:{role:'admin',login:m0.adminLogin,name:m0.adminName||'School Admin',ph:ph,salt:salt,it:210000,mustChange:true,pass:firebase.firestore.FieldValue.delete()}}},{merge:true});
       await log(id,'admin_pw_reset',m0.adminLogin);
       m.remove();const m2=modal('<h3>Նոր սկզբնական գաղտնաբառ</h3><div class="mdsc-pw">Մուտքանուն՝ '+E(m0.adminLogin)+'<br>Գաղտնաբառ՝ '+E(pw)+'</div><p class="mdsc-note">Ադմինը առաջին մուտքի ժամանակ պարտավոր է փոխել այն։</p><div class="acts"><button class="btn bp2" id="pw-ok">Փակել</button></div>');$('pw-ok').onclick=()=>m2.remove();
     }catch(e){alert('Չհաջողվեց։');}

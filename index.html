@@ -18894,9 +18894,9 @@ window.MDNY={set:v=>set(v,true),fireworks:fireworks,confetti:confetti,jingle:jin
 .mdsc .ch.g{background:rgba(34,197,94,.14);color:#15803d}.mdsc .ch.r{background:rgba(220,38,38,.12);color:#b91c1c}.mdsc .ch.o{background:rgba(249,115,22,.14);color:#c2570c}.mdsc .ch.b{background:rgba(71,120,245,.13);color:#3568e8}
 .mdsc .acts{display:flex;gap:6px;flex-wrap:wrap}
 .mdsc .em{padding:30px 10px;text-align:center;color:var(--txt3,#889)}
-.mdsc .fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.mdsc .fl label{display:block;font-size:12.5px;font-weight:600;color:var(--txt2,#556);margin-bottom:5px}
-.mdsc .fl input,.mdsc .fl select{width:100%}
+.mdsc-md .mfl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mdsc-md .mfl label{display:block;font-size:12.5px;font-weight:600;color:var(--txt2,#556);margin-bottom:5px}
+.mdsc-md .mfl input,.mdsc-md .mfl select{width:100%}
 .mdsc-mo{position:fixed;inset:0;z-index:99200;background:rgba(10,15,40,.5);display:grid;place-items:center;padding:14px}
 .mdsc-md{background:var(--surf,#fff);color:var(--txt,#111);border-radius:16px;width:min(720px,100%);max-height:90vh;overflow:auto;padding:18px;font-size:14px}
 .mdsc-md h3{margin:0 0 12px}.mdsc-md .acts{margin-top:14px;justify-content:flex-end}
@@ -18994,6 +18994,13 @@ window.MDNY={set:v=>set(v,true),fireworks:fireworks,confetti:confetti,jingle:jin
 .fid-vb{font-size:11.5px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:3px 10px}
 .fid-sb{font-size:12.5px;color:#6b6f8d;margin-top:3px}
 @media(max-width:480px){.fid{width:230px;height:230px}.fid-in{inset:23px}.mdsc-top{padding:12px 16px}.mdsc-tabs{padding:0 12px}.mdsc-body{padding:14px 12px 60px}}
+/* մոդալները body-ում են՝ .mdsc-ից դուրս */
+.mdsc-md .mfl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mdsc-md .mfl label{display:block;font-size:12.5px;font-weight:600;color:#5a5e86;margin-bottom:5px}
+.mdsc-md .mfl input,.mdsc-md .mfl select,.mdsc-md input,.mdsc-md select,.mdsc-md textarea{width:100%;font:inherit;font-size:14px}
+.mdsc-md .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
+.mdsc-md .ch{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:#eef0ff;color:#5a5e86}
+.mdsc-md table{width:100%;border-collapse:collapse;font-size:13px}.mdsc-md td,.mdsc-md th{padding:8px 10px;border-bottom:1px solid #eef0fb;text-align:left}
 </style>
 <script id="md-central-js">
 /* MyDigitalSchool Central — Super Admin, դպրոցների կառավարում, արգելափակում, մեկանգամյա դեմքով նույնականացման կարգավիճակներ։
@@ -19267,7 +19274,7 @@ function pSch(b){
   b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>unblock(x.dataset.u));
 }
 function newSchool(){
-  const m=modal('<h3>Նոր դպրոց</h3><div class="fl"><div><label>Դպրոցի ամբողջական անվանումը</label><input id="ns-n"></div><div><label>Դպրոցի կոդ (եզակի, a-z, 0-9, -)</label><input id="ns-c" maxlength="24"></div><div><label>Կարգավիճակ</label><select id="ns-s"><option value="active">Ակտիվ</option><option value="blocked">Արգելափակված</option></select></div><div><label>Ադմինի մուտքանուն</label><input id="ns-l" maxlength="40"></div><div><label>Ադմինի անուն</label><input id="ns-a"></div><div><label>Քաղաք / հասցե (ոչ պարտադիր)</label><input id="ns-x"></div></div><p class="mdsc-note">Սկզբնական գաղտնաբառը գեներացվում է ինքնաբերաբար և ցուցադրվում է մեկ անգամ։ Բազայում պահվում է միայն PBKDF2 հեշը, և ադմինը առաջին մուտքի ժամանակ պարտավոր է փոխել այն։</p><div id="ns-e" style="color:var(--red,#c00);min-height:18px"></div><div class="acts"><button class="btn bg2" id="ns-x1">Չեղարկել</button><button class="btn bp2" id="ns-ok">Ստեղծել</button></div>');
+  const m=modal('<h3>Նոր դպրոց</h3><div class="mfl"><div><label>Դպրոցի ամբողջական անվանումը</label><input id="ns-n"></div><div><label>Դպրոցի կոդ (եզակի, a-z, 0-9, -)</label><input id="ns-c" maxlength="24"></div><div><label>Կարգավիճակ</label><select id="ns-s"><option value="active">Ակտիվ</option><option value="blocked">Արգելափակված</option></select></div><div><label>Ադմինի մուտքանուն</label><input id="ns-l" maxlength="40"></div><div><label>Ադմինի անուն</label><input id="ns-a"></div><div><label>Քաղաք / հասցե (ոչ պարտադիր)</label><input id="ns-x"></div></div><p class="mdsc-note">Սկզբնական գաղտնաբառը գեներացվում է ինքնաբերաբար և ցուցադրվում է մեկ անգամ։ Բազայում պահվում է միայն PBKDF2 հեշը, և ադմինը առաջին մուտքի ժամանակ պարտավոր է փոխել այն։</p><div id="ns-e" style="color:var(--red,#c00);min-height:18px"></div><div class="acts"><button class="btn bg2" id="ns-x1">Չեղարկել</button><button class="btn bp2" id="ns-ok">Ստեղծել</button></div>');
   $('ns-x1').onclick=()=>m.remove();
   $('ns-n').oninput=function(){if(!$('ns-c').dataset.t){$('ns-c').value=norm(this.value.replace(/\s+/g,'-')).slice(0,24);}};
   $('ns-c').oninput=function(){this.dataset.t=1;this.value=norm(this.value);};
@@ -19298,7 +19305,7 @@ function newSchool(){
 }
 function editSchool(id){
   const m0=REGV.schools[id];
-  const m=modal('<h3>Խմբագրել՝ '+E(m0.name)+'</h3><div class="fl"><div><label>Անվանում</label><input id="es-n" value="'+E(m0.name)+'"></div><div><label>Ադմինի անուն</label><input id="es-a" value="'+E(m0.adminName||'')+'"></div><div><label>Քաղաք / հասցե</label><input id="es-x" value="'+E(m0.city||'')+'"></div></div><p class="mdsc-note">Դպրոցի կոդը (id) չի փոխվում։</p><div class="acts"><button class="btn bd2" id="es-pw">Վերականգնել ադմինի գաղտնաբառը</button><button class="btn bg2" id="es-c">Չեղարկել</button><button class="btn bp2" id="es-ok">Պահպանել</button></div>');
+  const m=modal('<h3>Խմբագրել՝ '+E(m0.name)+'</h3><div class="mfl"><div><label>Անվանում</label><input id="es-n" value="'+E(m0.name)+'"></div><div><label>Ադմինի անուն</label><input id="es-a" value="'+E(m0.adminName||'')+'"></div><div><label>Քաղաք / հասցե</label><input id="es-x" value="'+E(m0.city||'')+'"></div></div><p class="mdsc-note">Դպրոցի կոդը (id) չի փոխվում։</p><div class="acts"><button class="btn bd2" id="es-pw">Վերականգնել ադմինի գաղտնաբառը</button><button class="btn bg2" id="es-c">Չեղարկել</button><button class="btn bp2" id="es-ok">Պահպանել</button></div>');
   $('es-c').onclick=()=>m.remove();
   $('es-ok').onclick=async()=>{const n=$('es-n').value.trim();if(!n)return;try{await CEN().doc('registry').set({schools:{[id]:{name:n,adminName:$('es-a').value.trim(),city:$('es-x').value.trim()}}},{merge:true});await log(id,'school_edit',n);}catch(e){alert('Չհաջողվեց պահպանել։');return;}m.remove();reload();};
   $('es-pw').onclick=async()=>{
@@ -19373,7 +19380,7 @@ async function pLog(b){
 }
 function pSet(b){
   const f=REGV.face||{};
-  b.innerHTML='<div class="mdsc-card"><h3>Դեմքով նույնականացում</h3><p class="mdsc-note">Աշխատում է ինքնուրույն՝ առանց լրացուցիչ կարգավորման։ Օգտատերը բացում է տեսախցիկը, համակարգը ստուգում է, որ կադրում կա մեկ կենդանի դեմք (շարժվող), և կարգավիճակը դառնում է «Հաստատված»։ Ստուգումը կատարվում է սարքում, նկարներ չեն պահվում։ Սա դեմքի առկայության ստուգում է, ոչ թե անձի ինքնության համեմատություն փաստաթղթի հետ։</p><details><summary style="cursor:pointer">Ընդլայնված՝ արտաքին ծառայություն (ոչ պարտադիր)</summary><div class="fl" style="margin-top:8px"><div><label>Ծառայության URL (https://…)</label><input id="fs-u" value="'+E(f.url||'')+'" placeholder="https://"></div></div><div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn bp2" id="fs-s">Պահպանել</button></div><div id="fs-m" class="mdsc-note"></div></details></div>'
+  b.innerHTML='<div class="mdsc-card"><h3>Դեմքով նույնականացում</h3><p class="mdsc-note">Աշխատում է ինքնուրույն՝ առանց լրացուցիչ կարգավորման։ Օգտատերը բացում է տեսախցիկը, համակարգը ստուգում է, որ կադրում կա մեկ կենդանի դեմք (շարժվող), և կարգավիճակը դառնում է «Հաստատված»։ Ստուգումը կատարվում է սարքում, նկարներ չեն պահվում։ Սա դեմքի առկայության ստուգում է, ոչ թե անձի ինքնության համեմատություն փաստաթղթի հետ։</p><details><summary style="cursor:pointer">Ընդլայնված՝ արտաքին ծառայություն (ոչ պարտադիր)</summary><div class="mfl" style="margin-top:8px"><div><label>Ծառայության URL (https://…)</label><input id="fs-u" value="'+E(f.url||'')+'" placeholder="https://"></div></div><div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn bp2" id="fs-s">Պահպանել</button></div><div id="fs-m" class="mdsc-note"></div></details></div>'
    +'<div class="mdsc-card"><h3>Հիմնական (գործող) դպրոց</h3><label class="acts" style="gap:8px;justify-content:flex-start"><input type="checkbox" id="fm-r"'+(REGV.main.faceRequired?' checked':'')+'> Պարտադիր դեմքով նույնականացում հիմնական դպրոցի օգտատերերի համար</label><p class="mdsc-note">Ներկառուցված «admin» հաշիվը միշտ ազատված է, որպեսզի ադմինը երբեք չմնա դուրս։</p></div>'
    +'<div class="mdsc-card"><h3>Super Admin գաղտնաբառ</h3><p class="mdsc-note">Գաղտնաբառի հեշը գտնվում է կոդում։ Փոխելու համար բրաուզերի կոնսոլում կատարեք <code>mdsHash("նոր գաղտնաբառ")</code>, և ստացված salt/h արժեքները տեղադրեք SUPER հաստատունում։</p></div>';
   $('fs-s').onclick=async()=>{const u=$('fs-u').value.trim();if(u&&!/^https:\/\/[^\s]+$/.test(u)){$('fs-m').textContent='URL-ը պետք է սկսվի https://-ով։';return;}

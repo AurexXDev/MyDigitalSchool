@@ -18913,6 +18913,87 @@ window.MDNY={set:v=>set(v,true),fireworks:fireworks,confetti:confetti,jingle:jin
 .mdsg-bn{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99050;background:var(--surf,#fff);border:1px solid var(--bdr,#dde);box-shadow:0 8px 28px rgba(20,20,60,.18);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:13px;max-width:calc(100vw - 24px)}
 #lsch-w{margin-top:10px}#lsch-w input{width:100%;padding:12px 14px;border:1px solid var(--bdr,#dde);border-radius:12px;background:transparent;color:inherit;font:inherit}
 #lsch-w label{display:block;font-size:12px;opacity:.75;margin:0 0 4px 2px}
+/* ===== Central + նույնականացում․ ինքնուրույն սպիտակ/կապույտ դիզայն ===== */
+.mdsc,.mdsg,.mdsc-mo{--bg:#f4f5ff;--surf:#fff;--surf2:#f5f6ff;--surf3:#eef0ff;--bdr:#e3e5f6;--txt:#14163a;--txt2:#5a5e86;--txt3:#8d91b3;--acc:#3c40f7;--acc3:#6a6dff;--acc-lt:#eceeff;color-scheme:light;font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif}
+.mdsc .btn,.mdsg .btn,.mdsc-mo .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:.18s;min-height:40px}
+.mdsc .bp2,.mdsg .bp2,.mdsc-mo .bp2{background:linear-gradient(135deg,#3c40f7,#5b5fff);color:#fff;box-shadow:0 6px 16px rgba(60,64,247,.28)}
+.mdsc .bp2:hover,.mdsg .bp2:hover,.mdsc-mo .bp2:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(60,64,247,.36)}
+.mdsc .bp2:disabled,.mdsg .bp2:disabled{opacity:.45;box-shadow:none;transform:none;cursor:not-allowed}
+.mdsc .bg2,.mdsg .bg2,.mdsc-mo .bg2{background:#fff;color:#3c40f7;border:1.5px solid #dcdffb!important}
+.mdsc .bg2:hover,.mdsg .bg2:hover,.mdsc-mo .bg2:hover{background:#f1f2ff;border-color:#3c40f7!important}
+.mdsc .bd2,.mdsc-mo .bd2{background:#fff3f3;color:#c62828;border:1.5px solid #f5cccc!important}
+.mdsc .bd2:hover,.mdsc-mo .bd2:hover{background:#ffe6e6}
+.mdsc{background:radial-gradient(1100px 380px at 85% -120px,rgba(60,64,247,.12),transparent),#f4f5ff}
+.mdsc-top{background:linear-gradient(120deg,#3c40f7 0%,#5559ff 55%,#7a7eff 100%);color:#fff;border:0;padding:16px 28px;box-shadow:0 6px 24px rgba(60,64,247,.25)}
+.mdsc-top>div:first-child{display:flex;align-items:center;gap:14px}
+.mdsc-lg{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;backdrop-filter:blur(6px)}
+.mdsc-top h1{font-size:19px;letter-spacing:-.2px;color:#fff}.mdsc-top small{color:rgba(255,255,255,.8);font-size:12.5px;margin-top:2px}
+.mdsc-top .btn{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.35)!important;box-shadow:none!important}
+.mdsc-top .btn:hover{background:rgba(255,255,255,.3)!important}
+.mdsc-tabs{max-width:1280px;margin:18px auto 0;padding:0 20px;gap:6px}
+.mdsc-tabs{display:flex}
+.mdsc-tab{background:transparent;border:0;border-radius:12px;color:#5a5e86;padding:10px 18px;font-weight:600;transition:.18s}
+.mdsc-tab:hover{background:#e9ebff;color:#3c40f7}
+.mdsc-tab.on{background:#fff;color:#3c40f7;box-shadow:0 2px 10px rgba(60,64,247,.14)}
+.mdsc-body{padding:18px 20px 70px}
+.mdsc-k{position:relative;overflow:hidden;border:1px solid #e3e5f6;border-radius:18px;padding:18px 18px 16px;box-shadow:0 2px 10px rgba(30,34,120,.05);transition:.2s}
+.mdsc-k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#3c40f7,#8a8dff)}
+.mdsc-k:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,64,247,.12)}
+.mdsc-k .n{font-size:30px;color:#3c40f7;letter-spacing:-.5px}.mdsc-k .l{font-size:12.5px;margin-top:6px}
+.mdsc-card{border:1px solid #e3e5f6;border-radius:18px;padding:18px 20px;box-shadow:0 2px 10px rgba(30,34,120,.05)}
+.mdsc-card h3{font-size:16px;color:#14163a}
+.mdsc input,.mdsc select,.mdsc textarea,.mdsc-mo input,.mdsc-mo select,.mdsc-mo textarea{border:1.5px solid #e3e5f6;border-radius:12px;background:#fff;padding:10px 13px;transition:.15s;outline:0}
+.mdsc input:focus,.mdsc select:focus,.mdsc textarea:focus,.mdsc-mo input:focus,.mdsc-mo select:focus{border-color:#3c40f7;box-shadow:0 0 0 4px rgba(60,64,247,.12)}
+.mdsc .tw{border-radius:16px;box-shadow:0 2px 10px rgba(30,34,120,.05)}
+.mdsc th{background:#f7f8ff;color:#6b6f98;text-transform:uppercase;letter-spacing:.4px;font-size:11px;padding:12px 14px}
+.mdsc td{padding:12px 14px;border-bottom:1px solid #eef0fb}
+.mdsc tbody tr{transition:.12s}.mdsc tbody tr:hover{background:#f7f8ff}.mdsc tbody tr:last-child td{border-bottom:0}
+.mdsc .ch{padding:4px 11px;font-size:11.5px}
+.mdsc-mo{background:rgba(20,22,58,.55);backdrop-filter:blur(4px)}
+.mdsc-md{border-radius:22px;padding:24px;box-shadow:0 24px 70px rgba(20,22,80,.35)}
+.mdsc-md h3{font-size:18px;color:#14163a}
+.mdsc-pw{background:#f1f2ff;border:1.5px dashed #3c40f7;color:#2b2fd0}
+.mdsc-warn{background:#fff7ed;border-color:#fbd5a6;border-radius:12px}
+.mdsc .em{color:#8d91b3}
+/* ստուգման էկրան (Face ID ոճ) */
+.mdsg{background:#fff;align-items:center}
+.mdsg-c{border:1px solid #e3e5f6;border-radius:22px;box-shadow:0 18px 60px rgba(30,34,120,.14);padding:28px}
+.fid-s{width:min(420px,100%);text-align:center;margin:0 auto;padding:24px 4px;animation:fidin .35s ease}
+.fid-s.left{text-align:left}
+@keyframes fidin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fid-s h2{margin:22px 0 8px;font-size:22px;letter-spacing:-.3px;color:#14163a}
+.fid-s.left h2{margin-top:36px}
+.fid-s p{margin:8px 0;font-size:14.5px;line-height:1.6;color:#6b6f8d}
+.fid-st{background:#f4f5ff;border-radius:10px;padding:8px 12px}
+.fid-b{display:flex;flex-direction:column;gap:10px;margin-top:26px}
+.fid-b .btn{width:100%;min-height:50px;border-radius:999px;font-size:15.5px}
+.fid-x{position:fixed;top:16px;left:16px;width:44px;height:44px;border-radius:50%;border:1px solid #e6e7f2;background:#fff;color:#14163a;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(20,22,60,.08);z-index:2}
+.fid-x:hover{background:#f4f5ff}
+.fid{position:relative;width:260px;height:260px;margin:30px auto 0}
+.fid-r{position:absolute;inset:0;width:100%;height:100%}
+.fid .t{stroke:#cfd2de;stroke-width:3.6;stroke-linecap:round;transition:stroke .25s,stroke-width .25s}
+.fid .t.on{stroke:#22c55e;stroke-width:4.4}
+.fid.done .t{stroke:#22c55e}.fid.bad .t{stroke:#f3b4b4}
+.fid-in{position:absolute;inset:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f4f5fa;color:#b7bac9}
+.fid-in video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#111}
+.fid-ic{width:56%;height:56%}
+.fid.bad .fid-ic{color:#e59a9a}
+.fid-in.ok{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.fid-ck2{width:46%;height:46%;animation:fidpop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fidpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.fid-ul{margin:14px 0 4px 18px;padding:0;font-size:14px;line-height:1.6;color:#5a5e86}.fid-ul li{margin:6px 0}.fid-ul b{color:#14163a}
+.fid-ck{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin-top:16px;padding:12px 14px;background:#f4f5ff;border-radius:14px;color:#3a3e66;cursor:pointer}
+.fid-ck input{margin-top:3px;width:18px;height:18px;accent-color:#3c40f7;flex:none}
+.fid-opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:16px;margin-top:12px;border:1.5px solid #e3e5f6;border-radius:18px;background:#fff;cursor:pointer;font:inherit;color:#14163a;transition:.18s}
+.fid-opt:hover{border-color:#3c40f7;box-shadow:0 8px 22px rgba(60,64,247,.14);transform:translateY(-1px)}
+.fid-opt b{display:block;font-size:15px}.fid-opt small{display:block;font-size:12.5px;color:#6b6f8d;margin-top:3px;line-height:1.45}
+.fid-oi{flex:none;width:46px;height:46px;border-radius:14px;background:#eceeff;color:#3c40f7;display:grid;place-items:center;font-size:22px}.fid-oi .fid-ic{width:28px;height:28px}
+.fid-card{display:flex;gap:14px;align-items:center;text-align:left;margin-top:18px;padding:16px;border:1px solid #e3e5f6;border-radius:18px;background:#fafaff}
+.fid-av{flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3c40f7,#7a7eff);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700}
+.fid-nm{font-weight:700;font-size:16px;color:#14163a;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fid-vb{font-size:11.5px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:3px 10px}
+.fid-sb{font-size:12.5px;color:#6b6f8d;margin-top:3px}
+@media(max-width:480px){.fid{width:230px;height:230px}.fid-in{inset:23px}.mdsc-top{padding:12px 16px}.mdsc-tabs{padding:0 12px}.mdsc-body{padding:14px 12px 60px}}
 </style>
 <script id="md-central-js">
 /* MyDigitalSchool Central — Super Admin, դպրոցների կառավարում, արգելափակում, մեկանգամյա դեմքով նույնականացման կարգավիճակներ։
@@ -19112,7 +19193,7 @@ function closeConsole(){const o=$('mdsc');if(o)o.remove();document.body.style.ov
 function paintShell(){
   const o=$('mdsc');if(!o)return;
   const T=[['dash','Գլխավոր'],['sch','Դպրոցներ'],['face','Նույնականացում'],['log','Մատյան'],['set','Կարգավորումներ']];
-  o.innerHTML='<div class="mdsc-top"><div><h1>MyDigitalSchool Central</h1><small>Super Admin Console</small></div><div class="acts"><button class="btn bg2" id="mdsc-rf">⟳ Թարմացնել</button><button class="btn bd2" id="mdsc-out">Ելք</button></div></div>'
+  o.innerHTML='<div class="mdsc-top"><div><span class="mdsc-lg">🎓</span><div><h1>MyDigitalSchool Central</h1><small>Super Admin Console</small></div></div><div class="acts"><button class="btn bg2" id="mdsc-rf">⟳ Թարմացնել</button><button class="btn bd2" id="mdsc-out">Ելք</button></div></div>'
    +'<div class="mdsc-tabs">'+T.map(t=>'<button class="mdsc-tab'+(S.tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="mdsc-body" id="mdsc-b"><div class="em">Բեռնվում է…</div></div>';
   o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;paintShell();paintBody();});
   $('mdsc-rf').onclick=reload;$('mdsc-out').onclick=closeConsole;
@@ -19342,78 +19423,132 @@ const ST={not_verified:'Չնույնականացված',pending:'Սպասում 
 function gate(f,pass,optional){
   const st=(f&&f.status)||'not_verified';
   const out=()=>{try{closeOv();}catch(e){}if(optional){return;}try{CU=null;}catch(e){}try{logout();}catch(e){}};
+  const FACE='<svg class="fid-ic" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="36"/><path d="M37 40v8M63 40v8M50 41v14q0 4-4 4"/><path d="M36 66q14 11 28 0"/></svg>';
+  const RING=()=>{let s='';for(let i=0;i<60;i++){s+='<line class="t" data-i="'+i+'" x1="100" y1="3" x2="100" y2="15" transform="rotate('+(i*6)+' 100 100)"/>';}return '<svg class="fid-r" viewBox="0 0 200 200">'+s+'</svg>';};
+  const XB='<button class="fid-x" id="g-x" aria-label="Փակել">✕</button>';
+  const ROLE={admin:'Ադմինիստրատոր',teacher:'Ուսուցիչ',student:'Աշակերտ',parent:'Ծնող'};
+  const schName=()=>(REGV&&REGV.schools&&REGV.schools[CID]&&REGV.schools[CID].name)||(REGV&&REGV.main&&REGV.main.name)||'Հիմնական դպրոց';
+  const svc=()=>!!(REGV&&REGV.face&&REGV.face.url);
+  let stream=null;const stop=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
+  let alive=false;
   const intro=()=>{
-    overlay('<div class="mdsg-c"><h2>Դուք դեռ նույնականացված չեք</h2><p>Շարունակելու համար անհրաժեշտ է մեկանգամյա դեմքով նույնականացում։ Սա փոխարինում չէ սովորական մուտքին․ հաջողությունից հետո այն կրկին չի պահանջվի։</p>'
-     +(st!=='not_verified'?'<p><b>Ընթացիկ կարգավիճակ՝ '+E(ST[st]||st)+'</b></p>':'')
-     +'<div class="mdsg-row"><button class="btn bp2" id="g-st">Սկսել նույնականացումը</button><button class="btn bg2" id="g-out">'+(optional?'Փակել':'Ելք')+'</button></div></div>');
-    $('g-st').onclick=notice;$('g-out').onclick=out;
+    alive=false;stop();
+    overlay(XB+'<div class="fid-s"><div class="fid">'+RING()+'<div class="fid-in">'+FACE+'</div></div><h2>Դուք դեռ նույնականացված չեք</h2><p>Շարունակելու համար անհրաժեշտ է մեկանգամյա նույնականացում։ Սա փոխարինում չէ սովորական մուտքին․ հաջողությունից հետո այն կրկին չի պահանջվի։</p>'
+     +(st!=='not_verified'?'<p class="fid-st">Ընթացիկ կարգավիճակ՝ <b>'+E(ST[st]||st)+'</b></p>':'')
+     +'<div class="fid-b"><button class="btn bp2" id="g-st">Նույնականացվել</button><button class="btn bg2" id="g-out">'+(optional?'Փակել':'Ելք')+'</button></div></div>');
+    $('g-st').onclick=notice;$('g-out').onclick=out;$('g-x').onclick=out;
   };
   const notice=()=>{
-    overlay('<div class="mdsg-c"><h2>Անձնական տվյալների մշակում</h2><ul><li><b>Նպատակ.</b> հաստատել, որ հաշիվը պատկանում է իրական անձի։</li><li><b>Ինչ է կատարվում.</b> տեսախցիկից վերցվում են մի քանի կադր և անմիջապես ուղարկվում վստահելի ստուգման ծառայությանը։ Ստուգման ժամանակ արված մեկ փոքր լուսանկարը պահվում է գաղտնագրված, և այն կարող է վերծանել միայն կենտրոնական ադմինը։</li><li><b>Ինչ է պահվում.</b> միայն կարգավիճակը, ստուգման ամսաթիվը և ձեր համաձայնության գրառումը։</li><li><b>Ով է տեսնում.</b> ձեր դպրոցի ադմինը՝ միայն կարգավիճակը և ամսաթիվը, իսկ լուսանկարը տեսնում է միայն կենտրոնական ադմինը (այն գաղտնագրված է)։</li></ul><label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:10px"><input type="checkbox" id="g-ck" style="margin-top:3px"> <span>Ես կարդացել եմ և համաձայն եմ դեմքի տվյալների մշակմանը վերը նշված պայմաններով (անչափահասների դեպքում՝ ծնողի/խնամակալի համաձայնությամբ)։</span></label><div class="mdsg-row"><button class="btn bp2" id="g-go" disabled>Համաձայն եմ, շարունակել</button><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
-    $('g-ck').onchange=function(){$('g-go').disabled=!this.checked;};$('g-bk').onclick=intro;$('g-go').onclick=cam;
+    alive=false;stop();
+    overlay(XB+'<div class="fid-s left"><h2>Անձնական տվյալների մշակում</h2><ul class="fid-ul"><li><b>Նպատակ.</b> հաստատել, որ հաշիվը օգտագործում է իրական անձ։</li><li><b>Ինչ է կատարվում.</b> տեսախցիկի պատկերը մշակվում է ձեր սարքում՝ գլխի շարժումը հետևելու համար։ Վերջում արվում է մեկ փոքր լուսանկար, որը պահվում է գաղտնագրված։</li><li><b>Ինչ է պահվում.</b> կարգավիճակը, ամսաթիվը, համաձայնության գրառումը և գաղտնագրված լուսանկարը։</li><li><b>Ով է տեսնում.</b> դպրոցի ադմինը՝ միայն կարգավիճակը և ամսաթիվը։ Լուսանկարը կարող է բացել միայն կենտրոնական ադմինը։</li></ul>'
+     +'<label class="fid-ck"><input type="checkbox" id="g-ck"> <span>Ես կարդացել եմ և համաձայն եմ դեմքի տվյալների մշակմանը վերը նշված պայմաններով (անչափահասների դեպքում՝ ծնողի/խնամակալի համաձայնությամբ)։</span></label>'
+     +'<div class="fid-b"><button class="btn bp2" id="g-go" disabled>Համաձայն եմ, շարունակել</button><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
+    $('g-ck').onchange=function(){$('g-go').disabled=!this.checked;};$('g-bk').onclick=intro;$('g-x').onclick=out;$('g-go').onclick=choose;
   };
-  let stream=null;const stop=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
-  const cam=async()=>{
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){noCam('Այս սարքը կամ բրաուզերը տեսախցիկի հասանելիություն չունի։');return;}
-    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});}catch(e){noCam('Տեսախցիկը հասանելի չէ կամ հասանելիությունը մերժվել է։');return;}
-    overlay('<div class="mdsg-c"><h2>Դեմքի ստուգում</h2><p>Նայեք տեսախցիկին, լավ լուսավորված վայրում, առանց գլխարկի/ակնոցի։ Մի քանի վայրկյանում կվերցվեն կադրեր։</p><video id="g-v" class="mdsg-v" autoplay playsinline muted></video><div id="g-m" class="mdsc-note"></div><div class="mdsg-row"><button class="btn bp2" id="g-cap">Ստուգել</button><button class="btn bg2" id="g-c2">Չեղարկել</button></div></div>');
-    const v=$('g-v');v.srcObject=stream;
-    $('g-c2').onclick=()=>{stop();intro();};
-    $('g-cap').onclick=()=>submit(v);
+  const pkAvail=async()=>{try{return !!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(e){return false;}};
+  const choose=async()=>{
+    const pk=svc()?false:await pkAvail();
+    overlay(XB+'<div class="fid-s left"><h2>Ընտրեք նույնականացման եղանակը</h2>'
+     +'<button class="fid-opt" id="g-scan"><span class="fid-oi">'+FACE+'</span><span><b>Դեմքի սկանավորում</b><small>Տեսախցիկով․ դանդաղ պտտեք գլուխը՝ շրջանը լրացնելու համար։</small></span></button>'
+     +(pk?'<button class="fid-opt" id="g-pk"><span class="fid-oi">🔐</span><span><b>Face ID / Touch ID / սարքի կողպեք</b><small>Հաստատում է սարքի ներկայությունը։ Ինքնին չի ապացուցում ձեր ինքնությունը դպրոցի համակարգում։</small></span></button>':'')
+     +'<div class="fid-b"><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
+    $('g-x').onclick=out;$('g-bk').onclick=notice;$('g-scan').onclick=scan;if(pk)$('g-pk').onclick=pkFlow;
   };
-  const noCam=m=>{stop();overlay('<div class="mdsg-c"><h2>Տեսախցիկը անհասանելի է</h2><p>'+E(m)+' Կարգավիճակը չի փոխվել։ Շարունակեք տեսախցիկ ունեցող սարքից։</p><div class="mdsg-row"><button class="btn bp2" id="g-r">Կրկին փորձել</button><button class="btn bg2" id="g-o">'+(optional?'Փակել':'Ելք')+'</button></div></div>');$('g-r').onclick=cam;$('g-o').onclick=out;};
-  const deviceCheck=async(v,m)=>{
-    m.textContent='Ստուգվում է… Նայեք տեսախցիկին և մի փոքր շարժեք գլուխը։';
-    let det=null;
-    try{
-      if(!window.faceapi){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js';sc.onload=ok;sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc);});}
-      await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/');
-      det=async()=>{const r=await faceapi.detectAllFaces(v,new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.5}));return r.map(x=>x.box);};
-    }catch(e){
-      if('FaceDetector' in window){try{const fd=new FaceDetector({fastMode:true,maxDetectedFaces:3});det=async()=>(await fd.detect(v)).map(x=>x.boundingBox);}catch(x){}}
-    }
-    if(!det){stop();noCam('Դեմքի ստուգման գործիքը չբեռնվեց (անհրաժեշտ է ինտերնետ)։');return;}
-    const pts=[];let ok=0,snap=null;
-    for(let i=0;i<8;i++){
-      let bx=[];try{bx=await det();}catch(e){}
-      if(i===4||(i>4&&!snap)){try{const c=document.createElement('canvas');const sc=240/(v.videoWidth||640);c.width=240;c.height=Math.round((v.videoHeight||480)*sc);c.getContext('2d').drawImage(v,0,0,c.width,c.height);snap=c.toDataURL('image/jpeg',0.6);}catch(e){}}
-      if(bx.length===1){ok++;pts.push({x:(bx[0].x+bx[0].width/2)/(v.videoWidth||640),y:(bx[0].y+bx[0].height/2)/(v.videoHeight||480),w:bx[0].width/(v.videoWidth||640)});}
-      await new Promise(r=>setTimeout(r,450));
-    }
-    stop();
-    const rng=a=>a.length?Math.max.apply(null,a)-Math.min.apply(null,a):0;
-    const moved=rng(pts.map(p=>p.x))>0.025||rng(pts.map(p=>p.y))>0.025||rng(pts.map(p=>p.w))>0.02;
-    const good=ok>=5&&pts.every(p=>p.w>0.12)&&moved;
-    if(!good){
-      overlay('<div class="mdsg-c"><h2>Ստուգումը ձախողվեց</h2><p>'+(ok<5?'Դեմքը հստակ չերևաց կամ կադրում մեկից ավելի/քիչ դեմք էր։':!moved?'Չհայտնաբերվեց շարժում․ մի փոքր շարժեք գլուխը ստուգման ընթացքում։':'Մոտեցեք տեսախցիկին։')+' Կարգավիճակը չի փոխվել։</p><div class="mdsg-row"><button class="btn bp2" id="g-rt">Կրկին փորձել</button><button class="btn bg2" id="g-o2">'+(optional?'Փակել':'Ելք')+'</button></div></div>');
-      $('g-rt').onclick=notice;$('g-o2').onclick=out;return;
-    }
-    try{
-      await CEN().doc(FVID(CU.username)).set({u:CU.username,school:CID,status:'verified',by:'device',method:'device-face-detect',verifiedAt:Date.now(),consent:{at:Date.now(),v:1},src:'client'},{merge:true});
-      if(snap){const en=await encPhoto(snap);snap=null;await CEN().doc('fp_'+CID+'_'+keyOf(CU.username)).set({u:CU.username,school:CID,enc:1,k:en.k,iv:en.iv,ct:en.ct,at:Date.now()});}
-      await log(CID,'face_consent',CU.username);
-    }catch(e){noCam('Չհաջողվեց պահպանել կարգավիճակը։');return;}
-    overlay('<div class="mdsg-c"><h2>✅ Նույնականացումը հաջողությամբ ավարտվել է</h2><div class="mdsg-row"><button class="btn bp2" id="g-ok">Շարունակել</button></div></div>');
+  const save=async(extra,snap)=>{
+    await CEN().doc(FVID(CU.username)).set(Object.assign({u:CU.username,school:CID,status:'verified',by:'device',verifiedAt:Date.now(),consent:{at:Date.now(),v:1},src:'client'},extra),{merge:true});
+    if(snap){const en=await encPhoto(snap);await CEN().doc('fp_'+CID+'_'+keyOf(CU.username)).set({u:CU.username,school:CID,enc:1,k:en.k,iv:en.iv,ct:en.ct,at:Date.now()});}
+    await log(CID,'face_consent',CU.username);
+  };
+  const okScreen=()=>{
+    const nm=(CU&&(CU.name||CU.username))||'';
+    overlay('<div class="fid-s"><div class="fid done">'+RING()+'<div class="fid-in ok"><svg viewBox="0 0 52 52" class="fid-ck2"><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>'
+     +'<h2>Նույնականացված եք</h2><div class="fid-card"><div class="fid-av">'+E(nm.charAt(0).toUpperCase())+'</div><div><div class="fid-nm">'+E(nm)+' <span class="fid-vb">✓ Նույնականացված</span></div><div class="fid-sb">@'+E(CU.username)+' · '+E(ROLE[CU.role]||CU.role||'')+'</div><div class="fid-sb">'+E(schName())+' · '+fmt(Date.now())+'</div></div></div>'
+     +'<div class="fid-b"><button class="btn bp2" id="g-ok">Շարունակել</button></div></div>');
     $('g-ok').onclick=()=>{closeOv();pass();};
   };
-  const submit=async v=>{
-    const m=$('g-m');$('g-cap').disabled=true;
-    if(!(REGV.face&&REGV.face.url))return deviceCheck(v,m);
-    m.textContent='Կադրերը ուղարկվում են…';
-    const frames=[];const c=document.createElement('canvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
-    for(let i=0;i<3;i++){c.getContext('2d').drawImage(v,0,0,c.width,c.height);frames.push(c.toDataURL('image/jpeg',0.7));await new Promise(r=>setTimeout(r,700));}
-    stop();
-    const reqId=rnd()+Date.now().toString(36);
+  const failScreen=(why)=>{
+    overlay(XB+'<div class="fid-s"><div class="fid bad">'+RING()+'<div class="fid-in">'+FACE+'</div></div><h2>Ստուգումը ձախողվեց</h2><p>'+E(why)+' Կարգավիճակը չի փոխվել։</p><div class="fid-b"><button class="btn bp2" id="g-rt">Կրկին փորձել</button><button class="btn bg2" id="g-o2">'+(optional?'Փակել':'Ելք')+'</button></div></div>');
+    $('g-rt').onclick=choose;$('g-o2').onclick=out;$('g-x').onclick=out;
+  };
+  const noCam=m=>{alive=false;stop();overlay(XB+'<div class="fid-s"><div class="fid bad">'+RING()+'<div class="fid-in">'+FACE+'</div></div><h2>Հնարավոր չէ շարունակել</h2><p>'+E(m)+' Կարգավիճակը չի փոխվել։</p><div class="fid-b"><button class="btn bp2" id="g-r">Կրկին փորձել</button><button class="btn bg2" id="g-o">'+(optional?'Փակել':'Ելք')+'</button></div></div>');$('g-r').onclick=choose;$('g-o').onclick=out;$('g-x').onclick=out;};
+  const pkFlow=async()=>{
+    overlay('<div class="fid-s"><div class="fid">'+RING()+'<div class="fid-in">'+FACE+'</div></div><h2>Հաստատեք սարքում</h2><p>Սպասում ենք Face ID / Touch ID / սարքի կողպեքի հաստատմանը…</p></div>');
     try{
-      const r=await fetch(REGV.face.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({school:CID,user:CU.username,requestId:reqId,frames:frames})});
-      if(!r.ok)throw new Error('http '+r.status);
-    }catch(e){noCam('Ստուգման ծառայությունը անհասանելի է։');return;}
-    frames.length=0;
+      const ch=crypto.getRandomValues(new Uint8Array(32));
+      const uid=new TextEncoder().encode(CID+':'+CU.username).slice(0,64);
+      const cred=await navigator.credentials.create({publicKey:{challenge:ch,rp:{name:'MyDigitalSchool',id:location.hostname},user:{id:uid,name:CU.username,displayName:CU.name||CU.username},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+      if(!cred)throw new Error('no');
+      try{await save({method:'webauthn-platform',cred:bb(cred.rawId)},null);}catch(e){noCam('Չհաջողվեց պահպանել կարգավիճակը։');return;}
+      okScreen();
+    }catch(e){failScreen('Սարքի հաստատումը չեղարկվեց կամ այս սարքը/կայքը չի աջակցում այն։');}
+  };
+  const loadFA=async()=>{
+    const B='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/';
+    if(!window.faceapi){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=B+'dist/face-api.js';sc.onload=ok;sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc);});}
+    await faceapi.nets.tinyFaceDetector.loadFromUri(B+'model/');
+    let lm=false;try{await faceapi.nets.faceLandmark68TinyNet.loadFromUri(B+'model/');lm=true;}catch(e){}
+    return lm;
+  };
+  const scan=async()=>{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){noCam('Այս սարքը կամ բրաուզերը տեսախցիկի հասանելիություն չունի։');return;}
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});}catch(e){noCam('Տեսախցիկը հասանելի չէ կամ հասանելիությունը մերժվել է։');return;}
+    overlay(XB+'<div class="fid-s"><div class="fid live">'+RING()+'<div class="fid-in"><video id="g-v" autoplay playsinline muted></video></div></div><h2 id="g-t">Դիրքավորեք դեմքը շրջանի մեջ</h2><p id="g-m">Բեռնվում է ստուգման գործիքը…</p><div class="fid-b"><button class="btn bg2" id="g-c2">Չեղարկել</button></div></div>');
+    const v=$('g-v');v.srcObject=stream;
+    const cancel=()=>{alive=false;stop();choose();};$('g-c2').onclick=cancel;$('g-x').onclick=()=>{alive=false;stop();out();};
+    const M=t=>{const e=$('g-m');if(e)e.textContent=t;};
+    let det=null,hasLm=false;
     try{
-      await CEN().doc(FVID(CU.username)).set({u:CU.username,school:CID,status:'pending',reqId:reqId,reqAt:Date.now(),consent:{at:Date.now(),v:1},src:'client'},{merge:true});
-      await log(CID,'face_consent',CU.username);await log(CID,'face_request',CU.username);
-    }catch(e){}
-    wait(reqId);
+      hasLm=await loadFA();
+      det=async()=>{const o=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.5});
+        if(hasLm){const r=await faceapi.detectSingleFace(v,o).withFaceLandmarks(true);return r?{box:r.detection.box,lm:r.landmarks.positions}:null;}
+        const r=await faceapi.detectAllFaces(v,o);return r.length===1?{box:r[0].box}:(r.length?{multi:1}:null);};
+    }catch(e){
+      if('FaceDetector' in window){try{const fd=new FaceDetector({fastMode:true,maxDetectedFaces:3});det=async()=>{const r=await fd.detect(v);return r.length===1?{box:r[0].boundingBox}:(r.length?{multi:1}:null);};}catch(x){}}
+    }
+    if(!det){noCam('Դեմքի ստուգման գործիքը չբեռնվեց (անհրաժեշտ է ինտերնետ)։');return;}
+    const TK=[].slice.call(document.querySelectorAll('.fid.live .t'));
+    const lit=new Array(60).fill(false);let nLit=0,cal=[],base=null,snap=null,frames=[],stage=0;
+    const grab=w=>{try{const c=document.createElement('canvas');const sc=w/(v.videoWidth||640);c.width=w;c.height=Math.round((v.videoHeight||480)*sc);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.6);}catch(e){return null;}};
+    const pose=r=>{if(r.lm){const a=r.lm[30],j0=r.lm[0],j1=r.lm[16];return {x:a.x,y:a.y,s:Math.abs(j1.x-j0.x)||1,t:0.09};}const b=r.box;return {x:b.x+b.width/2,y:b.y+b.height/2,s:b.width||1,t:0.14};};
+    const t0=Date.now();alive=true;
+    const fin=async()=>{
+      alive=false;stop();TK.forEach(t=>t.classList.add('on'));await new Promise(r=>setTimeout(r,350));
+      if(svc()){
+        const reqId=rnd()+Date.now().toString(36);
+        try{const r=await fetch(REGV.face.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({school:CID,user:CU.username,requestId:reqId,frames:frames})});if(!r.ok)throw new Error('http');}catch(e){noCam('Ստուգման ծառայությունը անհասանելի է։');return;}
+        try{await CEN().doc(FVID(CU.username)).set({u:CU.username,school:CID,status:'pending',reqId:reqId,reqAt:Date.now(),consent:{at:Date.now(),v:1},src:'client'},{merge:true});await log(CID,'face_consent',CU.username);await log(CID,'face_request',CU.username);}catch(e){}
+        wait(reqId);return;
+      }
+      try{await save({method:'face-circle-scan'},snap);}catch(e){noCam('Չհաջողվեց պահպանել կարգավիճակը։');return;}
+      snap=null;okScreen();
+    };
+    const tick=async()=>{
+      if(!alive)return;
+      let r=null;try{r=await det();}catch(e){}
+      if(!alive)return;
+      const vw=v.videoWidth||640;
+      if(Date.now()-t0>90000){alive=false;stop();failScreen('Շրջանը չլրացվեց 90 վայրկյանում։');return;}
+      if(!r||r.multi||!r.box){$('g-t').textContent='Դեմքը չի երևում';M(r&&r.multi?'Կադրում պետք է լինի միայն մեկ դեմք։':'Նայեք տեսախցիկին՝ լավ լուսավորված վայրում։');}
+      else if(r.box.width/vw<0.14){$('g-t').textContent='Մոտեցեք տեսախցիկին';M('Դեմքը պետք է լցնի շրջանի մեծ մասը։');}
+      else{
+        const P=pose(r);
+        if(!base){cal.push(P);$('g-t').textContent='Դիրքավորեք դեմքը շրջանի մեջ';M('Նայեք ուղիղ տեսախցիկին…');
+          if(cal.length>=4){const k=cal.length;base={x:cal.reduce((a,p)=>a+p.x,0)/k,y:cal.reduce((a,p)=>a+p.y,0)/k,s:cal.reduce((a,p)=>a+p.s,0)/k,t:P.t};snap=grab(240);}}
+        else{
+          const dx=-(P.x-base.x)/base.s,dy=(P.y-base.y)/base.s,mag=Math.hypot(dx,dy);
+          $('g-t').textContent='Դանդաղ պտտեք գլուխը՝ շրջանը լրացնելու համար';
+          if(mag>base.t){
+            let a=Math.atan2(dx,-dy);if(a<0)a+=2*Math.PI;const ix=Math.round(a/(2*Math.PI)*60)%60;
+            for(let d=-2;d<=2;d++){const i=(ix+d+60)%60;if(!lit[i]){lit[i]=true;nLit++;if(TK[i])TK[i].classList.add('on');}}
+          }
+          M('Շրջանը լրացված է՝ '+Math.min(100,Math.round(nLit/48*100))+'%');
+          if(svc()){const q=Math.floor(nLit/16);if(q>stage&&frames.length<3){stage=q;const fr=grab(480);if(fr)frames.push(fr);}}
+          if(nLit>=48){if(svc()&&!frames.length){const fr=grab(480);if(fr)frames.push(fr);}fin();return;}
+        }
+      }
+      setTimeout(tick,70);
+    };
+    tick();
   };
   const wait=reqId=>{
     overlay('<div class="mdsg-c"><h2>Ստուգվում է…</h2><p>Սպասում ենք վստահելի ծառայության արդյունքին։ Կարգավիճակը կփոխվի միայն ծառայության հաստատումից հետո։</p><div class="mdsg-row"><button class="btn bg2" id="g-w">'+(optional?'Փակել':'Ելք')+'</button></div></div>');

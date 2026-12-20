@@ -19264,7 +19264,7 @@ function logTable(l){
 function pSch(b){
   const ids=Object.keys(S.data).filter(id=>{const m=meta(id),d=S.data[id];return (!S.st||m.status===S.st)&&(!S.q||(m.name+' '+id).toLowerCase().includes(S.q.toLowerCase()));});
   b.innerHTML='<div class="mdsc-bar"><div class="acts"><input id="ms-q" placeholder="Որոնել…" value="'+E(S.q)+'"><select id="ms-st"><option value="">Բոլոր կարգավիճակները</option><option value="active"'+(S.st==='active'?' selected':'')+'>Ակտիվ</option><option value="blocked"'+(S.st==='blocked'?' selected':'')+'>Արգելափակված</option></select></div><button class="btn bp2" id="ms-new">+ Ստեղծել դպրոց</button></div>'
-   +(ids.length?'<div class="tw"><table><thead><tr><th>Դպրոց</th><th>Կոդ</th><th>Կարգավիճակ</th><th>Դասարաններ</th><th>Աշակերտներ</th><th>Ուսուցիչներ</th><th>Ադմին</th><th>Ստեղծվել է</th><th></th></tr></thead><tbody>'+ids.map(id=>{const m=meta(id),d=S.data[id];return '<tr><td><b>'+E(m.name)+'</b></td><td>'+E(m.main?'(հիմնական)':id)+'</td><td><span class="ch '+(m.status==='blocked'?'r':'g')+'">'+(m.status==='blocked'?'Արգելափակված':'Ակտիվ')+'</span></td><td>'+Object.keys(d.classes).length+'</td><td>'+d.cnt.student+'</td><td>'+d.cnt.teacher+'</td><td>'+E(m.main?'admin':m.adminLogin)+'</td><td>'+E(fmt(m.created))+'</td><td><div class="acts"><button class="btn bg2" data-o="'+id+'">Բացել</button>'+(m.main?'':'<button class="btn bg2" data-e="'+id+'">Խմբագրել</button>'+(m.status==='blocked'?'<button class="btn bp2" data-u="'+id+'">Վերականգնել</button>':'<button class="btn bd2" data-b="'+id+'">Արգելափակել</button>'))+'</div></td></tr>';}).join('')+'</tbody></table></div>':'<div class="em">Դպրոցներ չեն գտնվել։</div>');
+   +(ids.length?'<div class="tw"><table><thead><tr><th>Դպրոց</th><th>Կոդ</th><th>Կարգավիճակ</th><th>Դասարաններ</th><th>Աշակերտներ</th><th>Ուսուցիչներ</th><th>Ադմին</th><th>Ստեղծվել է</th><th></th></tr></thead><tbody>'+ids.map(id=>{const m=meta(id),d=S.data[id];return '<tr><td><b>'+E(m.name)+'</b></td><td>'+E(m.main?'(հիմնական)':id)+'</td><td><span class="ch '+(m.status==='blocked'?'r':'g')+'">'+(m.status==='blocked'?'Արգելափակված':'Ակտիվ')+'</span></td><td>'+Object.keys(d.classes).length+'</td><td>'+d.cnt.student+'</td><td>'+d.cnt.teacher+'</td><td>'+E(m.main?'admin':m.adminLogin)+'</td><td>'+E(fmt(m.created))+'</td><td><div class="acts"><button class="btn bg2" data-o="'+id+'">Բացել</button>'+'<button class="btn bg2" data-e="'+id+'">Խմբագրել</button>'+(m.main?'':(m.status==='blocked'?'<button class="btn bp2" data-u="'+id+'">Վերականգնել</button>':'<button class="btn bd2" data-b="'+id+'">Արգելափակել</button>'))+'</div></td></tr>';}).join('')+'</tbody></table></div>':'<div class="em">Դպրոցներ չեն գտնվել։</div>');
   $('ms-q').oninput=function(){S.q=this.value;const p=this.selectionStart;pSch(b);const n=$('ms-q');n.focus();n.setSelectionRange(p,p);};
   $('ms-st').onchange=function(){S.st=this.value;pSch(b);};
   $('ms-new').onclick=newSchool;
@@ -19304,11 +19304,29 @@ function newSchool(){
   };
 }
 function editSchool(id){
-  const m0=REGV.schools[id];
-  const m=modal('<h3>Խմբագրել՝ '+E(m0.name)+'</h3><div class="mfl"><div><label>Անվանում</label><input id="es-n" value="'+E(m0.name)+'"></div><div><label>Ադմինի անուն</label><input id="es-a" value="'+E(m0.adminName||'')+'"></div><div><label>Քաղաք / հասցե</label><input id="es-x" value="'+E(m0.city||'')+'"></div></div><p class="mdsc-note">Դպրոցի կոդը (id) չի փոխվում։</p><div class="acts"><button class="btn bd2" id="es-pw">Վերականգնել ադմինի գաղտնաբառը</button><button class="btn bg2" id="es-c">Չեղարկել</button><button class="btn bp2" id="es-ok">Պահպանել</button></div>');
+  const isM=id===MAIN;const m0=isM?Object.assign({},REGV.main):REGV.schools[id];const nm0=isM?(m0.name||'Հիմնական դպրոց (գործող)'):m0.name;
+  const m=modal('<h3>Խմբագրել՝ '+E(nm0)+'</h3><div class="mfl"><div><label>Դպրոցի անվանում</label><input id="es-n" value="'+E(nm0)+'"></div><div><label>Քաղաք / հասցե</label><input id="es-x" value="'+E(m0.city||'')+'"></div>'
+   +(isM?'':'<div><label>Ադմինի մուտքանուն</label><input id="es-l" value="'+E(m0.adminLogin||'')+'"></div><div><label>Ադմինի անուն</label><input id="es-a" value="'+E(m0.adminName||'')+'"></div><div><label>Ադմինի նոր գաղտնաբառ (դատարկ՝ չի փոխվի)</label><input id="es-p" type="text" autocomplete="off" placeholder="առնվազն 8 նիշ"></div>')
+   +'<div><label>Դեմքով նույնականացում</label><select id="es-f"><option value="0">Պարտադիր չէ</option><option value="1"'+(m0.faceRequired?' selected':'')+'>Պարտադիր է</option></select></div></div>'
+   +'<div id="es-e" style="color:#c62828;min-height:18px;font-size:13px;margin-top:8px"></div><p class="mdsc-note">Դպրոցի կոդը (id) չի փոխվում։'+(isM?' Հիմնական դպրոցի ադմինի մուտքը մնում է նույնը։':'')+'</p><div class="acts">'+(isM?'':'<button class="btn bd2" id="es-pw">Վերականգնել ադմինի գաղտնաբառը</button>')+'<button class="btn bg2" id="es-c">Չեղարկել</button><button class="btn bp2" id="es-ok">Պահպանել</button></div>');
   $('es-c').onclick=()=>m.remove();
-  $('es-ok').onclick=async()=>{const n=$('es-n').value.trim();if(!n)return;try{await CEN().doc('registry').set({schools:{[id]:{name:n,adminName:$('es-a').value.trim(),city:$('es-x').value.trim()}}},{merge:true});await log(id,'school_edit',n);}catch(e){alert('Չհաջողվեց պահպանել։');return;}m.remove();reload();};
-  $('es-pw').onclick=async()=>{
+  $('es-ok').onclick=async()=>{
+    const n=$('es-n').value.trim(),e=$('es-e');if(!n){e.textContent='Լրացրեք անվանումը։';return;}
+    const f=$('es-f').value==='1';const lg0=m0.adminLogin;
+    if(!isM&&$('es-p').value&&$('es-p').value.length<8){e.textContent='Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։';return;}
+    try{
+      if(isM){await CEN().doc('registry').set({main:{name:n,city:$('es-x').value.trim(),faceRequired:f}},{merge:true});}
+      else{
+        const lg=$('es-l').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
+        if(!lg||lg==='admin'||lg==='superadmin'){e.textContent='Նշեք ադմինի մուտքանուն (ոչ «admin» և ոչ «superadmin»)։';return;}
+        await CEN().doc('registry').set({schools:{[id]:{name:n,adminName:$('es-a').value.trim(),adminLogin:lg,city:$('es-x').value.trim(),faceRequired:f}}},{merge:true});
+        if(lg!==m0.adminLogin||$('es-a').value.trim()!==(m0.adminName||'')){await RAW.collection(colOf(id)).doc('school').set({users:{admin:{login:lg,name:$('es-a').value.trim()||'School Admin'}}},{merge:true});}
+      }
+      if(!isM&&$('es-p').value){const np=$('es-p').value;const sl=mkSalt();const hh=await pbk(np,sl,210000);await RAW.collection(colOf(id)).doc('school').set({users:{admin:{ph:hh,salt:sl,it:210000,mustChange:false,pass:firebase.firestore.FieldValue.delete()}}},{merge:true});await log(id,'admin_pw_set',lg0);}
+      await log(id,'school_edit',n);
+    }catch(x){e.textContent='Չհաջողվեց պահպանել։';return;}
+    m.remove();reload();};
+  if(!isM)$('es-pw').onclick=async()=>{
     if(!confirm('Գեներացնել նոր սկզբնական գաղտնաբառ դպրոցի ադմինի համար։ Հինը կդադարի աշխատել։'))return;
     const pw=genPw(),salt=mkSalt();
     try{const ph=await pbk(pw,salt,210000);const lg='admin';

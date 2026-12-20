@@ -19238,15 +19238,13 @@ async function details(id){
   logs('log_'+id+'_',30).then(l=>{const e=$('dt-lg');if(e)e.innerHTML=logTable(l);}).catch(()=>{});
   const fr=$('dt-fr');
   if(fr)fr.onchange=async()=>{
-    if(fr.checked&&!(REGV.face&&REGV.face.url)){fr.checked=false;$('dt-fn').textContent='Նախ կարգավորեք դեմքի ստուգման ծառայության հասցեն («Կարգավորումներ»)․ առանց ծառայության պարտադիրը կարգելափակեր բոլորի մուտքը։';return;}
     try{await CEN().doc('registry').set({schools:{[id]:{faceRequired:fr.checked}}},{merge:true});await log(id,'face_settings','required='+fr.checked);REGV.schools[id].faceRequired=fr.checked;}catch(e){fr.checked=!fr.checked;alert('Չհաջողվեց։');}
   };
 }
 function pFace(b){
   const ids=Object.keys(S.data);
   b.innerHTML='<div class="mdsc-card"><h3>Նույնականացման վիճակագրություն (բոլոր դպրոցներ)</h3>'
-   +(REGV.face&&REGV.face.url?'':'<div class="mdsc-warn">Դեմքի ստուգման ծառայությունը կարգավորված չէ, ուստի ոչ ոք չի կարող նույնականացվել։ Բոլոր օգտատերերը «չնույնականացված» են։</div>')
-   +'<div class="tw"><table><thead><tr><th>Դպրոց</th><th>Օգտատերեր</th><th>Հաստատված</th><th>Ընթացքում</th><th>Ձախողված</th><th>Չնույնականացված</th><th>% հաստատված</th></tr></thead><tbody>'
+      +'<div class="tw"><table><thead><tr><th>Դպրոց</th><th>Օգտատերեր</th><th>Հաստատված</th><th>Ընթացքում</th><th>Ձախողված</th><th>Չնույնականացված</th><th>% հաստատված</th></tr></thead><tbody>'
    +ids.map(id=>{const d=S.data[id],m=meta(id);return '<tr><td><b>'+E(m.name)+'</b></td><td>'+d.total+'</td><td>'+d.ver+'</td><td>'+d.pend+'</td><td>'+d.fail+'</td><td>'+d.unv+'</td><td>'+(d.total?Math.round(d.ver/d.total*100):0)+'%</td></tr>';}).join('')+'</tbody></table></div>'
    +'<p class="mdsc-note">Super Admin-ը տեսնում է միայն կարգավիճակները և ամսաթվերը․ դեմքի պատկերներ կամ կենսաչափական ձևանմուշներ այս համակարգում չեն պահվում։</p></div>';
 }
@@ -19256,13 +19254,12 @@ async function pLog(b){
 }
 function pSet(b){
   const f=REGV.face||{};
-  b.innerHTML='<div class="mdsc-card"><h3>Դեմքով նույնականացման ծառայություն</h3><p class="mdsc-note">Այստեղ նշվում է վստահելի արտաքին ծառայության HTTPS հասցեն (այն, որը կատարում է ինքնության հաստատումը, դեմքի համեմատությունը, liveness-ը և ինքն է գրում «verified» կարգավիճակը)։ Առանց այդպիսի ծառայության համակարգը երբեք չի դնում «Հաստատված»։</p><div class="fl"><div><label>Ծառայության URL (https://…)</label><input id="fs-u" value="'+E(f.url||'')+'" placeholder="https://"></div></div><div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn bp2" id="fs-s">Պահպանել</button></div><div id="fs-m" class="mdsc-note"></div></div>'
-   +'<div class="mdsc-card"><h3>Հիմնական (գործող) դպրոց</h3><label class="acts" style="gap:8px;justify-content:flex-start"><input type="checkbox" id="fm-r"'+(REGV.main.faceRequired?' checked':'')+'> Պարտադիր դեմքով նույնականացում հիմնական դպրոցի օգտատերերի համար</label><p class="mdsc-note">Ներկառուցված «admin» հաշիվը միշտ ազատված է, որպեսզի ծառայության խափանման դեպքում ադմինը չմնա դուրս։</p></div>'
+  b.innerHTML='<div class="mdsc-card"><h3>Դեմքով նույնականացում</h3><p class="mdsc-note">Աշխատում է ինքնուրույն՝ առանց լրացուցիչ կարգավորման։ Օգտատերը բացում է տեսախցիկը, համակարգը ստուգում է, որ կադրում կա մեկ կենդանի դեմք (շարժվող), և կարգավիճակը դառնում է «Հաստատված»։ Ստուգումը կատարվում է սարքում, նկարներ չեն պահվում։ Սա դեմքի առկայության ստուգում է, ոչ թե անձի ինքնության համեմատություն փաստաթղթի հետ։</p><details><summary style="cursor:pointer">Ընդլայնված՝ արտաքին ծառայություն (ոչ պարտադիր)</summary><div class="fl" style="margin-top:8px"><div><label>Ծառայության URL (https://…)</label><input id="fs-u" value="'+E(f.url||'')+'" placeholder="https://"></div></div><div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn bp2" id="fs-s">Պահպանել</button></div><div id="fs-m" class="mdsc-note"></div></details></div>'
+   +'<div class="mdsc-card"><h3>Հիմնական (գործող) դպրոց</h3><label class="acts" style="gap:8px;justify-content:flex-start"><input type="checkbox" id="fm-r"'+(REGV.main.faceRequired?' checked':'')+'> Պարտադիր դեմքով նույնականացում հիմնական դպրոցի օգտատերերի համար</label><p class="mdsc-note">Ներկառուցված «admin» հաշիվը միշտ ազատված է, որպեսզի ադմինը երբեք չմնա դուրս։</p></div>'
    +'<div class="mdsc-card"><h3>Super Admin գաղտնաբառ</h3><p class="mdsc-note">Գաղտնաբառի հեշը գտնվում է կոդում։ Փոխելու համար բրաուզերի կոնսոլում կատարեք <code>mdsHash("նոր գաղտնաբառ")</code>, և ստացված salt/h արժեքները տեղադրեք SUPER հաստատունում։</p></div>';
   $('fs-s').onclick=async()=>{const u=$('fs-u').value.trim();if(u&&!/^https:\/\/[^\s]+$/.test(u)){$('fs-m').textContent='URL-ը պետք է սկսվի https://-ով։';return;}
     try{await CEN().doc('registry').set({face:{url:u}},{merge:true});REGV.face.url=u;await log(MAIN,'face_settings','url='+(u?'set':'cleared'));$('fs-m').textContent='Պահպանվեց։';}catch(e){$('fs-m').textContent='Չհաջողվեց։';}};
   $('fm-r').onchange=async function(){
-    if(this.checked&&!(REGV.face&&REGV.face.url)){this.checked=false;$('fs-m').textContent='Նախ պահպանեք ծառայության URL-ը։';return;}
     try{await CEN().doc('registry').set({main:{faceRequired:this.checked}},{merge:true});REGV.main.faceRequired=this.checked;await log(MAIN,'face_settings','required='+this.checked);}catch(e){this.checked=!this.checked;}
   };
 }
@@ -19270,7 +19267,7 @@ function pSet(b){
 const FVID=u=>'fv_'+CID+'_'+keyOf(u);
 async function fvGet(u){try{const s=await CEN().doc(FVID(u)).get();return s.exists?s.data():null;}catch(e){return null;}}
 function faceRequired(){
-  if(!REGV||!(REGV.face&&REGV.face.url))return false;
+  if(!REGV)return false;
   if(CTX){const s=REGV.schools[CTX];return !!(s&&s.faceRequired);}
   return !!REGV.main.faceRequired;
 }
@@ -19286,14 +19283,14 @@ window.startApp=function(){
     if(CTX&&!enforce())return;
     if(!faceRequired()){go();return;}
     const f=await fvGet(CU.username);
-    if(f&&f.status==='verified'&&f.by==='service'){go();return;}
+    if(f&&f.status==='verified'){go();return;}
     gate(f,go);
   };
   dec();
 };
 function banner(){
   try{
-    if(exempt()||!REGV||!(REGV.face&&REGV.face.url)||faceRequired())return;
+    if(exempt()||!REGV||faceRequired())return;
     fvGet(CU.username).then(f=>{
       if(f&&f.status==='verified')return;
       if($('mds-bn'))return;
@@ -19327,8 +19324,42 @@ function gate(f,pass,optional){
     $('g-cap').onclick=()=>submit(v);
   };
   const noCam=m=>{stop();overlay('<div class="mdsg-c"><h2>Տեսախցիկը անհասանելի է</h2><p>'+E(m)+' Կարգավիճակը չի փոխվել։ Շարունակեք տեսախցիկ ունեցող սարքից։</p><div class="mdsg-row"><button class="btn bp2" id="g-r">Կրկին փորձել</button><button class="btn bg2" id="g-o">'+(optional?'Փակել':'Ելք')+'</button></div></div>');$('g-r').onclick=cam;$('g-o').onclick=out;};
+  const deviceCheck=async(v,m)=>{
+    m.textContent='Ստուգվում է… Նայեք տեսախցիկին և մի փոքր շարժեք գլուխը։';
+    let det=null;
+    try{
+      if(!window.faceapi){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js';sc.onload=ok;sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc);});}
+      await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/');
+      det=async()=>{const r=await faceapi.detectAllFaces(v,new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.5}));return r.map(x=>x.box);};
+    }catch(e){
+      if('FaceDetector' in window){try{const fd=new FaceDetector({fastMode:true,maxDetectedFaces:3});det=async()=>(await fd.detect(v)).map(x=>x.boundingBox);}catch(x){}}
+    }
+    if(!det){stop();noCam('Դեմքի ստուգման գործիքը չբեռնվեց (անհրաժեշտ է ինտերնետ)։');return;}
+    const pts=[];let ok=0;
+    for(let i=0;i<8;i++){
+      let bx=[];try{bx=await det();}catch(e){}
+      if(bx.length===1){ok++;pts.push({x:(bx[0].x+bx[0].width/2)/(v.videoWidth||640),y:(bx[0].y+bx[0].height/2)/(v.videoHeight||480),w:bx[0].width/(v.videoWidth||640)});}
+      await new Promise(r=>setTimeout(r,450));
+    }
+    stop();
+    const rng=a=>a.length?Math.max.apply(null,a)-Math.min.apply(null,a):0;
+    const moved=rng(pts.map(p=>p.x))>0.025||rng(pts.map(p=>p.y))>0.025||rng(pts.map(p=>p.w))>0.02;
+    const good=ok>=5&&pts.every(p=>p.w>0.12)&&moved;
+    if(!good){
+      overlay('<div class="mdsg-c"><h2>Ստուգումը ձախողվեց</h2><p>'+(ok<5?'Դեմքը հստակ չերևաց կամ կադրում մեկից ավելի/քիչ դեմք էր։':!moved?'Չհայտնաբերվեց շարժում․ մի փոքր շարժեք գլուխը ստուգման ընթացքում։':'Մոտեցեք տեսախցիկին։')+' Կարգավիճակը չի փոխվել։</p><div class="mdsg-row"><button class="btn bp2" id="g-rt">Կրկին փորձել</button><button class="btn bg2" id="g-o2">'+(optional?'Փակել':'Ելք')+'</button></div></div>');
+      $('g-rt').onclick=notice;$('g-o2').onclick=out;return;
+    }
+    try{
+      await CEN().doc(FVID(CU.username)).set({u:CU.username,school:CID,status:'verified',by:'device',method:'device-face-detect',verifiedAt:Date.now(),consent:{at:Date.now(),v:1},src:'client'},{merge:true});
+      await log(CID,'face_consent',CU.username);
+    }catch(e){noCam('Չհաջողվեց պահպանել կարգավիճակը։');return;}
+    overlay('<div class="mdsg-c"><h2>✅ Նույնականացումը հաջողությամբ ավարտվել է</h2><div class="mdsg-row"><button class="btn bp2" id="g-ok">Շարունակել</button></div></div>');
+    $('g-ok').onclick=()=>{closeOv();pass();};
+  };
   const submit=async v=>{
-    const m=$('g-m');$('g-cap').disabled=true;m.textContent='Կադրերը ուղարկվում են…';
+    const m=$('g-m');$('g-cap').disabled=true;
+    if(!(REGV.face&&REGV.face.url))return deviceCheck(v,m);
+    m.textContent='Կադրերը ուղարկվում են…';
     const frames=[];const c=document.createElement('canvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
     for(let i=0;i<3;i++){c.getContext('2d').drawImage(v,0,0,c.width,c.height);frames.push(c.toDataURL('image/jpeg',0.7));await new Promise(r=>setTimeout(r,700));}
     stop();
@@ -19379,8 +19410,7 @@ function paintFace(){
   const ls=users.filter(x=>(!F.st||x.s===F.st)&&(!F.q||(x.n+' '+x.id).toLowerCase().includes(F.q.toLowerCase())));
   b.innerHTML='<div class="mdsc-kp">'+kp(tot,'Օգտատերեր')+kp(ver,'Հաստատված')+kp(tot-ver,'Չնույնականացված')+kp(pend,'Ընթացքում')+kp(fail,'Ձախողված')+'</div>'
    +'<div class="mdsc-tabs" style="padding:0 0 10px"><button class="mdsc-tab'+(F.tab==='u'?' on':'')+'" data-t="u">Օգտատերեր</button><button class="mdsc-tab'+(F.tab==='l'?' on':'')+'" data-t="l">Մատյան</button></div>'
-   +(REGV&&REGV.face&&REGV.face.url?'':'<div class="mdsc-warn">Դեմքի ստուգման ծառայությունը դեռ կարգավորված չէ կենտրոնական վահանակում, ուստի ոչ ոք չի կարող նույնականացվել։</div>')
-   +(F.tab==='u'?'<div class="mdsc-bar"><div class="acts"><input id="fa-q" placeholder="Որոնել…" value="'+E(F.q)+'"><select id="fa-s"><option value="">Բոլոր կարգավիճակները</option>'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(F.st===k?' selected':'')+'>'+ST[k]+'</option>').join('')+'</select></div></div>'
+      +(F.tab==='u'?'<div class="mdsc-bar"><div class="acts"><input id="fa-q" placeholder="Որոնել…" value="'+E(F.q)+'"><select id="fa-s"><option value="">Բոլոր կարգավիճակները</option>'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(F.st===k?' selected':'')+'>'+ST[k]+'</option>').join('')+'</select></div></div>'
     +(ls.length?'<div class="tw"><table><thead><tr><th>Անուն</th><th>Հաշվի id</th><th>Դասարան / դեր</th><th>Կարգավիճակ</th><th>Ամսաթիվ</th></tr></thead><tbody>'+ls.map(x=>'<tr><td>'+E(x.n)+'</td><td>'+E(x.id)+'</td><td>'+E(x.r)+'</td><td><span class="ch '+(x.s==='verified'?'g':x.s==='failed'?'r':x.s==='pending'?'o':'')+'">'+E(ST[x.s]||x.s)+'</span></td><td>'+E(x.d?fmt(x.d):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="em">Օգտատերեր չեն գտնվել։</div>')
    :logTable(F.lg));
   b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{F.tab=x.dataset.t;paintFace();});

@@ -18977,7 +18977,7 @@ window.MDNY={set:v=>set(v,true),fireworks:fireworks,confetti:confetti,jingle:jin
 .fid .t.on{stroke:#22c55e;stroke-width:4.4}
 .fid.done .t{stroke:#22c55e}.fid.bad .t{stroke:#f3b4b4}
 .fid-in{position:absolute;inset:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f4f5fa;color:#b7bac9}
-.fid-in video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#111}
+.fid-in video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#222}
 .fid-ic{width:56%;height:56%}
 .fid.bad .fid-ic{color:#e59a9a}
 .fid-in.ok{background:linear-gradient(135deg,#22c55e,#16a34a)}
@@ -19471,7 +19471,7 @@ function gate(f,pass,optional){
     $('g-st').onclick=notice;$('g-out').onclick=out;$('g-x').onclick=out;
   };
   const notice=()=>{
-    alive=false;stop();
+    alive=false;stop();try{FA().catch(()=>{});}catch(e){}
     overlay(XB+'<div class="fid-s left"><h2>Անձնական տվյալների մշակում</h2><ul class="fid-ul"><li><b>Նպատակ.</b> հաստատել, որ հաշիվը օգտագործում է իրական անձ։</li><li><b>Ինչ է կատարվում.</b> տեսախցիկի պատկերը մշակվում է ձեր սարքում՝ գլխի շարժումը հետևելու համար։ Վերջում արվում է մեկ փոքր լուսանկար, որը պահվում է գաղտնագրված։</li><li><b>Ինչ է պահվում.</b> կարգավիճակը, ամսաթիվը, համաձայնության գրառումը և գաղտնագրված լուսանկարը։</li><li><b>Ով է տեսնում.</b> դպրոցի ադմինը՝ միայն կարգավիճակը և ամսաթիվը։ Լուսանկարը կարող է բացել միայն կենտրոնական ադմինը։</li></ul>'
      +'<label class="fid-ck"><input type="checkbox" id="g-ck"> <span>Ես կարդացել եմ և համաձայն եմ դեմքի տվյալների մշակմանը վերը նշված պայմաններով (անչափահասների դեպքում՝ ծնողի/խնամակալի համաձայնությամբ)։</span></label>'
      +'<div class="fid-b"><button class="btn bp2" id="g-go" disabled>Համաձայն եմ, շարունակել</button><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
@@ -19514,9 +19514,10 @@ function gate(f,pass,optional){
       okScreen();
     }catch(e){failScreen('Սարքի հաստատումը չեղարկվեց կամ այս սարքը/կայքը չի աջակցում այն։');}
   };
+  const FA=()=>{if(!window.__fidFA){window.__fidFA=loadFA();window.__fidFA.catch(()=>{window.__fidFA=null;});}return window.__fidFA;};
   const loadFA=async()=>{
     const B='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/';
-    if(!window.faceapi){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=B+'dist/face-api.js';sc.onload=ok;sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc);});}
+    if(!window.faceapi){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=B+'dist/face-api.js';sc.onload=ok;sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc);setTimeout(()=>no(new Error('lib-timeout')),15000);});}
     await faceapi.nets.tinyFaceDetector.loadFromUri(B+'model/');
     let lm=false;try{await faceapi.nets.faceLandmark68TinyNet.loadFromUri(B+'model/');lm=true;}catch(e){}
     return lm;
@@ -19528,18 +19529,30 @@ function gate(f,pass,optional){
     const v=$('g-v');v.srcObject=stream;
     const cancel=()=>{alive=false;stop();choose();};$('g-c2').onclick=cancel;$('g-x').onclick=()=>{alive=false;stop();out();};
     const M=t=>{const e=$('g-m');if(e)e.textContent=t;};
-    let det=null,hasLm=false;
+    let det=null,hasLm=false,simple=false;
+    const skinDet=()=>{const W=64,H=48;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+      return async()=>{g.drawImage(v,0,0,W,H);const d=g.getImageData(0,0,W,H).data;const xs=[],ys=[];let sx=0,sy=0;
+        for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,r=d[i],gg=d[i+1],b=d[i+2];
+          const Y=.299*r+.587*gg+.114*b,Cb=128-.168736*r-.331264*gg+.5*b,Cr=128+.5*r-.418688*gg-.081312*b;
+          if(Y>45&&Cb>77&&Cb<127&&Cr>133&&Cr<173){xs.push(x);ys.push(y);sx+=x;sy+=y;}}
+        const n=xs.length;if(n<W*H*0.04||n>W*H*0.85)return null;
+        const q=(a,p)=>{a.sort((u,w)=>u-w);return a[Math.floor(a.length*p)];};
+        const w=Math.max(2,q(xs,.95)-q(xs,.05)),h=Math.max(2,q(ys,.95)-q(ys,.05));
+        const VW=v.videoWidth||640,VH=v.videoHeight||480,kx=VW/W,ky=VH/H;
+        return {box:{x:(sx/n-w/2)*kx,y:(sy/n-h/2)*ky,width:w*kx,height:h*ky}};};};
     try{
-      hasLm=await loadFA();
+      hasLm=await Promise.race([FA(),new Promise((_,no)=>setTimeout(()=>no(new Error('t')),9000))]);
       det=async()=>{const o=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.5});
         if(hasLm){const r=await faceapi.detectSingleFace(v,o).withFaceLandmarks(true);return r?{box:r.detection.box,lm:r.landmarks.positions}:null;}
         const r=await faceapi.detectAllFaces(v,o);return r.length===1?{box:r[0].box}:(r.length?{multi:1}:null);};
     }catch(e){
+      hasLm=false;
       if('FaceDetector' in window){try{const fd=new FaceDetector({fastMode:true,maxDetectedFaces:3});det=async()=>{const r=await fd.detect(v);return r.length===1?{box:r[0].boundingBox}:(r.length?{multi:1}:null);};}catch(x){}}
     }
-    if(!det){noCam('Դեմքի ստուգման գործիքը չբեռնվեց (անհրաժեշտ է ինտերնետ)։');return;}
+    if(!det){det=skinDet();simple=true;}
+    {const e=$('g-m');if(e)e.textContent=simple?'Պարզեցված ռեժիմ․ նայեք տեսախցիկին…':'Նայեք ուղիղ տեսախցիկին…';}
     const TK=[].slice.call(document.querySelectorAll('.fid.live .t'));
-    const lit=new Array(60).fill(false);let nLit=0,cal=[],base=null,snap=null,frames=[],stage=0;
+    const lit=new Array(60).fill(false);let nLit=0,cal=[],base=null,snap=null,frames=[],stage=0,slow=0;
     const grab=w=>{try{const c=document.createElement('canvas');const sc=w/(v.videoWidth||640);c.width=w;c.height=Math.round((v.videoHeight||480)*sc);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.6);}catch(e){return null;}};
     const pose=r=>{if(r.lm){const a=r.lm[30],j0=r.lm[0],j1=r.lm[16];return {x:a.x,y:a.y,s:Math.abs(j1.x-j0.x)||1,t:0.09};}const b=r.box;return {x:b.x+b.width/2,y:b.y+b.height/2,s:b.width||1,t:0.14};};
     const t0=Date.now();alive=true;
@@ -19556,8 +19569,9 @@ function gate(f,pass,optional){
     };
     const tick=async()=>{
       if(!alive)return;
-      let r=null;try{r=await det();}catch(e){}
+      let r=null;try{r=await Promise.race([det(),new Promise(res=>setTimeout(()=>res(undefined),4000))]);}catch(e){}
       if(!alive)return;
+      if(r===undefined){r=null;slow++;if(slow>=2&&!simple){det=skinDet();simple=true;hasLm=false;cal=[];base=null;}}else slow=0;
       const vw=v.videoWidth||640;
       if(Date.now()-t0>90000){alive=false;stop();failScreen('Շրջանը չլրացվեց 90 վայրկյանում։');return;}
       if(!r||r.multi||!r.box){$('g-t').textContent='Դեմքը չի երևում';M(r&&r.multi?'Կադրում պետք է լինի միայն մեկ դեմք։':'Նայեք տեսախցիկին՝ լավ լուսավորված վայրում։');}

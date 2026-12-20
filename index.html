@@ -9417,7 +9417,7 @@ function sanitizePlan(p){
   const ok=LAYOUTS.map(l=>l[0]),str=(v,n)=>String(v==null?'':v).slice(0,n);
   return{title:str(p.title,90),subject:str(p.subject,60),slides:p.slides.slice(0,20).map(s=>({layout:ok.indexOf(s.layout)>=0?s.layout:'text',title:str(s.title,140),text:str(Array.isArray(s.text)?s.text.map(x=>'- '+x).join('\n'):s.text,1500),text2:str(Array.isArray(s.text2)?s.text2.map(x=>'- '+x).join('\n'):s.text2,1500),imageIdea:str(s.imageIdea,400),imageQuery:str(s.imageQuery,120),notes:str(s.notes,800),flip:!!s.flip}))};
 }
-async function loadAiCfg(){try{const c=await bGet(AICFG);return(c&&typeof c.url==='string'&&/^https:\/\//.test(c.url))?c:null;}catch(e){return null;}}
+async function loadAiCfg(){try{const c=await bGet(AICFG);if(c&&typeof c.url==='string'&&/^https:\/\//.test(c.url))return c;}catch(e){}try{if(window.MD_AI&&await MD_AI.ready())return{url:'',pk:1};}catch(e){}return null;}
 async function aiRequest(){
   const a=S.ai,cfg=a.cfg;
   if(cfg&&cfg.url){
@@ -9432,6 +9432,10 @@ async function aiRequest(){
       return{plan:a.mode==='slide'?localSlide(a.prompt):localPlan(a.prompt,a.count),source:'local',warn:'Իրական ԱԲ-ին միանալ չհաջողվեց, ցուցադրված է հիմնական օգնականի պլանը։'};
     }finally{clearTimeout(to);}
   }
+  if(cfg&&cfg.pk&&window.MD_AI){
+    try{const j=await MD_AI.plan({prompt:a.prompt,count:a.count||0,mode:a.mode,context:a.editing?(S.deck.title||''):''});return{plan:sanitizePlan(j),source:'ai'};}
+    catch(e){console.warn('AI failed',e);return{plan:a.mode==='slide'?localSlide(a.prompt):localPlan(a.prompt,a.count),source:'local',warn:(e&&e.hy?e.hy+' ':'')+'Ցուցադրված է հիմնական օգնականի պլանը։'};}
+  }
   return{plan:a.mode==='slide'?localSlide(a.prompt):localPlan(a.prompt,a.count),source:'local'};
 }
 function aiCard(s,i){
@@ -9442,7 +9446,7 @@ function aiCard(s,i){
 }
 function aiDraw(){
   const a=S.ai,sh=$('sl-sh'),adm=isAdm();
-  const badge=a.cfg&&a.cfg.url?'<span class="sl-chip" style="background:rgba(22,163,74,.15);color:#16a34a">Իրական ԱԲ միացված է</span>':'<span class="sl-chip" style="background:rgba(217,119,6,.15);color:#b45309">Հիմնական օգնական (առանց արտաքին ԱԲ)</span>';
+  const badge=a.cfg&&(a.cfg.url||a.cfg.pk)?'<span class="sl-chip" style="background:rgba(22,163,74,.15);color:#16a34a">Իրական ԱԲ միացված է</span>':'<span class="sl-chip" style="background:rgba(217,119,6,.15);color:#b45309">Հիմնական օգնական (առանց արտաքին ԱԲ)</span>';
   let h='<div class="sl-shbox" style="width:min(720px,96vw)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;flex:1">✨ ԱԲ օգնական</h3>'+badge+'</div><p style="margin-top:6px">Նկարագրեք՝ ինչ սահիկաշար եք ուզում։ Օգնականը կասի՝ քանի սահիկ պետք է, յուրաքանչյուրի վրա ինչ տեքստ գրել և ինչ նկար դնել։'+(a.cfg&&a.cfg.url?'':' Սա ներկառուցված օգնական է՝ պլանը ձևանմուշային է և ընդհանուր, դրեք Ձեր թեմայի մանրամասները։')+'</p>'
    +'<textarea id="sl-ai-p" rows="3" placeholder="Օրինակ՝ Պատրաստիր 7 սահիկանոց ներկայացում «Արեգակնային համակարգ» թեմայով՝ 6-րդ դասարանի համար" oninput="slAiSet(\'prompt\',this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--bdr);background:var(--surf2);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;resize:vertical">'+esc(a.prompt)+'</textarea>'
    +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0">'
@@ -12089,7 +12093,7 @@ const AIS={sub:'text',busy:false,out:'',err:'',mode:'generate',img:null,chat:nul
 const AIT=[['text','✍️','Տեքստեր'],['explain','🎓','Դասի բացատրություն'],['quiz','📝','Թեստեր'],['speech','🎤','Ներկայացման խոսք'],['design','🎨','Դիզայնի առաջարկներ'],['img','🖼️','Նկարի գեներացում'],['search','🔍','Նկարների որոնում'],['chat','💬','ԱԲ չաթ'],['deck','🧩','Սահիկաշար ԱԲ-ով']];
 function parseJson(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('json');return JSON.parse(t.slice(a,b+1));}
 async function aiCall(body){
-  const u=await SL.aiUrl();if(!u)throw new Error('noai');
+  const u=await SL.aiUrl();if(!u||(/^(lessonplan|homework)$/.test(body.task)&&window.MD_AI&&await MD_AI.ready().catch(()=>false))){if(window.MD_AI)return await MD_AI.call(body);throw new Error('noai');}
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),70000);
   try{
     const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
@@ -12097,16 +12101,18 @@ async function aiCall(body){
     const j=await r.json();if(j.error)throw new Error(j.error);return String(j.text||'');
   }finally{clearTimeout(tm);}
 }
-const aiErr=e=>e&&e.message==='noai'?'ԱԲ սերվիսը դեռ միացված չէ։ Ադմինը պետք է միացնի այն «ԱԲ լաբորատորիա» էջի ներքևում։':(e&&e.name==='AbortError'?'Պատասխանը ուշացավ։ Փորձեք կրկին։':'ԱԲ-ը չպատասխանեց։ Ստուգեք կապը և փորձեք կրկին։');
+const aiErr=e=>e&&e.hy?e.hy:e&&e.message==='noai'?'ԱԲ սերվիսը դեռ միացված չէ։ Ադմինը պետք է միացնի այն «ԱԲ լաբորատորիա» էջի ներքևում։':(e&&e.name==='AbortError'?'Պատասխանը ուշացավ։ Փորձեք կրկին։':'ԱԲ-ը չպատասխանեց։ Ստուգեք կապը և փորձեք կրկին։');
 function deckText(d){return d.slides.map((s,i)=>(i+1)+'. '+(s.title||'')+(s.text?'\n'+s.text:'')+(s.text2?'\n'+s.text2:'')).join('\n\n');}
 R.ai=async function(el){
-  AIS.cfg=await SL.aiUrl().catch(()=>'');
+  AIS.cfg=await SL.aiUrl().catch(()=>'');AIS.pk=!!(window.MD_AI&&await MD_AI.ready().catch(()=>false));
   const mk=canMake();
   let h='<div class="st-box"><div class="st-row" style="margin-bottom:14px">'+AIT.map(t=>'<button class="st-chip '+(AIS.sub===t[0]?'on':'')+'" onclick="stAi(\''+t[0]+'\')">'+t[1]+' '+t[2]+'</button>').join('')+'</div><div id="st-ai-p">'+aiPanel(mk)+'</div></div>';
-  if(!AIS.cfg&&['text','explain','quiz','speech','design','chat'].indexOf(AIS.sub)!==-1)h+='<div class="st-note" style="margin-top:12px">⚠️ Այս գործիքը աշխատում է ԱԲ միջանկյալ սերվիսով (Cloudflare Worker, անվճար), որը դեռ միացված չէ։ '+(isAdm()?'Տեղադրեք սերվիսի հասցեն ստորև։':'Դիմեք ադմինիստրատորին։')+'</div>';
+  if(!AIS.cfg&&!AIS.pk&&['text','explain','quiz','speech','design','chat'].indexOf(AIS.sub)!==-1)h+='<div class="st-note" style="margin-top:12px">⚠️ Այս գործիքը աշխատում է անվճար ԱԲ սերվիսով, որը դեռ միացված չէ։ '+(isAdm()?'Տեղադրեք ԱԲ բանալին ստորև։':'Դիմեք ադմինիստրատորին։')+'</div>';
   if(isAdm())h+='<div class="st-box" style="margin-top:12px"><div class="st-h">⚙ ԱԲ սերվիսի հասցե (ադմին)</div><div class="st-row"><input id="st-ai-u" class="st-in" style="flex:1;min-width:220px" placeholder="https://....workers.dev" value="'+esc(AIS.cfg||'')+'"><button class="sl-btn pri" onclick="stAiCfg()">Պահպանել</button></div><div class="st-sub" style="margin-top:6px">Օգտագործվում է նաև սահիկաշարերի ԱԲ օգնականի համար։ Worker-ի նոր տարբերակը (ai-worker.js) պետք է տեղադրված լինի։</div></div>';
+  if(isAdm()&&window.MD_AI){try{h+=await MD_AI.adminBlock();}catch(e){console.warn(e);}}
   el.innerHTML=h;
 };
+window.stAiRedraw=function(){draw();};
 window.stAi=function(s){AIS.sub=s;AIS.out='';AIS.err='';draw();};
 window.stAiCfg=async function(){
   const u=(($('st-ai-u')||{}).value||'').trim();
@@ -12119,7 +12125,7 @@ function outBox(){
 function aiPanel(mk){
   const S=AIS.sub;
   if(S==='deck')return '<p>ԱԲ-ը կազմում է ամբողջական սահիկաշար՝ վերնագրերով, տեքստով, նկարների գաղափարներով և ներկայացման նշումներով։</p>'+(mk?'<button class="sl-btn pri" onclick="MD_SL.openAssistant()">✨ Բացել ԱԲ օգնականը</button>':'<p class="st-sub">Այս հնարավորությունը հասանելի է ուսուցիչներին և աշակերտներին։</p>');
-  if(S==='text')return '<div class="st-fg"><label>Գործողություն</label><select class="st-in" onchange="AIS.mode=this.value">'+[['generate','Գեներացնել տեքստ'],['edit','Խմբագրել և ուղղել'],['summarize','Ամփոփել']].map(m=>'<option value="'+m[0]+'"'+(AIS.mode===m[0]?' selected':'')+'>'+m[1]+'</option>').join('')+'</select></div><div class="st-fg"><label>Հարցում կամ տեքստ</label><textarea class="st-in" id="st-ai-t" placeholder="Օր․ Գրեք 150 բառանոց տեքստ Արարատ լեռան մասին 5-րդ դասարանի համար"></textarea></div><button class="sl-btn pri" onclick="stAiRun(\'text\')">✨ Կատարել</button>'+outBox();
+  if(S==='text')return '<div class="st-fg"><label>Գործողություն</label><select class="st-in" onchange="AIS.mode=this.value">'+[['generate','Գեներացնել տեքստ'],['lessonplan','Դասի պլան'],['homework','Դիգիտալ առաջադրանքներ'],['edit','Խմբագրել և ուղղել'],['summarize','Ամփոփել']].map(m=>'<option value="'+m[0]+'"'+(AIS.mode===m[0]?' selected':'')+'>'+m[1]+'</option>').join('')+'</select></div><div class="st-fg"><label>Հարցում կամ տեքստ</label><textarea class="st-in" id="st-ai-t" placeholder="Օր․ Գրեք 150 բառանոց տեքստ Արարատ լեռան մասին 5-րդ դասարանի համար։ Դասի պլանի/առաջադրանքների համար նշեք առարկան, թեման և դասարանը"></textarea></div><button class="sl-btn pri" onclick="stAiRun(\'text\')">✨ Կատարել</button>'+outBox();
   if(S==='explain')return '<div class="st-fg"><label>Թեմա</label><input class="st-in" id="st-ai-t" placeholder="Օր․ Ֆոտոսինթեզ"></div><div class="st-fg"><label>Դասարան</label><select class="st-in" id="st-ai-g">'+[3,4,5,6,7,8,9,10,11,12].map(g=>'<option value="'+g+'"'+(g===7?' selected':'')+'>'+g+'-րդ դասարան</option>').join('')+'</select></div><button class="sl-btn pri" onclick="stAiRun(\'explain\')">🎓 Բացատրել պարզ</button>'+outBox();
   if(S==='speech')return '<p>Ընտրեք սահիկաշար, և ԱԲ-ը կգրի ներկայացման խոսքը՝ ըստ սահիկների։</p><button class="sl-btn pri" onclick="stAiPickDeck(\'speech\')">Ընտրել սահիկաշար</button>'+outBox();
   if(S==='design')return '<p>ԱԲ-ը կառաջարկի ձևավորում և խորհուրդներ ընտրված սահիկաշարի համար։ Թեման կարող եք կիրառել մեկ սեղմումով։</p><button class="sl-btn pri" onclick="stAiPickDeck(\'design\')">Ընտրել սահիկաշար</button><div id="st-ai-dz"></div>'+outBox();
@@ -18486,6 +18492,138 @@ async function pick(opt){
 }
 
 window.TPI={has:()=>{try{return !!CU&&CU.role==='teacher';}catch(e){return false;}},attach:attach,view:view,pick:pick,recognize:recognize,_usedMap:usedMap,_getPlan:getPlan};
+})();
+
+</script>
+<script id="md-ai-js">
+/* ===== MD_AI — ԱԲ գործիքների անվճար տեքստային մատակարար (առանց Cloudflare Worker-ի) =====
+   Օգտագործում է Pollinations-ի պաշտոնական OpenAI-համատեղելի API-ն՝ https://gen.pollinations.ai/v1/chat/completions
+   Պաշտոնական փաստաթղթի համաձայն բոլոր գեներացիոն հարցումները պահանջում են բանալի. դիտարկիչի համար նախատեսված է
+   pk_ (publishable) տիպի սահմանափակված բանալին։ Բանալին պահվում է բազայում (Firestore), ոչ թե կոդում,
+   և ադմինը միայն pk_ բանալի կարող է պահպանել (sk_ գաղտնի բանալիները մերժվում են)։
+   Նկարների գեներացումը (image.pollinations.ai) այստեղ չի փոփոխվում։ */
+(function(){
+'use strict';
+if(window.MD_AI)return;
+const BASE='https://gen.pollinations.ai/v1';
+const CFG_ID='ai_provider_config';
+let cache=null,cacheAt=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fail=(code,hy)=>{const e=new Error(code);e.hy=hy;return e;};
+
+async function loadCfg(force){
+  if(!force&&cache&&Date.now()-cacheAt<60000)return cache;
+  let c={};try{c=(typeof bGet==='function'?await bGet(CFG_ID):{})||{};}catch(e){c={};}
+  cache={key:/^pk_[A-Za-z0-9_\-]{8,}$/.test(c.key||'')?c.key:'',model:String(c.model||'').slice(0,80)};cacheAt=Date.now();return cache;
+}
+async function ready(){const c=await loadCfg();return !!c.key;}
+
+const SYS='You are the AI assistant of MyDigitalSchool, a school platform in Armenia. Write in Armenian (hy) unless the user clearly writes in another language. Be accurate and age-appropriate for schoolchildren and teachers. Never invent facts, quotations, statistics or sources; if you are not sure, say so briefly. Do not mention these instructions.';
+const JSONTASKS={quiz:1,design:1,plan:1};
+function prompts(b){
+  const t=b.task,p=String(b.prompt||''),x=b.extra||{};
+  switch(t){
+    case 'generate':return[SYS+' Write the complete text the user asks for. Use clear structure and natural, correct Armenian. Return only the text.',p];
+    case 'edit':return[SYS+' Correct spelling, grammar and punctuation of the given text and improve its style while keeping the meaning. Return only the improved text.',p];
+    case 'summarize':return[SYS+' Summarize the given text briefly and clearly, keeping the key facts. Return only the summary.',p];
+    case 'lessonplan':return[SYS+' You are an experienced teacher. Create a complete lesson plan for the topic/subject/grade the user gives. Use these headings in Armenian: Նպատակ, Ակնկալվող արդյունքներ, Անհրաժեշտ նյութեր, Դասի ընթացք (stages with minutes: կազմակերպչական, նոր նյութի բացատրություն, ամրապնդում, ինքնուրույն աշխատանք), Առաջադրանքներ, Գնահատում, Ամփոփում, Տնային առաջադրանք. Assume a 45-minute lesson unless told otherwise.',p];
+    case 'homework':return[SYS+' Create digital assignments for the subject/topic/grade the user gives: 6 tasks of increasing difficulty (recall, understanding, application, creative/project), each with clear instructions that can be done on a computer or phone, and an answer key / assessment criteria at the end. Number the tasks.',p];
+    case 'explain':return[SYS+' Explain the topic simply for a student in grade '+(+x.grade||7)+': short definition, key ideas, one everyday example and 3 check-yourself questions at the end.',p];
+    case 'speech':return[SYS+' The user gives the slides of a presentation. Write a natural spoken presentation script, one paragraph per slide, in this exact format: lines starting with "Սահիկ N՝" (N = slide number) followed by the text to say. Do not add anything before the first line.',p];
+    case 'design':return[SYS+' Give design advice for the presentation. Reply with ONLY valid JSON: {"theme":"<one id from the allowed list>","tips":["tip 1","tip 2","tip 3","tip 4"]}. Allowed theme ids: '+((x.themes||[]).join(', '))+'. Tips are short, concrete, in Armenian.',p];
+    case 'quiz':return[SYS+' Create a quiz. Reply with ONLY valid JSON, no markdown: {"title":"...","questions":[{"type":"single|multi|tf|open","text":"question","opts":["option A","option B","option C","option D"],"ok":[index of each correct option, zero-based],"ans":["accepted answer"],"expl":"short explanation"}]}. Rules: single = exactly one index in ok; multi = two or more; tf = true/false question, omit opts, ok:[0] if the statement is true and [1] if false; open = no opts, no ok, ans lists accepted short answers. Exactly the requested number of questions, correct and unambiguous, in Armenian.',p];
+    case 'plan':return[SYS+' Plan presentation slides. Reply with ONLY valid JSON, no markdown: {"title":"...","subject":"...","slides":[{"layout":"title|text|image|imgtext|section|twocol|quote","title":"...","text":"bullet lines separated by \\n, each starting with \\"- \\"","text2":"second column for twocol only","imageIdea":"what picture to use","imageQuery":"2-4 search words for Wikimedia Commons","notes":"what the presenter says"}]}. First slide layout title, last slide a summary. '+(x.count?'Exactly '+x.count+' slides. ':'')+(x.one?'Return exactly ONE slide. ':'')+(x.context?'Context of the existing deck: '+x.context+'. ':''),p];
+  }
+  return[SYS,p];
+}
+const clean=s=>String(s==null?'':s).replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
+function hasJson(s){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return false;try{JSON.parse(s.slice(a,b+1));return true;}catch(e){return false;}}
+
+async function post(msgs,cfg,temp){
+  const body={messages:msgs,temperature:temp};if(cfg.model)body.model=cfg.model;
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),70000);
+  let r;
+  try{
+    r=await fetch(BASE+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify(body),signal:ac.signal});
+  }catch(e){
+    if(e&&e.name==='AbortError')throw fail('timeout','Պատասխանը ուշացավ։ Փորձեք կրկին։');
+    throw fail('net','Չհաջողվեց միանալ ԱԲ սերվիսին։ Ստուգեք ինտերնետ կապը և փորձեք կրկին։');
+  }finally{clearTimeout(tm);}
+  if(!r.ok){
+    let d='';try{d=(await r.text()).slice(0,200);}catch(e){}
+    const code='http '+r.status;
+    if(r.status===401||r.status===403)throw fail(code,'ԱԲ սերվիսի բանալին սխալ է կամ չի թույլատրվում։ Ադմինը պետք է ստուգի այն։');
+    if(r.status===402)throw fail(code,'ԱԲ-ի անվճար սահմանաչափը սպառվել է։ Փորձեք ավելի ուշ։');
+    if(r.status===429)throw fail(code,'Շատ հարցումներ են։ Սպասեք մի քանի վայրկյան և փորձեք կրկին։');
+    if(r.status===400||r.status===404)throw fail(code,'ԱԲ սերվիսը մերժեց հարցումը (մոդելի անունը կարող է սխալ լինել)։'+(d?' '+d:''));
+    throw fail(code,'ԱԲ սերվիսը ժամանակավորապես անհասանելի է ('+r.status+')։ Փորձեք կրկին։');
+  }
+  let j;try{j=await r.json();}catch(e){throw fail('json','ԱԲ սերվիսը սխալ ձևաչափով պատասխան վերադարձրեց։');}
+  const m=j&&j.choices&&j.choices[0]&&j.choices[0].message;const txt=clean(m&&m.content);
+  if(!txt)throw fail('empty','ԱԲ-ը դատարկ պատասխան վերադարձրեց։ Փորձեք կրկին։');
+  return txt;
+}
+async function run(msgs,cfg,temp){
+  try{return await post(msgs,cfg,temp);}
+  catch(e){if(e&&(e.message==='http 429'||e.message==='http 503'||e.message==='http 502')){await wait(4000);return await post(msgs,cfg,temp);}throw e;}
+}
+async function call(body){
+  const cfg=await loadCfg();if(!cfg.key)throw new Error('noai');
+  let msgs,temp=.7;
+  if(body.task==='chat'){
+    msgs=[{role:'system',content:SYS+' You are a friendly study helper and teaching assistant. Answer clearly and concisely; ask a short clarifying question if the request is unclear.'}].concat((body.messages||[]).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&m.content).map(m=>({role:m.role,content:String(m.content).slice(0,6000)})));
+  }else{
+    const pr=prompts(body);msgs=[{role:'system',content:pr[0]},{role:'user',content:String(pr[1]).slice(0,9000)}];
+    if(JSONTASKS[body.task])temp=.4;
+  }
+  let t=await run(msgs,cfg,temp);
+  if(JSONTASKS[body.task]&&!hasJson(t)){
+    msgs=msgs.concat([{role:'assistant',content:t},{role:'user',content:'Return ONLY valid JSON in the requested format, nothing else.'}]);
+    t=await run(msgs,cfg,.2);
+  }
+  return t;
+}
+function parseJ(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw fail('json','ԱԲ-ը ճիշտ ձևաչափով պատասխան չվերադարձրեց։ Փորձեք կրկին։');try{return JSON.parse(t.slice(a,b+1));}catch(e){throw fail('json','ԱԲ-ը ճիշտ ձևաչափով պատասխան չվերադարձրեց։ Փորձեք կրկին։');}}
+async function plan(o){return parseJ(await call({task:'plan',prompt:o.prompt,extra:{count:o.count||0,one:o.mode==='slide',context:o.context||''}}));}
+
+/* ---------- ադմինի կարգավորում ---------- */
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const q=id=>document.getElementById(id);
+const msg=(t,err)=>{const m=q('md-ai-msg');if(m){m.textContent=t;m.style.color=err?'var(--red,#dc2626)':'var(--txt2,#64748b)';}};
+function adminHtml(on,model){
+  return '<div class="st-box" style="margin-top:12px"><div class="st-h">🔑 Անվճար ԱԲ՝ Pollinations (ադմին)</div>'
+   +'<div class="st-sub" style="margin-bottom:8px">'+(on?'✅ Միացված է՝ տեքստերը, թեստերը, դասի պլանները, չաթը և սահիկների օգնականը աշխատում են։':'⚠️ Դեռ միացված չէ։ Անհրաժեշտ է անվճար հրապարակային (pk_) բանալի՝ enter.pollinations.ai-ից։')+'</div>'
+   +'<div class="st-row"><input id="md-ai-key" type="password" autocomplete="off" class="st-in" style="flex:1;min-width:220px" placeholder="'+(on?'Նոր pk_ բանալի (դատարկ՝ առկան մնում է)':'pk_...')+'"><input id="md-ai-model" class="st-in" style="width:190px" placeholder="Մոդել (ոչ պարտադիր)" value="'+esc(model||'')+'"></div>'
+   +'<div class="st-row" style="margin-top:8px"><button class="sl-btn pri" onclick="mdAiSave()">Պահպանել</button><button class="sl-btn" onclick="mdAiTest()">Ստուգել կապը</button>'+(on?'<button class="sl-btn" onclick="mdAiClear()">Հեռացնել</button>':'')+'</div>'
+   +'<div class="st-sub" id="md-ai-msg" style="margin-top:8px"></div>'
+   +'<div class="st-sub" style="margin-top:6px">Բանալին պահվում է բազայում, ոչ թե կայքի կոդում։ Օգտագործեք միայն pk_ (հրապարակային, սահմանափակված) բանալի․ sk_ գաղտնի բանալին չի ընդունվում։</div></div>';
+}
+async function adminBlock(){const c=await loadCfg(true);return adminHtml(!!c.key,c.model);}
+function redraw(){try{if(window.stAiRedraw)window.stAiRedraw();}catch(e){}}
+window.mdAiSave=async function(){
+  if(!(window.CU&&CU.role==='admin'))return;
+  const k=((q('md-ai-key')||{}).value||'').trim(),m=((q('md-ai-model')||{}).value||'').trim().slice(0,80);
+  const cur=await loadCfg(true);
+  if(k&&/^sk_/i.test(k)){msg('sk_ գաղտնի բանալին չի կարելի պահել կայքում։ Ստեղծեք pk_ (publishable) բանալի։',1);return;}
+  if(k&&!/^pk_[A-Za-z0-9_\-]{8,}$/.test(k)){msg('Բանալին պետք է սկսվի pk_-ով։',1);return;}
+  if(m&&!/^[A-Za-z0-9._\-\/:]+$/.test(m)){msg('Մոդելի անունը պարունակում է անթույլատրելի նիշեր։',1);return;}
+  const key=k||cur.key;if(!key){msg('Մուտքագրեք pk_ բանալին։',1);return;}
+  try{await bSet(CFG_ID,{key:key,model:m,by:CU.username,ts:Date.now()});cache=null;msg('Պահպանվեց։ Սեղմեք «Ստուգել կապը»։');redraw();}
+  catch(e){console.error(e);msg('Չհաջողվեց պահպանել։',1);}
+};
+window.mdAiClear=async function(){
+  if(!(window.CU&&CU.role==='admin'))return;if(!confirm('Հեռացնե՞լ ԱԲ բանալին։'))return;
+  try{await bSet(CFG_ID,{key:'',model:'',by:CU.username,ts:Date.now()});cache=null;redraw();}catch(e){msg('Չհաջողվեց։',1);}
+};
+let testing=false;
+window.mdAiTest=async function(){
+  if(testing)return;testing=true;msg('Ստուգվում է...');
+  try{const t=await call({task:'generate',prompt:'Գրիր միայն մեկ բառ՝ «Բարև»։'});msg('✅ Կապը աշխատում է։ Պատասխան՝ '+t.slice(0,60));}
+  catch(e){msg('❌ '+(e.message==='noai'?'Բանալին դեռ պահպանված չէ։':(e.hy||'Սխալ։')),1);}
+  testing=false;
+};
+
+window.MD_AI={ready:ready,call:call,plan:plan,adminBlock:adminBlock,reload:()=>loadCfg(true),_parse:parseJ};
 })();
 
 </script>

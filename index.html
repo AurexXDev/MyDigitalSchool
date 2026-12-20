@@ -18926,6 +18926,8 @@ const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const CTX=MDS.ctx,RAW=MDS.raw;
 const SUPER={user:'superadmin',salt:'qFx5O0eTSql3NPE5XiRB/g==',h:'m7DC1FXLq0Wo7/Zd3deUzAexMWqjgzn7aeT7NWVqU+Y=',it:210000};
+const PHOTO={pub:'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxfVvD4YzFdSlUS8Xc3dCJLxxuIiWbV/i9y/SiP1usjPoHOkHj4zOhD+SORjntVobP6MjNj4QC+vFyGB7C8rMlELvZ855TPNRMwIX5YrJ3H1Z8KznZMnlieUC9kJK7z2JTqJ9RsSFDec7xNe0AnW3S3kbagbSjdmQmHAarlpNoNiPWwBQNFZhPsc33PPZEGvZd+VtghZoNIEvHdliSdUKLDJKi7aSrcw9G1r55LcvxAQfAD4hl4Q5o5FeNYHHTMcEta8SE5g57PW1Cr5WeNooVu6+HHyYtrFq1hO9x1IzPW7zaFvvK7v3PDG+oWZtzqugwByuu3ceheB3j/kxT4h5OQIDAQAB',salt:'AsuJN4CZgNE0mBTByNcyVA==',iv:'mf5+Wo3aPi8il6xm',ct:'s/MZZu0XMsNSstt3QbH2bTXxCL5DRUeMnoOOgjH9Rqn3bcCsu7IaR0yRd3noQalzfAHW0YbrXxoHodlt3+Kyf/sQgLC4VXMWybRfKfGMQDhiYKy6PchXPftwEIB9Puv9w07VdDJ+LRW4KlAAZqjoMxQflBqrOsv7O9nFX3O/wjgDcTKpV3NNS2UX+VPSB1nGD543N5RqjmxCgN4uqnZK9jM2l0QceTNjN6aeMRvg1Ws3deI79Z5sCmKfxcf6ri/kG9FcRRFZnS6WtVsJ5bdD98WZAgpofIjP08qFNF3BIjanPMnyUH/QFdOwrZoYApEy6+Yhoxbq1vWItj6BNbY9Piml+ocusjumejo1U6203i6Q9XfsWYLUVGD5LAmK3pUCZ8e67eXFJNtDnAtQM1Z5+H1IJpLEyfWqBmGnsNZBA2nB4ns0sd+/OMsQjuT7H0Q9RfnsncMoFLB8sUMxpmTZVNp305j1NvE/RYrtWsBoAbChkaVNJjOkxVkT8CFaI6tCBCnVRMs7Ult1CRTQNyzYZlXv2/tpI1G6+5ySXSesh3hwJfvcZovKCWP1iWqlbyuFqWXaKMShEy9EEXybXffz5UjDKVSe4i0msiuw0Ia2em4nF89ZadM4hFF4rAeZR2F26UQkchvboKFqyVp6lLwarCx3C11+YwJ4dSsjov8/wUx5dPdCCDDDWOadaCC2QKLN5GfTU0mEOX+RHzlb9pDiO0b9h0klLmteXXx9G372/xuUvRO4dZe/WMn4ksfZM/30tyjFAXIpD11FsU8tiSy7EVoNJ1tbSGtSYzMXnLjSxldbWjND3AVJyM2MKP5e4uuom80jDtpiPtjnQ1auOft69GWblgDq1v1gHUwjFevynuBImwDkEXcHnpd3oka1IMyUxiTUoCSRG/V2kWEE7xM+hbFUyj5w2tkrNlsnOLv1qgswjrzHIyVgFrffvbGWg51GCedOfWJuZfSjZW81lu1+JI1Xo15xAmZluNjU+GJufLlOVU0SVd2ut8kj2nRqw6pBoZcLPdQyaVDXJuCnK+uui/FdrpBtspnpt0/GQaYF+iwOn9qPHLysoFz6/oFqjSUVPnmJBjxiq/x69gzolk+lzByFtoOO0qSkYfPc36tgUja7qao/sNnQIyCx9E3Y3bQiakVQ3NLcWQPCDGuAg0+73pwStmXgxqMk6VL7tVvaO48LSGQsoQwFMQJ8yynpuDaiZxuInGd4DAheNKrNLh5hSi+In9JmUQM9te2S4NWYmfFAyLREwoFOmNZVHNLxlGLBoiGpkJzJvS0mBzYyxj2SSWJwVGyAilUtMvO4s5sUJPPxVpRXi14+5SybMv8BL2MjxTb/bXN6bSMKxX4BtH193mee3oBoAswuQm1QHbqRNOAvgkLUfGZWfzMdOPmGcfvewfbVrAOkdGPTE8sSgJ8wHdvsyovDjktG8qwoYZyvtMim+hHDn+pW6JGdMbOrBUa0EMpKhMaydlsyRWAJSwaJgNkdyS2R1uV5VVRFY0YDWlbbd7OXN4nRN6D9XaeY3yEWPJ0nC1nEgCN9vjxMZUPsVfHIY5ntAqE8BfK9OTf6ZO2TpgM0mpr4CSYrAk16+6SX/bgMwMJxEz8jMkBq0vRyqGwbHn7Jqf0vaO7aIHu71xSY'};
+let PRIV=null;
 const CEN=()=>RAW.collection('mds_central');
 const MAIN='main';
 const CID=CTX||MAIN;
@@ -18955,6 +18957,27 @@ function genPw(){
   let p=A[r[0]%A.length]+a[r[1]%a.length]+n[r[2]%n.length]+s[r[3]%s.length];
   for(let i=4;i<14;i++)p+=all[r[i]%all.length];
   return p;
+}
+const bb=u=>btoa(String.fromCharCode.apply(null,new Uint8Array(u)));
+/* Լուսանկարի գաղտնագրում․ AES-GCM + RSA-OAEP (հանրային բանալի)։ Վերծանել կարող է միայն Super Admin-ի գաղտնաբառով բացվող մասնավոր բանալին */
+async function encPhoto(dataUrl){
+  const pub=await crypto.subtle.importKey('spki',b2u(PHOTO.pub),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const ak=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,new TextEncoder().encode(dataUrl));
+  const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,await crypto.subtle.exportKey('raw',ak));
+  return {k:bb(wk),iv:bb(iv),ct:bb(ct)};
+}
+async function unlockPriv(pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b2u(PHOTO.salt),iterations:210000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pk8=await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(PHOTO.iv)},k,b2u(PHOTO.ct));
+  PRIV=await crypto.subtle.importKey('pkcs8',pk8,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+}
+async function decPhoto(d){
+  const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},PRIV,b2u(d.k));
+  const ak=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(d.iv)},ak,b2u(d.ct)));
 }
 window.mdsHash=async function(pw){const s=mkSalt();return {salt:s,h:await pbk(pw,s,210000),it:210000};};
 async function log(school,action,detail){
@@ -18999,7 +19022,7 @@ async function superLogin(p){
   const wait=Math.min(superFails,5)*1000;if(wait)await new Promise(r=>setTimeout(r,wait));
   let ok=false;try{ok=(await pbk(p,SUPER.salt,SUPER.it))===SUPER.h;}catch(e){er('Այս բրաուզերը չի աջակցում անվտանգ մուտքը (պահանջվում է HTTPS)։');return;}
   if(!ok){superFails++;er('Wrong username or password');return;}
-  superFails=0;const lp=$('lp');if(lp)lp.value='';
+  superFails=0;try{await unlockPriv(p);}catch(e){console.warn('photo key',e);}const lp=$('lp');if(lp)lp.value='';
   await log(CID,'super_login','');
   openConsole();
 }
@@ -19246,17 +19269,20 @@ function pFace(b){
   b.innerHTML='<div class="mdsc-card"><h3>Նույնականացման վիճակագրություն (բոլոր դպրոցներ)</h3>'
       +'<div class="tw"><table><thead><tr><th>Դպրոց</th><th>Օգտատերեր</th><th>Հաստատված</th><th>Ընթացքում</th><th>Ձախողված</th><th>Չնույնականացված</th><th>% հաստատված</th></tr></thead><tbody>'
    +ids.map(id=>{const d=S.data[id],m=meta(id);return '<tr><td><b>'+E(m.name)+'</b></td><td>'+d.total+'</td><td>'+d.ver+'</td><td>'+d.pend+'</td><td>'+d.fail+'</td><td>'+d.unv+'</td><td>'+(d.total?Math.round(d.ver/d.total*100):0)+'%</td></tr>';}).join('')+'</tbody></table></div>'
-   +'</div><div class="mdsc-card"><h3>Նույնականացման լուսանկարներ</h3><div id="fp-b"><div class="em">…</div></div><p class="mdsc-note">Լուսանկարները երևում են միայն Super Admin-ի կոնսոլում։ Պահվում է յուրաքանչյուր օգտատիրոջ վերջին լուսանկարը։</p></div>';
+   +'</div><div class="mdsc-card"><h3>Նույնականացման լուսանկարներ</h3><div id="fp-b"><div class="em">…</div></div><p class="mdsc-note">Լուսանկարները պահվում են գաղտնագրված (AES-256 + RSA-2048)․ վերծանվում են միայն ձեր բրաուզերում՝ Super Admin գաղտնաբառով։ Բազայում, դպրոցի ադմինի կամ ցանկացած այլ մարդու համար դրանք անընթեռնելի են։ Պահվում է յուրաքանչյուր օգտատիրոջ վերջին լուսանկարը։</p></div>';
   fpLoad();
 }
 async function fpLoad(){
   const e=$('fp-b');if(!e)return;
   try{
     const a='fp_',q=await CEN().where(firebase.firestore.FieldPath.documentId(),'>=',a).where(firebase.firestore.FieldPath.documentId(),'<=',a+'\uf8ff').get();
-    const arr=[];q.forEach(x=>{const v=x.data();if(v&&v.img)arr.push({id:x.id,v:v});});
+    const arr=[];const legacy=[];q.forEach(x=>{const v=x.data();if(v&&v.img){legacy.push(x.id);}else if(v&&v.ct)arr.push({id:x.id,v:v});});
+    for(const id of legacy){try{await CEN().doc(id).delete();}catch(z){}}
+    if(!PRIV&&arr.length){e.innerHTML='<div class="em">Լուսանկարները գաղտնագրված են և հասանելի չեն այս մուտքով։ Մուտք գործեք Super Admin գաղտնաբառով։</div>';return;}
+    for(const x of arr){try{x.v.img=await decPhoto(x.v);}catch(z){x.v.img=null;}}
     arr.sort((x,y)=>(y.v.at||0)-(x.v.at||0));
     if(!arr.length){e.innerHTML='<div class="em">Լուսանկարներ դեռ չկան։</div>';return;}
-    e.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">'+arr.map(x=>{const sd=S.data[x.v.school],u=sd&&sd.users[x.v.u];return '<div style="border:1px solid var(--bdr);border-radius:12px;padding:8px;text-align:center"><img src="'+E(x.v.img)+'" style="width:100%;border-radius:8px;transform:scaleX(-1)"><div style="font-size:13px;font-weight:600;margin-top:6px">'+E((u&&u.name)||x.v.u)+'</div><div class="mdsc-note" style="margin:2px 0">'+E(x.v.school)+' · '+E(fmt(x.v.at))+'</div><button class="btn bd2" data-fd="'+E(x.id)+'">Ջնջել</button></div>';}).join('')+'</div>';
+    e.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">'+arr.map(x=>{const sd=S.data[x.v.school],u=sd&&sd.users[x.v.u];return '<div style="border:1px solid var(--bdr);border-radius:12px;padding:8px;text-align:center">'+(x.v.img?'<img src="'+E(x.v.img)+'" style="width:100%;border-radius:8px;transform:scaleX(-1)">':'<div class="em">Չվերծանվեց</div>')+'<div style="font-size:13px;font-weight:600;margin-top:6px">'+E((u&&u.name)||x.v.u)+'</div><div class="mdsc-note" style="margin:2px 0">'+E(x.v.school)+' · '+E(fmt(x.v.at))+'</div><button class="btn bd2" data-fd="'+E(x.id)+'">Ջնջել</button></div>';}).join('')+'</div>';
     e.querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{if(!confirm('Ջնջե՞լ լուսանկարը։'))return;try{await CEN().doc(b.dataset.fd).delete();}catch(x){}fpLoad();});
   }catch(x){e.innerHTML='<div class="em">Չհաջողվեց բեռնել։</div>';}
 }
@@ -19323,7 +19349,7 @@ function gate(f,pass,optional){
     $('g-st').onclick=notice;$('g-out').onclick=out;
   };
   const notice=()=>{
-    overlay('<div class="mdsg-c"><h2>Անձնական տվյալների մշակում</h2><ul><li><b>Նպատակ.</b> հաստատել, որ հաշիվը պատկանում է իրական անձի։</li><li><b>Ինչ է կատարվում.</b> տեսախցիկից վերցվում են մի քանի կադր և անմիջապես ուղարկվում վստահելի ստուգման ծառայությանը։ Ստուգման ժամանակ արված մեկ փոքր լուսանկարը պահվում է և տեսանելի է միայն կենտրոնական ադմինին։</li><li><b>Ինչ է պահվում.</b> միայն կարգավիճակը, ստուգման ամսաթիվը և ձեր համաձայնության գրառումը։</li><li><b>Ով է տեսնում.</b> ձեր դպրոցի ադմինը՝ միայն կարգավիճակը և ամսաթիվը, իսկ կենտրոնական ադմինը՝ նաև լուսանկարը։</li></ul><label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:10px"><input type="checkbox" id="g-ck" style="margin-top:3px"> <span>Ես կարդացել եմ և համաձայն եմ դեմքի տվյալների մշակմանը վերը նշված պայմաններով (անչափահասների դեպքում՝ ծնողի/խնամակալի համաձայնությամբ)։</span></label><div class="mdsg-row"><button class="btn bp2" id="g-go" disabled>Համաձայն եմ, շարունակել</button><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
+    overlay('<div class="mdsg-c"><h2>Անձնական տվյալների մշակում</h2><ul><li><b>Նպատակ.</b> հաստատել, որ հաշիվը պատկանում է իրական անձի։</li><li><b>Ինչ է կատարվում.</b> տեսախցիկից վերցվում են մի քանի կադր և անմիջապես ուղարկվում վստահելի ստուգման ծառայությանը։ Ստուգման ժամանակ արված մեկ փոքր լուսանկարը պահվում է գաղտնագրված, և այն կարող է վերծանել միայն կենտրոնական ադմինը։</li><li><b>Ինչ է պահվում.</b> միայն կարգավիճակը, ստուգման ամսաթիվը և ձեր համաձայնության գրառումը։</li><li><b>Ով է տեսնում.</b> ձեր դպրոցի ադմինը՝ միայն կարգավիճակը և ամսաթիվը, իսկ լուսանկարը տեսնում է միայն կենտրոնական ադմինը (այն գաղտնագրված է)։</li></ul><label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:10px"><input type="checkbox" id="g-ck" style="margin-top:3px"> <span>Ես կարդացել եմ և համաձայն եմ դեմքի տվյալների մշակմանը վերը նշված պայմաններով (անչափահասների դեպքում՝ ծնողի/խնամակալի համաձայնությամբ)։</span></label><div class="mdsg-row"><button class="btn bp2" id="g-go" disabled>Համաձայն եմ, շարունակել</button><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
     $('g-ck').onchange=function(){$('g-go').disabled=!this.checked;};$('g-bk').onclick=intro;$('g-go').onclick=cam;
   };
   let stream=null;const stop=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
@@ -19364,7 +19390,7 @@ function gate(f,pass,optional){
     }
     try{
       await CEN().doc(FVID(CU.username)).set({u:CU.username,school:CID,status:'verified',by:'device',method:'device-face-detect',verifiedAt:Date.now(),consent:{at:Date.now(),v:1},src:'client'},{merge:true});
-      if(snap)await CEN().doc('fp_'+CID+'_'+keyOf(CU.username)).set({u:CU.username,school:CID,img:snap,at:Date.now()});
+      if(snap){const en=await encPhoto(snap);snap=null;await CEN().doc('fp_'+CID+'_'+keyOf(CU.username)).set({u:CU.username,school:CID,enc:1,k:en.k,iv:en.iv,ct:en.ct,at:Date.now()});}
       await log(CID,'face_consent',CU.username);
     }catch(e){noCam('Չհաջողվեց պահպանել կարգավիճակը։');return;}
     overlay('<div class="mdsg-c"><h2>✅ Նույնականացումը հաջողությամբ ավարտվել է</h2><div class="mdsg-row"><button class="btn bp2" id="g-ok">Շարունակել</button></div></div>');

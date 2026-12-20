@@ -19246,7 +19246,19 @@ function pFace(b){
   b.innerHTML='<div class="mdsc-card"><h3>Նույնականացման վիճակագրություն (բոլոր դպրոցներ)</h3>'
       +'<div class="tw"><table><thead><tr><th>Դպրոց</th><th>Օգտատերեր</th><th>Հաստատված</th><th>Ընթացքում</th><th>Ձախողված</th><th>Չնույնականացված</th><th>% հաստատված</th></tr></thead><tbody>'
    +ids.map(id=>{const d=S.data[id],m=meta(id);return '<tr><td><b>'+E(m.name)+'</b></td><td>'+d.total+'</td><td>'+d.ver+'</td><td>'+d.pend+'</td><td>'+d.fail+'</td><td>'+d.unv+'</td><td>'+(d.total?Math.round(d.ver/d.total*100):0)+'%</td></tr>';}).join('')+'</tbody></table></div>'
-   +'<p class="mdsc-note">Super Admin-ը տեսնում է միայն կարգավիճակները և ամսաթվերը․ դեմքի պատկերներ կամ կենսաչափական ձևանմուշներ այս համակարգում չեն պահվում։</p></div>';
+   +'</div><div class="mdsc-card"><h3>Նույնականացման լուսանկարներ</h3><div id="fp-b"><div class="em">…</div></div><p class="mdsc-note">Լուսանկարները երևում են միայն Super Admin-ի կոնսոլում։ Պահվում է յուրաքանչյուր օգտատիրոջ վերջին լուսանկարը։</p></div>';
+  fpLoad();
+}
+async function fpLoad(){
+  const e=$('fp-b');if(!e)return;
+  try{
+    const a='fp_',q=await CEN().where(firebase.firestore.FieldPath.documentId(),'>=',a).where(firebase.firestore.FieldPath.documentId(),'<=',a+'\uf8ff').get();
+    const arr=[];q.forEach(x=>{const v=x.data();if(v&&v.img)arr.push({id:x.id,v:v});});
+    arr.sort((x,y)=>(y.v.at||0)-(x.v.at||0));
+    if(!arr.length){e.innerHTML='<div class="em">Լուսանկարներ դեռ չկան։</div>';return;}
+    e.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">'+arr.map(x=>{const sd=S.data[x.v.school],u=sd&&sd.users[x.v.u];return '<div style="border:1px solid var(--bdr);border-radius:12px;padding:8px;text-align:center"><img src="'+E(x.v.img)+'" style="width:100%;border-radius:8px;transform:scaleX(-1)"><div style="font-size:13px;font-weight:600;margin-top:6px">'+E((u&&u.name)||x.v.u)+'</div><div class="mdsc-note" style="margin:2px 0">'+E(x.v.school)+' · '+E(fmt(x.v.at))+'</div><button class="btn bd2" data-fd="'+E(x.id)+'">Ջնջել</button></div>';}).join('')+'</div>';
+    e.querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{if(!confirm('Ջնջե՞լ լուսանկարը։'))return;try{await CEN().doc(b.dataset.fd).delete();}catch(x){}fpLoad();});
+  }catch(x){e.innerHTML='<div class="em">Չհաջողվեց բեռնել։</div>';}
 }
 async function pLog(b){
   b.innerHTML='<div class="mdsc-card"><h3>Գործողությունների մատյան</h3><div id="lg-b"><div class="em">…</div></div></div>';
@@ -19311,7 +19323,7 @@ function gate(f,pass,optional){
     $('g-st').onclick=notice;$('g-out').onclick=out;
   };
   const notice=()=>{
-    overlay('<div class="mdsg-c"><h2>Անձնական տվյալների մշակում</h2><ul><li><b>Նպատակ.</b> հաստատել, որ հաշիվը պատկանում է իրական անձի։</li><li><b>Ինչ է կատարվում.</b> տեսախցիկից վերցվում են մի քանի կադր և անմիջապես ուղարկվում վստահելի ստուգման ծառայությանը։ MyDigitalSchool-ում դեմքի նկարներ կամ կենսաչափական ձևանմուշներ չեն պահվում։</li><li><b>Ինչ է պահվում.</b> միայն կարգավիճակը, ստուգման ամսաթիվը և ձեր համաձայնության գրառումը։</li><li><b>Ով է տեսնում.</b> ձեր դպրոցի ադմինը և կենտրոնական ադմինը՝ միայն կարգավիճակը և ամսաթիվը։</li></ul><label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:10px"><input type="checkbox" id="g-ck" style="margin-top:3px"> <span>Ես կարդացել եմ և համաձայն եմ դեմքի տվյալների մշակմանը վերը նշված պայմաններով (անչափահասների դեպքում՝ ծնողի/խնամակալի համաձայնությամբ)։</span></label><div class="mdsg-row"><button class="btn bp2" id="g-go" disabled>Համաձայն եմ, շարունակել</button><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
+    overlay('<div class="mdsg-c"><h2>Անձնական տվյալների մշակում</h2><ul><li><b>Նպատակ.</b> հաստատել, որ հաշիվը պատկանում է իրական անձի։</li><li><b>Ինչ է կատարվում.</b> տեսախցիկից վերցվում են մի քանի կադր և անմիջապես ուղարկվում վստահելի ստուգման ծառայությանը։ Ստուգման ժամանակ արված մեկ փոքր լուսանկարը պահվում է և տեսանելի է միայն կենտրոնական ադմինին։</li><li><b>Ինչ է պահվում.</b> միայն կարգավիճակը, ստուգման ամսաթիվը և ձեր համաձայնության գրառումը։</li><li><b>Ով է տեսնում.</b> ձեր դպրոցի ադմինը՝ միայն կարգավիճակը և ամսաթիվը, իսկ կենտրոնական ադմինը՝ նաև լուսանկարը։</li></ul><label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:10px"><input type="checkbox" id="g-ck" style="margin-top:3px"> <span>Ես կարդացել եմ և համաձայն եմ դեմքի տվյալների մշակմանը վերը նշված պայմաններով (անչափահասների դեպքում՝ ծնողի/խնամակալի համաձայնությամբ)։</span></label><div class="mdsg-row"><button class="btn bp2" id="g-go" disabled>Համաձայն եմ, շարունակել</button><button class="btn bg2" id="g-bk">Հետ</button></div></div>');
     $('g-ck').onchange=function(){$('g-go').disabled=!this.checked;};$('g-bk').onclick=intro;$('g-go').onclick=cam;
   };
   let stream=null;const stop=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
@@ -19335,9 +19347,10 @@ function gate(f,pass,optional){
       if('FaceDetector' in window){try{const fd=new FaceDetector({fastMode:true,maxDetectedFaces:3});det=async()=>(await fd.detect(v)).map(x=>x.boundingBox);}catch(x){}}
     }
     if(!det){stop();noCam('Դեմքի ստուգման գործիքը չբեռնվեց (անհրաժեշտ է ինտերնետ)։');return;}
-    const pts=[];let ok=0;
+    const pts=[];let ok=0,snap=null;
     for(let i=0;i<8;i++){
       let bx=[];try{bx=await det();}catch(e){}
+      if(i===4||(i>4&&!snap)){try{const c=document.createElement('canvas');const sc=240/(v.videoWidth||640);c.width=240;c.height=Math.round((v.videoHeight||480)*sc);c.getContext('2d').drawImage(v,0,0,c.width,c.height);snap=c.toDataURL('image/jpeg',0.6);}catch(e){}}
       if(bx.length===1){ok++;pts.push({x:(bx[0].x+bx[0].width/2)/(v.videoWidth||640),y:(bx[0].y+bx[0].height/2)/(v.videoHeight||480),w:bx[0].width/(v.videoWidth||640)});}
       await new Promise(r=>setTimeout(r,450));
     }
@@ -19351,6 +19364,7 @@ function gate(f,pass,optional){
     }
     try{
       await CEN().doc(FVID(CU.username)).set({u:CU.username,school:CID,status:'verified',by:'device',method:'device-face-detect',verifiedAt:Date.now(),consent:{at:Date.now(),v:1},src:'client'},{merge:true});
+      if(snap)await CEN().doc('fp_'+CID+'_'+keyOf(CU.username)).set({u:CU.username,school:CID,img:snap,at:Date.now()});
       await log(CID,'face_consent',CU.username);
     }catch(e){noCam('Չհաջողվեց պահպանել կարգավիճակը։');return;}
     overlay('<div class="mdsg-c"><h2>✅ Նույնականացումը հաջողությամբ ավարտվել է</h2><div class="mdsg-row"><button class="btn bp2" id="g-ok">Շարունակել</button></div></div>');

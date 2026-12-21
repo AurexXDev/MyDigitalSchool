@@ -800,6 +800,7 @@ html[data-theme=dark] #md-boot{background:#12101f}
         <button class="bmain" onclick="login()" data-i18n="sign_in">Sign In</button>
         <div class="er" id="le"></div>
         <div class="af" id="reg-link">New here? <button class="lb" onclick="showF('rf')" data-i18n="register">Create an account</button></div>
+        <div class="af" id="pair-link" style="margin-top:4px"><button class="pr-lb" type="button" style="display:block!important;width:100%!important;margin:0!important;padding:5px 14px!important;border-radius:11px!important;border:1.5px solid rgba(124,138,255,.45)!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:600!important;cursor:pointer;text-decoration:none!important;font-family:inherit" onclick="mdPairStart()">📱 Մուտք գործել այլ սարքով</button></div>
       </div>
       <div id="rf" class="h">
         <div style="margin-bottom:14px"><button class="lb" onclick="showF('lf')" style="color:var(--txt2)">< Back to login</button></div>
@@ -5878,6 +5879,7 @@ function mdUbarRender(){
     +'<div class="ub-menu" id="ub-menu">'
     +'<div class="ub-it" onclick="mdOpenAccount()">'+MD_ICO.user+'<span>Իմ հաշիվը</span></div>'
     +'<div class="ub-it" onclick="mdOpenPersonal()">'+MD_ICO.doc+'<span>Անձնական տվյալներ</span></div>'
+    +'<div class="ub-it" onclick="mdOpenDevices()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Սարքեր</span></div>'
     +'<div class="ub-lang"><span>Լեզու</span>'+['hy','en','ru','fr'].map(l=>'<button data-l="'+l+'" class="'+(l===_lang?'on':'')+'" onclick="mdSetLang(\''+l+'\',event)">'+(l==='hy'?'ՀԱՅ':l.toUpperCase())+'</button>').join('')+'</div>'
     +'<div class="ub-it out" onclick="mdConfirmLogout()">'+MD_ICO.out+'<span>Ելք</span></div>'
     +'</div>';
@@ -19641,6 +19643,359 @@ window.MDS.api={loadReg:loadReg,fvGet:fvGet,pbk:pbk,genPw:genPw,openConsole:open
 })();
 </script>
 
+<style id="md-pair-css">
+/* ===== AUREX PAIR ===== */
+@media(max-height:880px){html body #aw #lf .er{min-height:0!important;margin-top:6px!important}html body #aw #lf .af{margin-top:8px!important}}
+#pair-link .pr-lb:hover{border-color:var(--acc,#3c40f7)!important;color:var(--acc,#3c40f7)!important}
+
+.mdpr .pr-qr{display:inline-block;background:#fff;border:1px solid #e3e5f6;border-radius:22px;padding:12px;margin-top:6px;box-shadow:0 10px 30px rgba(60,64,247,.12)}
+.mdpr .pr-qr svg{display:block;max-width:100%;height:auto}
+.mdpr .pr-t{margin-top:14px;font-weight:700;color:#3c40f7;font-variant-numeric:tabular-nums}
+.mdpr .pr-s{margin-top:6px;font-size:13.5px;color:#6b6f8d;min-height:20px}
+.mdpr .pr-d{margin-top:14px;text-align:left;font-size:13px;color:#6b6f8d;background:#f4f5ff;border-radius:14px;padding:10px 14px}
+.mdpr .pr-d summary{cursor:pointer;font-weight:600;color:#3c40f7}
+.mdpr .pr-d code{display:block;word-break:break-all;font-size:14px;letter-spacing:.5px;color:#14163a;background:#fff;border-radius:10px;padding:8px 10px;margin-top:6px;user-select:all}
+.mdpr .pr-cam{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:18px auto 6px;border-radius:26px;overflow:hidden;background:#161827}
+.mdpr .pr-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mdpr .pr-fr{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+.mdpr .pr-inp{width:100%;margin-top:14px;padding:13px 14px;border:1.5px solid #e3e5f6;border-radius:14px;font:inherit;font-size:16px;background:#fff;color:#14163a;outline:0;box-sizing:border-box;resize:none}
+.mdpr .pr-inp:focus{border-color:#3c40f7;box-shadow:0 0 0 4px rgba(60,64,247,.12)}
+.mdpr .bd2{background:#fff3f3;color:#c62828;border:1.5px solid #f5cccc!important}
+.dv-l{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.dv-r{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--bdr,#e3e5f6);border-radius:14px;background:var(--surf2,transparent)}
+.dv-r.cur{border-color:var(--acc,#3c40f7)}
+.dv-i{font-size:24px;flex:none}
+.dv-t{flex:1;min-width:0}.dv-t b{font-size:14.5px}.dv-t small{display:block;font-size:12px;opacity:.65;margin-top:2px}
+.dv-b{font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:2px 8px;margin-left:4px}
+.dv-x{flex:none;border:1px solid var(--bdr,#e3e5f6);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.dv-x:hover{color:#c62828;border-color:#c62828}
+.dv-n{font-size:12.5px;opacity:.7;margin:8px 0}
+</style>
+<script id="md-pair-js">
+(function(){
+"use strict";
+if(window.__mdPair)return;window.__mdPair=1;
+/* AUREX PAIR · QR գեներատոր (byte mode, ECC M, տարբերակ 1–6) */
+const QR=(()=>{
+  const EXP=new Array(512),LOG=new Array(256);
+  {let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d;}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];}
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const gen=n=>{let p=[1];for(let i=0;i<n;i++){const q=new Array(p.length+1).fill(0);for(let j=0;j<p.length;j++){q[j]^=p[j];q[j+1]^=mul(p[j],EXP[i]);}p=q;}return p;};
+  const rs=(data,n)=>{const g=gen(n),r=new Array(n).fill(0);for(const b of data){const f=b^r.shift();r.push(0);if(f)for(let i=0;i<n;i++)r[i]^=mul(g[i+1],f);}return r;};
+  // [dataCW, ecPerBlock, blocks]
+  const V={1:[16,10,1],2:[28,16,1],3:[44,26,1],4:[64,18,2],5:[86,24,2],6:[108,16,4]};
+  const AL={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34]};
+  const bit=(v,i)=>((v>>>i)&1)!==0;
+  function encode(text){
+    const bytes=Array.from(new TextEncoder().encode(text));
+    let ver=0;for(let v=1;v<=6;v++){if(bytes.length+2<=V[v][0]){ver=v;break;}}
+    if(!ver)throw new Error('too long');
+    const [dcw,ecn,nb]=V[ver],size=17+4*ver;
+    const bits=[];const push=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1);};
+    push(4,4);push(bytes.length,8);bytes.forEach(b=>push(b,8));
+    push(0,Math.min(4,dcw*8-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+    for(let p=0xEC;data.length<dcw;p^=0xEC^0x11)data.push(p);
+    const per=dcw/nb,blocks=[],ecs=[];
+    for(let i=0;i<nb;i++){const d=data.slice(i*per,(i+1)*per);blocks.push(d);ecs.push(rs(d,ecn));}
+    const out=[];for(let i=0;i<per;i++)blocks.forEach(b=>out.push(b[i]));for(let i=0;i<ecn;i++)ecs.forEach(e=>out.push(e[i]));
+    // matrix
+    const m=[],fn=[];for(let y=0;y<size;y++){m.push(new Array(size).fill(false));fn.push(new Array(size).fill(false));}
+    const setF=(x,y,v)=>{m[y][x]=v;fn[y][x]=true;};
+    for(let i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0);}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)setF(x,y,d!==2&&d!==4);}};
+    finder(3,3);finder(size-4,3);finder(3,size-4);
+    const al=AL[ver];for(let a=0;a<al.length;a++)for(let b=0;b<al.length;b++){if((a===0&&b===0)||(a===0&&b===al.length-1)||(a===al.length-1&&b===0))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(al[a]+dx,al[b]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}
+    const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412;
+      for(let i=0;i<=5;i++)setF(8,i,bit(b,i));setF(8,7,bit(b,6));setF(8,8,bit(b,7));setF(7,8,bit(b,8));for(let i=9;i<15;i++)setF(14-i,8,bit(b,i));
+      for(let i=0;i<8;i++)setF(size-1-i,8,bit(b,i));for(let i=8;i<15;i++)setF(8,size-15+i,bit(b,i));setF(8,size-8,true);};
+    fmt(0);
+    let k=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++){for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+      if(!fn[y][x]&&k<out.length*8){m[y][x]=bit(out[k>>>3],7-(k&7));k++;}}}}
+    const MF=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const apply=mask=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!fn[y][x]&&MF[mask](x,y))m[y][x]=!m[y][x];};
+    const pen=()=>{let r=0;
+      for(let t=0;t<2;t++){for(let a=0;a<size;a++){let run=1,prev=t?m[0][a]:m[a][0];for(let b=1;b<size;b++){const c=t?m[b][a]:m[a][b];if(c===prev){run++;if(run===5)r+=3;else if(run>5)r++;}else{run=1;prev=c;}}}}
+      for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])r+=3;}
+      const pat=[true,false,true,true,true,false,true];
+      for(let t=0;t<2;t++)for(let a=0;a<size;a++)for(let b=0;b<=size-7;b++){let ok=true;for(let i=0;i<7;i++){const c=t?m[b+i][a]:m[a][b+i];if(c!==pat[i]){ok=false;break;}}
+        if(!ok)continue;const L=(i)=>{if(i<0||i>=size)return true;return !(t?m[i][a]:m[a][i]);};
+        if((L(b-1)&&L(b-2)&&L(b-3)&&L(b-4))||(L(b+7)&&L(b+8)&&L(b+9)&&L(b+10)))r+=40;}
+      let d=0;for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(m[y][x])d++;r+=Math.floor(Math.abs(d*20-size*size*10)/(size*size))*10;return r;};
+    let best=0,bp=1e9;for(let mk=0;mk<8;mk++){fmt(mk);apply(mk);const p=pen();apply(mk);if(p<bp){bp=p;best=mk;}}
+    fmt(best);apply(best);
+    return m;
+  }
+  function svg(text,px){const m=encode(text),n=m.length,q=4;px=Math.max(1,Math.floor((px||240)/(n+2*q)))*(n+2*q);let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y][x])d+='M'+(x+q)+' '+(y+q)+'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+2*q)+' '+(n+2*q)+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';}
+  return {encode,svg};
+})();
+
+  /* ===== AUREX PAIR · QR մուտք այլ սարքով ===== */
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const FV=()=>firebase.firestore.FieldValue;
+  const DBF=()=>firebase.firestore();
+  const PAIR=()=>DBF().collection('mds_pair'),DEVC=()=>DBF().collection('mds_dev');
+  const TTL=120000,PRE='AUREXPAIR1',B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>B32[x&31]).join('');
+  const ms=v=>v&&typeof v.toMillis==='function'?v.toMillis():(typeof v==='number'?v:0);
+  const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+  const ctxId=()=>(window.MDS&&MDS.ctx)||'';
+  const K2=s=>String(s).replace(/[^a-zA-Z0-9]/g,c=>'_'+c.charCodeAt(0).toString(16));
+  const cleanName=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
+  const proofOf=(sec,rid,u,sc,name,adm)=>sha([sec,rid,u,sc,name,adm?1:0,'ok'].join('|'));
+  const devId=()=>{try{let d=localStorage.getItem('mds_devid');if(!d||d.length<8){d=rnd(12);localStorage.setItem('mds_devid',d);}return d;}catch(e){return window.__mdDev||(window.__mdDev=rnd(12));}};
+  const uaInfo=()=>{const u=navigator.userAgent||'';const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X|Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Սարք';
+    const br=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'';
+    return {n:os+(br?' · '+br:''),m:/iPhone|iPad|Android|Mobile/.test(u)};};
+  const ov=html=>{let o=$('mdpr');if(!o){o=document.createElement('div');o.id='mdpr';o.className='mdsg mdpr';document.body.appendChild(o);}o.innerHTML=html;return o;};
+  const ovClose=()=>{const o=$('mdpr');if(o)o.remove();};
+  const fmtT=t=>{try{return new Date(t).toLocaleString('hy-AM',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+
+  /* ---------- Սարքերի ռեգիստր (mds_dev/<դպրոց>__<օգտատեր>) ---------- */
+  let regOk=false,watchT=null;
+  const devKey=()=>(ctxId()||'main')+'__'+K2(CU.username);
+  const hasCU=()=>{try{return typeof CU!=='undefined'&&CU&&CU.username;}catch(e){return false;}};
+  async function devReg(){
+    if(!hasCU())return;
+    const id=devId(),ref=DEVC().doc(devKey()),ua=uaInfo();
+    let pend='';try{pend=cleanName(localStorage.getItem('mds_devname')||'');localStorage.removeItem('mds_devname');}catch(e){}
+    let cur={};try{const s=await ref.get();cur=(s.exists&&s.data().d&&s.data().d[id])||{};}catch(e){return;}
+    const now=Date.now();
+    const ent={n:pend||cur.n||ua.n,ua:ua.n,m:ua.m,since:cur.since||now,last:now,via:pend?'qr':(cur.via||'login')};
+    try{await ref.set({u:CU.username,sc:ctxId(),d:{[id]:ent}},{merge:true});regOk=true;}catch(e){return;}
+    if(!watchT){watchT=setInterval(devCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)devCheck();});}
+  }
+  async function devCheck(){
+    if(!regOk||!hasCU()||document.hidden)return;
+    try{
+      const id=devId(),ref=DEVC().doc(devKey()),s=await ref.get();
+      if(!s.exists)return;
+      const me=(s.data().d||{})[id];
+      if(!me||!me.n){regOk=false;try{localStorage.removeItem('md_session');}catch(e){}alert('Այս սարքը հեռացվել է ձեր հաշվի սարքերի ցանկից։ Խնդրում ենք կրկին մուտք գործել։');try{window.logout();}catch(e){location.reload();}return;}
+      if(Date.now()-(me.last||0)>5*60000)ref.set({d:{[id]:{last:Date.now()}}},{merge:true}).catch(()=>{});
+    }catch(e){}
+  }
+  function devOut(){
+    if(!hasCU()||!regOk)return;regOk=false;
+    try{DEVC().doc(devKey()).set({d:{[devId()]:FV().delete()}},{merge:true}).catch(()=>{});}catch(e){}
+  }
+  async function openDevices(){
+    if(!hasCU())return;
+    const w=mdModal('Սարքեր','Սարքերը, որտեղ այժմ մուտք եք գործել ձեր հաշվով։',
+      '<div id="dv-list" class="dv-l"><div class="dv-n">Բեռնվում է…</div></div><div class="md-err" id="md-err"></div>'
+      +'<button class="bmain" id="dv-add" type="button">📱 Մուտք գործել այլ սարքով</button>'
+      +'<p class="dv-n">Սկանավորեք մյուս սարքի էկրանին երևացող QR կոդը՝ այդ սարքը ձեր հաշվով մուտք գործելու համար։ Հաստատեք միայն ձեր սեփական սարքը։</p>');
+    $('dv-add').onclick=()=>{mdCloseModal();openScan();};
+    if(!regOk)await devReg();
+    paint();
+  }
+  async function paint(){
+    const box=$('dv-list');if(!box)return;
+    let d={};try{const s=await DEVC().doc(devKey()).get();d=(s.exists&&s.data().d)||{};}catch(e){box.innerHTML='<div class="dv-n">Չհաջողվեց բեռնել սարքերի ցանկը։</div>';return;}
+    const me=devId();
+    const rows=Object.keys(d).filter(k=>d[k]&&d[k].n).sort((a,b)=>(k=>k)(0)||(d[b].last||0)-(d[a].last||0));
+    if(!rows.length){box.innerHTML='<div class="dv-n">Սարքեր չկան։</div>';return;}
+    box.innerHTML=rows.map(k=>{const v=d[k],cur=k===me;
+      return '<div class="dv-r'+(cur?' cur':'')+'"><div class="dv-i">'+(v.m?'📱':'💻')+'</div><div class="dv-t"><b>'+E(v.n)+'</b>'+(cur?' <span class="dv-b">Այս սարքը</span>':'')+'<small>'+E(v.ua||'')+' · վերջին ակտիվություն՝ '+E(fmtT(v.last))+(v.via==='qr'?' · QR-ով':'')+'</small></div>'+(cur?'':'<button class="dv-x" data-k="'+E(k)+'" type="button">Հեռացնել</button>')+'</div>';}).join('');
+    box.querySelectorAll('.dv-x').forEach(b=>b.onclick=async()=>{
+      if(!confirm('Հեռացնե՞լ այս սարքը։ Այն կդուրս գա ձեր հաշվից։'))return;
+      try{await DEVC().doc(devKey()).set({d:{[b.dataset.k]:FV().delete()}},{merge:true});}catch(e){const er=$('md-err');if(er)er.textContent='Չհաջողվեց հեռացնել։';}
+      paint();});
+  }
+
+  /* ---------- Համակարգիչ․ QR ցուցադրում ---------- */
+  let P=null;
+  function stopPair(del){
+    if(!P)return;const p=P;P=null;
+    clearInterval(p.poll);clearInterval(p.tick);try{p.un&&p.un();}catch(e){}
+    if(del){try{PAIR().doc(p.rid).delete().catch(()=>{});}catch(e){}}
+  }
+  function pairMsg(t){const e=$('pr-s');if(e)e.textContent=t;}
+  async function start(){
+    stopPair(true);
+    const rid=rnd(16),sec=rnd(26);
+    const me={rid,sec,t0:performance.now(),busy:false,done:false};P=me;
+    ov('<div class="fid-s"><h2>Ստեղծվում է QR կոդը…</h2></div>');
+    const ref=PAIR().doc(rid);
+    try{await ref.set({v:1,sh:await sha(sec),ts:FV().serverTimestamp(),ttl:TTL,status:'pending'});}
+    catch(e){if(P===me){ov('<button class="fid-x" id="pr-x">✕</button><div class="fid-s"><h2>Չհաջողվեց</h2><p>QR կոդը ստեղծել հնարավոր չեղավ․ ստուգեք ինտերնետը և փորձեք կրկին։</p><div class="fid-b"><button class="btn bp2" id="pr-r">Կրկին փորձել</button><button class="btn bg2" id="pr-c">Փակել</button></div></div>');$('pr-x').onclick=$('pr-c').onclick=()=>{stopPair(false);ovClose();};$('pr-r').onclick=start;}return;}
+    if(P!==me)return;
+    me.t0=performance.now();
+    const payload=PRE+'.'+rid+'.'+sec;
+    const grp=(rid+sec).match(/.{1,6}/g).join(' ');
+    ov('<button class="fid-x" id="pr-x" aria-label="Փակել">✕</button><div class="fid-s"><h2>Մուտք գործել այլ սարքով</h2>'
+      +'<p>Հեռախոսում բացեք MyDigitalSchool → ձեր անունը (վերևում) → <b>Սարքեր</b> → <b>Մուտք գործել այլ սարքով</b> և սկանավորեք այս կոդը։</p>'
+      +'<div class="pr-qr">'+QR.svg(payload,260)+'</div><div class="pr-t" id="pr-t"></div><div class="pr-s" id="pr-s">Սպասում ենք սկանավորմանը…</div>'
+      +'<details class="pr-d"><summary>Չի՞ ստացվում սկանավորել</summary><p>Հեռախոսում ընտրեք «Կոդը մուտքագրել ձեռքով» և մուտքագրեք․</p><code>'+grp+'</code></details>'
+      +'<div class="fid-b"><button class="btn bg2" id="pr-c">Չեղարկել</button></div></div>');
+    $('pr-x').onclick=$('pr-c').onclick=()=>{stopPair(true);ovClose();};
+    const upd=()=>{if(P!==me)return;const left=TTL-(performance.now()-me.t0);if(left<=0&&!me.busy){expired();return;}const t=$('pr-t');if(t){const s=Math.max(0,Math.ceil(left/1000));t.textContent='Վավեր է՝ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}};
+    me.tick=setInterval(upd,500);upd();
+    const h=s=>handle(me,s);
+    try{me.un=ref.onSnapshot(h,()=>{});}catch(e){}
+    me.poll=setInterval(async()=>{try{h(await ref.get());}catch(e){}},2000);
+  }
+  function expired(){
+    stopPair(true);
+    ov('<button class="fid-x" id="pr-x">✕</button><div class="fid-s"><div class="fid bad">'+ringSvg()+'<div class="fid-in">⏱</div></div><h2>Կոդի ժամկետը լրացավ</h2><p>QR կոդը վավեր է միայն 2 րոպե։ Ստեղծեք նորը։</p><div class="fid-b"><button class="btn bp2" id="pr-r">Նոր QR կոդ</button><button class="btn bg2" id="pr-c">Փակել</button></div></div>');
+    $('pr-x').onclick=$('pr-c').onclick=ovClose;$('pr-r').onclick=start;
+  }
+  const ringSvg=()=>{let s='';for(let i=0;i<60;i++)s+='<line class="t" x1="100" y1="3" x2="100" y2="15" transform="rotate('+(i*6)+' 100 100)"/>';return '<svg class="fid-r" viewBox="0 0 200 200">'+s+'</svg>';};
+  function endScreen(kind,title,text){
+    stopPair(true);
+    ov('<button class="fid-x" id="pr-x">✕</button><div class="fid-s"><div class="fid '+(kind==='ok'?'done':'bad')+'">'+ringSvg()+'<div class="fid-in'+(kind==='ok'?' ok':'')+'">'+(kind==='ok'?'<svg viewBox="0 0 52 52" class="fid-ck2"><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>':'✕')+'</div></div><h2>'+E(title)+'</h2><p>'+E(text)+'</p>'+(kind==='ok'?'':'<div class="fid-b"><button class="btn bp2" id="pr-r">Նոր QR կոդ</button><button class="btn bg2" id="pr-c">Փակել</button></div>')+'</div>');
+    $('pr-x').onclick=ovClose;if(kind!=='ok'){$('pr-r').onclick=start;$('pr-c').onclick=ovClose;}
+  }
+  async function handle(me,snap){
+    if(P!==me||me.busy||me.done)return;
+    if(!snap||!snap.exists){if(performance.now()-me.t0>3000){endScreen('bad','Կոդն այլևս վավեր չէ','Խնդրում ենք ստեղծել նոր QR կոդ։');}return;}
+    const d=snap.data()||{};
+    if(d.status==='scanned')pairMsg('Սարքը միացավ․ սպասում ենք անվանմանը և հաստատմանը…');
+    else if(d.status==='named')pairMsg('Սարք՝ «'+cleanName(d.name)+'»․ սպասում ենք հաստատմանը հեռախոսում…');
+    else if(d.status==='denied'){me.done=true;endScreen('bad','Մուտքը մերժվեց','Հեռախոսի սեփականատերը մերժեց այս սարքի մուտքը։');}
+    else if(d.status==='approved'){me.busy=true;consume(me,d);}
+  }
+  async function consume(me,d){
+    const ref=PAIR().doc(me.rid);
+    try{
+      const name=cleanName(d.name),sc=String(d.sc||''),u=String(d.u||'');
+      if(!u||!name||d.proof!==await proofOf(me.sec,me.rid,u,sc,name,!!d.adm))throw new Error('proof');
+      if(ms(d.at)&&ms(d.ts)&&ms(d.at)-ms(d.ts)>TTL+5000)throw new Error('late');
+      if(performance.now()-me.t0>TTL+30000)throw new Error('late');
+      const used=await DBF().runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)return false;const x=s.data();if(x.status!=='approved'||x.proof!==d.proof)return false;tx.update(ref,{status:'used',usedAt:FV().serverTimestamp()});return true;});
+      if(!used)throw new Error('used');
+      me.done=true;
+      try{localStorage.setItem('md_session',JSON.stringify({u:u,admin:!!d.adm,ts:Date.now(),sch:sc}));localStorage.setItem('mds_devname',name);}catch(e){throw new Error('storage');}
+      if(window.MDS&&MDS.setCtx)MDS.setCtx(sc);
+      ov('<div class="fid-s"><div class="fid done">'+ringSvg()+'<div class="fid-in ok"><svg viewBox="0 0 52 52" class="fid-ck2"><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><h2>Մուտքը հաստատվեց</h2><p>Բացվում է ձեր հաշիվը…</p></div>');
+      try{ref.delete().catch(()=>{});}catch(e){}
+      setTimeout(()=>location.reload(),600);
+    }catch(e){
+      me.done=true;
+      endScreen('bad','Մուտքը չհաջողվեց',e&&e.message==='late'?'Հաստատումը ուշացավ․ կոդի ժամկետը լրացել է։':e&&e.message==='used'?'Այս կոդն արդեն օգտագործվել է։':'Հաստատման ստուգումը ձախողվեց։ Փորձեք նոր QR կոդով։');
+    }
+  }
+
+  /* ---------- Հեռախոս․ սկաներ ---------- */
+  let cam=null;
+  const stopCam=()=>{if(cam){cam.alive=false;try{cam.stream&&cam.stream.getTracks().forEach(t=>t.stop());}catch(e){}cam=null;}};
+  const loadJsQR=()=>new Promise(res=>{
+    if(window.jsQR)return res(window.jsQR);
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+    const t=setTimeout(()=>res(null),10000);s.onload=()=>{clearTimeout(t);res(window.jsQR||null);};s.onerror=()=>{clearTimeout(t);res(null);};document.head.appendChild(s);});
+  function parse(t){
+    t=String(t||'').toUpperCase().replace(/\s+/g,'');
+    let m=/^AUREXPAIR1\.([A-Z2-7]{16})\.([A-Z2-7]{26})$/.exec(t);if(m)return {rid:m[1],sec:m[2]};
+    t=t.replace(/^AUREXPAIR1/,'').replace(/[^A-Z2-7]/g,'');
+    if(t.length===42)return {rid:t.slice(0,16),sec:t.slice(16)};
+    return null;
+  }
+  function closeAll(){stopCam();ovClose();}
+  async function openScan(){
+    if(!hasCU())return;
+    stopCam();
+    ov('<button class="fid-x" id="sc-x" aria-label="Փակել">✕</button><div class="fid-s"><h2>Սկանավորեք QR կոդը</h2><p>Ուղղեք տեսախցիկը մյուս սարքի էկրանին երևացող QR կոդին։</p>'
+      +'<div class="pr-cam"><video id="sc-v" autoplay playsinline muted></video><div class="pr-fr"></div></div><p id="sc-m" class="pr-s">Տեսախցիկը բացվում է…</p>'
+      +'<div class="fid-b"><button class="btn bg2" id="sc-man">Կոդը մուտքագրել ձեռքով</button></div></div>');
+    $('sc-x').onclick=closeAll;$('sc-man').onclick=manual;
+    const me={alive:true,stream:null};cam=me;
+    const M=t=>{const e=$('sc-m');if(e)e.textContent=t;};
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){M('Այս սարքը տեսախցիկի հասանելիություն չունի․ օգտագործեք «Կոդը մուտքագրել ձեռքով»։');return;}
+    try{me.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
+    catch(e){M('Տեսախցիկը հասանելի չէ կամ հասանելիությունը մերժվել է․ օգտագործեք «Կոդը մուտքագրել ձեռքով»։');return;}
+    if(!me.alive){me.stream.getTracks().forEach(t=>t.stop());return;}
+    const v=$('sc-v');v.srcObject=me.stream;
+    let det=null;if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']});}catch(e){}}
+    let jq=null;if(!det){M('Բեռնվում է սկաները…');jq=await loadJsQR();if(!jq){M('Սկաները չբեռնվեց (անհրաժեշտ է ինտերնետ)․ օգտագործեք «Կոդը մուտքագրել ձեռքով»։');return;}}
+    M('Փնտրում ենք QR կոդը…');
+    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    const loop=async()=>{
+      if(!me.alive||cam!==me)return;
+      let txt=null;
+      try{
+        if(v.videoWidth){
+          if(det){const r=await det.detect(v);if(r&&r[0])txt=r[0].rawValue;}
+          else{const w=Math.min(480,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jq(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data;}
+        }
+      }catch(e){}
+      if(txt){const pr=parse(txt);if(pr){me.alive=false;stopCam();claim(pr);return;}M('Սա MyDigitalSchool-ի QR կոդ չէ։');}
+      setTimeout(loop,200);
+    };
+    loop();
+  }
+  function manual(){
+    stopCam();
+    ov('<button class="fid-x" id="mn-x">✕</button><div class="fid-s"><h2>Մուտքագրեք կոդը</h2><p>Մուտքագրեք համակարգչի էկրանին «Չի՞ ստացվում սկանավորել» բաժնում երևացող կոդը։</p><textarea id="mn-i" class="pr-inp" rows="3" placeholder="XXXXXX XXXXXX …" autocapitalize="characters" autocomplete="off" spellcheck="false"></textarea><div class="pr-s" id="mn-e"></div><div class="fid-b"><button class="btn bp2" id="mn-ok">Շարունակել</button><button class="btn bg2" id="mn-bk">Հետ</button></div></div>');
+    $('mn-x').onclick=closeAll;$('mn-bk').onclick=openScan;
+    $('mn-ok').onclick=()=>{const pr=parse($('mn-i').value);if(!pr){$('mn-e').textContent='Կոդը սխալ է․ ստուգեք և փորձեք կրկին։';return;}claim(pr);};
+  }
+  const bad=(t,x)=>{stopCam();ov('<button class="fid-x" id="bd-x">✕</button><div class="fid-s"><div class="fid bad">'+ringSvg()+'<div class="fid-in">✕</div></div><h2>'+E(t)+'</h2><p>'+E(x)+'</p><div class="fid-b"><button class="btn bp2" id="bd-r">Սկանավորել կրկին</button><button class="btn bg2" id="bd-c">Փակել</button></div></div>');$('bd-x').onclick=$('bd-c').onclick=closeAll;$('bd-r').onclick=openScan;};
+  async function claim(pr){
+    ov('<div class="fid-s"><h2>Ստուգվում է…</h2></div>');
+    const ref=PAIR().doc(pr.rid);let d;
+    try{const s=await ref.get();if(!s.exists)return bad('QR կոդն անվավեր է','Կոդը չի գտնվել կամ ժամկետը լրացել է։ Համակարգչի վրա ստեղծեք նոր QR կոդ։');d=s.data();}
+    catch(e){return bad('Չհաջողվեց միանալ','Ստուգեք ինտերնետը և փորձեք կրկին։');}
+    let ok=false;try{ok=d.sh===await sha(pr.sec);}catch(e){}
+    if(!ok)return bad('QR կոդն անվավեր է','Կոդի ստուգումը ձախողվեց։');
+    if(!['pending','scanned','named'].includes(d.status))return bad('Կոդն արդեն օգտագործվել է','Համակարգչի վրա ստեղծեք նոր QR կոդ։');
+    let skew=0;
+    try{
+      await ref.update({status:'scanned',sAt:FV().serverTimestamp()});
+      const s2=await ref.get(),d2=s2.data()||{};
+      skew=ms(d2.sAt)-Date.now();
+      if(ms(d2.sAt)&&ms(d2.ts)&&ms(d2.sAt)-ms(d2.ts)>TTL)return bad('Կոդի ժամկետը լրացել է','Համակարգչի վրա ստեղծեք նոր QR կոդ։');
+    }catch(e){return bad('Չհաջողվեց միանալ','Կոդը կարող է արդեն օգտագործված կամ ժամկետանց լինել։');}
+    nameStep(pr,d.ts,skew);
+  }
+  function nameStep(pr,ts,skew){
+    ov('<button class="fid-x" id="nm-x">✕</button><div class="fid-s"><h2>Սարքի անուն</h2><p>Մուտքագրեք անուն, որով այս սարքը կերևա ձեր «Սարքեր» ցանկում։</p><input id="nm-i" class="pr-inp" maxlength="40" placeholder="Իմ համակարգիչը" autocomplete="off"><div class="fid-b"><button class="btn bp2" id="nm-ok" disabled>Շարունակել</button><button class="btn bg2" id="nm-c">Չեղարկել</button></div></div>');
+    const i=$('nm-i'),b=$('nm-ok');i.oninput=()=>{b.disabled=!cleanName(i.value);};
+    const deny=async()=>{try{await PAIR().doc(pr.rid).update({status:'denied'});}catch(e){}closeAll();};
+    $('nm-x').onclick=$('nm-c').onclick=deny;
+    i.onkeydown=e=>{if(e.key==='Enter'&&!b.disabled)b.click();};
+    b.onclick=async()=>{const name=cleanName(i.value);if(!name)return;b.disabled=true;
+      try{await PAIR().doc(pr.rid).update({status:'named',name:name});}catch(e){return bad('Չհաջողվեց','Կոդը կարող է ժամկետանց լինել։');}
+      confirmStep(pr,name,ts,skew);};
+    setTimeout(()=>{try{i.focus();}catch(e){}},50);
+  }
+  function confirmStep(pr,name,ts,skew){
+    const who=(typeof mdDispName==='function'&&mdDispName())||CU.name||CU.username;
+    ov('<div class="fid-s"><div class="fid-card"><div class="fid-av">💻</div><div><div class="fid-nm">'+E(name)+'</div><div class="fid-sb">ուզում է մուտք գործել ձեր հաշվով</div></div></div>'
+      +'<h2>Հաստատե՞լ մուտքը</h2><p>«'+E(name)+'» սարքը կմտնի MyDigitalSchool՝ <b>'+E(who)+'</b>-ի հաշվով։ Հաստատեք միայն եթե այս սարքը ձերն է և կոդը դուք եք սկանավորել։</p>'
+      +'<div class="fid-b"><button class="btn bp2" id="cf-ok">Հաստատել</button><button class="btn bd2" id="cf-no">Մերժել</button></div></div>');
+    $('cf-no').onclick=async()=>{try{await PAIR().doc(pr.rid).update({status:'denied'});}catch(e){}closeAll();};
+    $('cf-ok').onclick=async()=>{
+      $('cf-ok').disabled=true;$('cf-no').disabled=true;
+      const ref=PAIR().doc(pr.rid);
+      try{
+        const u=CU.username,sc=ctxId(),adm=CU.role==='admin';
+        const proof=await proofOf(pr.sec,pr.rid,u,sc,name,adm);
+        await DBF().runTransaction(async tx=>{
+          const s=await tx.get(ref);if(!s.exists)throw new Error('gone');const x=s.data();
+          if(x.sh!==await sha(pr.sec))throw new Error('sh');
+          if(!['scanned','named','pending'].includes(x.status))throw new Error('used');
+          if(ms(x.ts)&&(Date.now()+skew)-ms(x.ts)>TTL)throw new Error('late');
+          tx.update(ref,{status:'approved',u:u,sc:sc,name:name,adm:adm,proof:proof,at:FV().serverTimestamp()});
+        });
+      }catch(e){return bad(e&&e.message==='late'?'Կոդի ժամկետը լրացել է':'Չհաջողվեց հաստատել',e&&e.message==='late'?'Համակարգչի վրա ստեղծեք նոր QR կոդ։':'Կոդը կարող է արդեն օգտագործված լինել։');}
+      stopCam();
+      ov('<div class="fid-s"><div class="fid done">'+ringSvg()+'<div class="fid-in ok"><svg viewBox="0 0 52 52" class="fid-ck2"><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><h2>Մուտքը հաստատվեց</h2><p>«'+E(name)+'» սարքը շուտով կմտնի և կհայտնվի «Սարքեր» ցանկում։</p><div class="fid-b"><button class="btn bp2" id="ok-c">Փակել</button></div></div>');
+      $('ok-c').onclick=()=>{ovClose();setTimeout(openDevices,50);};
+    };
+  }
+
+  /* ---------- Միացումներ գործող կոդին ---------- */
+  const _sa=window.startApp;
+  if(typeof _sa==='function')window.startApp=function(){const r=_sa.apply(this,arguments);try{setTimeout(devReg,400);}catch(e){}return r;};
+  const _lo=window.logout;
+  if(typeof _lo==='function')window.logout=function(){try{devOut();}catch(e){}return _lo.apply(this,arguments);};
+  window.mdPairStart=start;window.mdOpenDevices=openDevices;
+  window.MDPAIR={QR:QR,parse:parse,TTL:TTL,devCheck:devCheck,devReg:devReg};
+})();
+</script>
 </body>
 </html>
 
